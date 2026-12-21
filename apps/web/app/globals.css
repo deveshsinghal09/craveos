@@ -1,0 +1,24 @@
+@import "tailwindcss";
+@source "../../../packages/ui/src";
+@theme {
+  --color-ink: #103b38;
+  --color-sea: #11695c;
+  --color-mint: #d1f6df;
+  --color-papaya: #ff784f;
+  --color-paper: #fbfcf5;
+  --font-sans: "DM Sans Variable", sans-serif;
+  --font-display: "Fraunces Variable", Georgia, serif;
+}
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+:focus-visible {
+  outline: 3px solid var(--color-sea);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
