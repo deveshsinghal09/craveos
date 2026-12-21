@@ -16,7 +16,8 @@ it.runIf(process.env.TEST_DATABASE_URL && process.env.TEST_DATASET)(
         await seed(db.pool, data);
         return (
           await db.pool.query(
-            `select (select count(*)::int from restaurants) as restaurants,count(*)::int as dishes,sum(price_paise)::int as total,(select count(*)::int from dish_allergens) as links from dishes`,
+            `select (select count(*)::int from restaurants where id=ANY($1)) as restaurants,count(*)::int as dishes,sum(price_paise)::int as total,(select count(*)::int from dish_allergens) as links from dishes`,
+            [data.restaurants.map((r) => r.id)],
           )
         ).rows[0];
       };

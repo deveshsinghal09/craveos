@@ -1,3 +1,4 @@
+import { ownerRoutes } from "./modules/authentication/ownership.js";
 import { mcpRoutes } from "./modules/mcp/routes.js";
 import { profileRoutes } from "./modules/profiles/routes.js";
 import type { FastifyInstance } from "fastify";
@@ -32,6 +33,7 @@ export function registerApi(app: FastifyInstance, pool: Pool, origin: string) {
   });
   app.register(async (api) => {
     authRoutes(api, pool, secure);
+    ownerRoutes(api, pool, secure);
     profileRoutes(api, pool, secure);
     mcpRoutes(api, pool, origin);
   });
