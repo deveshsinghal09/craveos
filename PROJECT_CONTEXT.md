@@ -18,4 +18,6 @@ The dataset README describes stable IDs such as R001 and D0001, prices in rupees
 
 ## Resume here
 
-The repository contains documentation only. The owner confirmed unlock and publication. The full brief is still needed to verify scoring details, bonus criteria and disclosure requirements. Next planned work is TypeScript tooling, schema design and a reproducible seed import. Database, authentication provider and model choices remain open.
+Phase 1 established a pnpm 11.16 workspace on Node 22.14. TypeScript 6.0.3 stays within typescript-eslint 8.76's supported range below 6.1. The Next.js editor is local-only. Fastify exposes liveness and database readiness. See ARCHITECTURE.md for the target flow and README.md for startup.
+
+Next implement Drizzle migrations, a reproducible organizer import and authenticated ownership checks. Keep MCP tools shared with Genie. Better Auth, AI providers and the MCP SDK have offline compatibility checks only. Obtain the complete unlocked brief to verify disclosure and bonus criteria.

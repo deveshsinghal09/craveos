@@ -1,0 +1,30 @@
+# CraveOS architecture
+
+## Running today
+
+The App Router renders the draft editor. React state holds the input and the Clipboard API handles explicit copying. Tailwind, a locally adapted shadcn/ui button, Lucide and reduced-motion-aware Motion style the interface. No server state is fetched yet, so TanStack Query is reserved for catalogue data.
+
+Fastify loads the root environment through dotenv and Zod. Invalid configuration reports field names only. Pino suppresses automatic request logging. GET /health checks process liveness without PostgreSQL. GET /ready runs SELECT 1 through Drizzle and a five-connection pg pool with bounded acquisition and query timeouts. It returns 200 on success or a generic 503 on failure. Shutdown closes the pool. No business tables or public mutation routes exist yet.
+
+## Target flow and security boundaries
+
+```text
+Browser -> Genie -> local MCP client ------+
+External assistant -> HTTPS /mcp ----------+-> same MCP registrations -> commerce services
+Authenticated REST ---------------------------------------------------> commerce services
+Commerce services -> deterministic policies -> transaction -> PostgreSQL
+Committed changes -> tracking SSE / authorized group WebSockets
+```
+
+The [modular monolith decision](docs/adr/001-shared-commerce.md) keeps one backend and one policy implementation. Direct database imports belong in persistence adapters only. The following boundaries are planned and require tests before exposing the features.
+
+1. Authentication resolves Better Auth sessions for first-party clients and validates scoped, audience-bound access tokens for remote Streamable HTTP. Bind identity from verified credentials, validate origins and reject unauthorized operations before tool dispatch. Apply Redis-backed limits across replicas when needed.
+2. Genie streams Vercel AI SDK output using a configured Gemini model. An optional OpenAI-compatible fallback must use the same typed tool schemas and authorization. Give models no credentials, SQL or independent checkout route. Treat catalogue text and model output as untrusted.
+3. Profiles, catalogue, carts and orders share actor-scoped services. Policies check availability, diet, allergens, budgets and timing. Bind explicit user approval to the current cart version and totals. Recheck inside an idempotent order transaction. A stale approval must fail.
+4. PostgreSQL owns durable state. Group membership gates WebSocket reads and writes. Publish events only after commit. The simulator must label delivery events as simulated. SSE consumers must verify order ownership.
+
+## Deployment plan
+
+Use the repository lockfile and Node 22. On Vercel set the project root to apps/web and allow workspace imports from outside that directory. Use the Next.js preset. On Railway or Render run `pnpm install --frozen-lockfile` from the repository root and start `pnpm --filter @craveos/server start`. The runtime dependency tsx runs TypeScript directly. Set HOST to 0.0.0.0, accept the platform PORT, and use /ready for traffic and /health for liveness. Provide HTTPS and support long-lived connections before enabling streaming routes.
+
+Set DATABASE_URL only on the backend. For Neon use the pooled PostgreSQL hostname with `?sslmode=verify-full` and trusted certificates. Size the pool across replicas. Keep server secrets in deployment secret storage. Do not deploy Compose defaults. Hosting and remote TLS have not been exercised.
