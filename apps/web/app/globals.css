@@ -22,3 +22,16 @@ body {
     transition: none !important;
   }
 }
+.account form {
+  display: grid;
+  gap: 1rem;
+}
+.account :is(input:not([type="checkbox"]), select) {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--color-sea);
+  border-radius: 0.75rem;
+  padding: 0.7rem;
+  margin-top: 0.3rem;
+  background: white;
+}

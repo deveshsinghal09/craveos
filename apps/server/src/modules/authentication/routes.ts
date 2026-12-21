@@ -4,7 +4,7 @@ import { hashPassword, verifyPassword } from "better-auth/crypto";
 import { z } from "zod";
 import { transaction } from "@craveos/database";
 import { cookieName, digest, failure, secret } from "./session.js";
-import { city, diet } from "../catalogue/dataset.js";
+import { city, diet } from "@craveos/contracts";
 
 const credentials = z.strictObject({
   email: z.email().max(254).toLowerCase(),

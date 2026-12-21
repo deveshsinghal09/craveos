@@ -1,3 +1,4 @@
+import { profileRoutes } from "./modules/profiles/routes.js";
 import type { FastifyInstance } from "fastify";
 import rateLimit from "@fastify/rate-limit";
 import cookie from "@fastify/cookie";
@@ -30,5 +31,6 @@ export function registerApi(app: FastifyInstance, pool: Pool, origin: string) {
   });
   app.register(async (api) => {
     authRoutes(api, pool, secure);
+    profileRoutes(api, pool, secure);
   });
 }

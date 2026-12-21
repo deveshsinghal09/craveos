@@ -7,18 +7,7 @@ import { z } from "zod";
 const archive = new URL("../../../../../data/seed/official.zip", import.meta.url);
 const source = "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip";
 const checksum = "c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f";
-export const city = z.enum(["Bengaluru", "Hyderabad", "Pune", "Mumbai", "Delhi", "Chennai"]);
-export const diet = z.enum(["veg", "jain", "eggetarian", "nonveg"]);
-export const allergen = z.enum([
-  "peanut",
-  "tree_nut",
-  "soy",
-  "dairy",
-  "egg",
-  "gluten",
-  "shellfish",
-]);
-export const rupees = z.int().positive().max(21474836);
+import { city, diet, allergen, rupees } from "@craveos/contracts";
 const text = z.string().trim().min(1);
 const rating = z.number().min(0).max(5);
 const allergens = z.array(allergen).refine((a) => new Set(a).size === a.length);

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { Check, Copy, Utensils, RotateCcw } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
@@ -44,12 +45,9 @@ export default function Home() {
           <strong className="text-2xl tracking-tight">CraveOS</strong>
           <span className="text-sm">by Twiggy</span>
         </div>
-        <a
-          href="https://github.com/deveshsinghal09/craveos"
-          className="text-sm font-bold underline underline-offset-4"
-        >
-          GitHub ↗
-        </a>
+        <Link href="/account" className="text-sm font-bold underline underline-offset-4">
+          My account
+        </Link>
       </header>
       <main className="grid items-center gap-10 py-10 lg:grid-cols-2 lg:gap-20 lg:py-16">
         <section>
