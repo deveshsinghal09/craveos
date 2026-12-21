@@ -1,10 +1,17 @@
+import { registerApi } from "./api.js";
+import type { Pool } from "pg";
 import Fastify from "fastify";
 import { registerProbes } from "./modules/observability/routes.js";
 interface Dependencies {
+  pool?: Pool;
   probe: () => Promise<void>;
   close: () => Promise<void>;
 }
-export function createApp(database: Dependencies, level = "info") {
+export function createApp(
+  database: Dependencies,
+  level = "info",
+  origin = "http://localhost:3000",
+) {
   const app = Fastify({
     logController: new Fastify.LogController({ disableRequestLogging: true }),
     logger: {
@@ -14,5 +21,6 @@ export function createApp(database: Dependencies, level = "info") {
   });
   app.addHook("onClose", async () => database.close());
   registerProbes(app, database.probe);
+  if (database.pool) registerApi(app, database.pool, origin);
   return app;
 }

@@ -15,6 +15,14 @@ const databaseUrl = z.url({ protocol: /^postgres(ql)?$/ }).refine((value) => {
 
 const env = z.object({
   DATABASE_URL: databaseUrl,
+  WEB_ORIGIN: z
+    .url()
+    .refine((s) => {
+      if (!URL.canParse(s)) return false;
+      const u = new URL(s);
+      return s === u.origin && (u.protocol === "https:" || s === "http://localhost:3000");
+    })
+    .default("http://localhost:3000"),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   HOST: z.string().trim().min(1).default("127.0.0.1"),
   LOG_LEVEL: z.enum(["error", "warn", "info", "debug", "silent"]).default("info"),
@@ -24,6 +32,8 @@ const env = z.object({
   GEMINI_MODEL: z.string().trim().min(1).optional(),
 });
 export function readConfig(source: Record<string, string | undefined>) {
+  if (source.NODE_ENV === "production" && !source.WEB_ORIGIN?.startsWith("https://"))
+    throw Error("Invalid environment keys: WEB_ORIGIN");
   const result = env.safeParse(source);
   if (!result.success)
     throw new Error(

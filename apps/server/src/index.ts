@@ -7,7 +7,7 @@ import { createApp } from "./app.js";
 config({ path: fileURLToPath(new URL("../../../.env", import.meta.url)), quiet: true });
 const env = readConfig(process.env);
 const database = connectDatabase(env.DATABASE_URL, () => app.log.error("PostgreSQL pool error"));
-const app = createApp(database, env.LOG_LEVEL);
+const app = createApp(database, env.LOG_LEVEL, env.WEB_ORIGIN);
 for (const signal of ["SIGINT", "SIGTERM"])
   process.once(signal, () => {
     void app.close();
