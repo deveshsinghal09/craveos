@@ -1,0 +1,79 @@
+import { expect, it } from "vitest";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { fixture } from "../../test-db.js";
+import { digest } from "../authentication/session.js";
+const payload = { diet: "veg", city: "Bangalore", budget: 500, allergens: ["peanuts"] };
+it.runIf(process.env.TEST_DATABASE_URL)(
+  "connects an official MCP client with an isolated token and enforces expiry",
+  async () => {
+    const { app, pool } = await fixture();
+    const base = await app.listen({ host: "127.0.0.1", port: 0 });
+    const client = new Client({ name: "integration", version: "1" });
+    const result = await fetch(base + "/api/eval/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const { token } = (await result.json()) as { token: string };
+    try {
+      expect(result.status).toBe(200);
+      const headers = { Authorization: "Bearer " + token };
+      await client.connect(
+        new StreamableHTTPClientTransport(new URL(base + "/mcp"), { requestInit: { headers } }),
+      );
+      expect((await client.listTools()).tools.map((t) => t.name)).toContain("get_profile");
+      const profile = await client.callTool({ name: "get_profile", arguments: {} });
+      expect(profile.structuredContent).toMatchObject({
+        diet: "veg",
+        budget: 500,
+        city: "Bengaluru",
+        allergens: ["peanut"],
+        location: { source: "city_centroid", lat: 12.96801 },
+      });
+      await pool.query("UPDATE mcp_tokens SET expires_at=now() WHERE digest=$1", [digest(token)]);
+      expect(
+        (await app.inject({ url: "/mcp", method: "POST", payload: {}, headers })).statusCode,
+      ).toBe(401);
+    } finally {
+      await client.close();
+      await pool.query(
+        "DELETE FROM users WHERE id IN (SELECT user_id FROM mcp_tokens WHERE digest=$1)",
+        [digest(token)],
+      );
+      await app.close();
+    }
+  },
+  15000,
+);
+it.runIf(process.env.TEST_DATABASE_URL)(
+  "rejects unsupported diets, malformed budgets and identity overrides",
+  async () => {
+    const { app } = await fixture();
+    try {
+      for (const changes of [
+        { diet: "vegan" },
+        { budget: 0 },
+        { budget: -1 },
+        { budget: 2.2 },
+        { budget: "5" },
+        { budget: null },
+        { budget: 21474837 },
+        { allergens: ["unknown"] },
+        { userId: "owner" },
+      ]) {
+        expect(
+          (
+            await app.inject({
+              url: "/api/eval/token",
+              method: "POST",
+              payload: { ...payload, ...changes },
+            })
+          ).statusCode,
+        ).toBe(400);
+      }
+    } finally {
+      await app.close();
+    }
+  },
+);

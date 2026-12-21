@@ -1,3 +1,4 @@
+import { cleanup } from "./modules/mcp/tokens.js";
 import { config } from "dotenv";
 import { fileURLToPath } from "node:url";
 import { readConfig } from "@craveos/config";
@@ -8,6 +9,13 @@ config({ path: fileURLToPath(new URL("../../../.env", import.meta.url)), quiet: 
 const env = readConfig(process.env);
 const database = connectDatabase(env.DATABASE_URL, () => app.log.error("PostgreSQL pool error"));
 const app = createApp(database, env.LOG_LEVEL, env.WEB_ORIGIN);
+const sweep = setInterval(() => {
+  void cleanup(database.pool).catch(() => app.log.error("Session cleanup failed"));
+}, 900000);
+sweep.unref();
+app.addHook("onClose", async () => {
+  clearInterval(sweep);
+});
 for (const signal of ["SIGINT", "SIGTERM"])
   process.once(signal, () => {
     void app.close();
