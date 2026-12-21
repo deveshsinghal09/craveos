@@ -13,6 +13,7 @@ export function connectDatabase(connectionString: string, onPoolError: () => voi
   pool.on("error", onPoolError);
   const db = drizzle(pool);
   return {
+    pool,
     db,
     async probe() {
       await db.execute(sql`select 1`);
@@ -20,3 +21,5 @@ export function connectDatabase(connectionString: string, onPoolError: () => voi
     close: () => pool.end(),
   };
 }
+
+export { migrate, transaction } from "./migrate.js";

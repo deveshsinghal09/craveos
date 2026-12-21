@@ -14,7 +14,10 @@
     "check": "prettier --check .",
     "dev": "pnpm --parallel --filter \"./apps/*\" run dev",
     "build": "pnpm --filter @craveos/web build",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "db:download": "pnpm --filter @craveos/server exec tsx src/cli.ts download",
+    "db:seed": "pnpm --filter @craveos/server exec tsx src/cli.ts seed",
+    "db:migrate": "pnpm --filter @craveos/server exec tsx src/cli.ts migrate"
   },
   "dependencies": {},
   "devDependencies": {

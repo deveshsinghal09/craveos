@@ -7,24 +7,29 @@
     "start": "tsx src/index.ts"
   },
   "dependencies": {
-    "fastify": "5.12.10",
-    "pino": "10.4.0",
-    "@modelcontextprotocol/sdk": "1.32.3",
-    "ai": "7.1.16",
     "@ai-sdk/google": "4.0.147",
     "@ai-sdk/openai-compatible": "3.0.110",
-    "better-auth": "1.7.31",
-    "pg": "8.23.1",
-    "drizzle-orm": "0.45.4",
-    "zod": "4.6.7",
-    "@fastify/websocket": "11.3.8",
-    "@fastify/rate-limit": "11.3.1",
-    "ioredis": "6.2.0",
-    "tsx": "4.23.16",
-    "dotenv": "18.0.10",
     "@craveos/config": "workspace:*",
     "@craveos/contracts": "workspace:*",
-    "@craveos/database": "workspace:*"
+    "@craveos/database": "workspace:*",
+    "@fastify/cookie": "11.1.6",
+    "@fastify/rate-limit": "11.3.1",
+    "@fastify/websocket": "11.3.8",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "ai": "7.1.16",
+    "better-auth": "1.7.31",
+    "csv-parse": "7.0.3",
+    "dotenv": "18.0.10",
+    "drizzle-orm": "0.45.4",
+    "fastify": "5.12.10",
+    "fflate": "0.8.4",
+    "ioredis": "6.2.0",
+    "pg": "8.23.1",
+    "pino": "10.4.0",
+    "tsx": "4.23.16",
+    "zod": "4.6.7"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
+  }
 }
