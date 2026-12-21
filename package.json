@@ -1,0 +1,30 @@
+{
+  "name": "craveos",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.16.0",
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "check": "prettier --check .",
+    "dev": "pnpm --parallel --filter \"./apps/*\" run dev",
+    "build": "pnpm --filter @craveos/web build",
+    "e2e": "playwright test"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "@types/node": "22.20.8",
+    "eslint": "10.17.0",
+    "@eslint/js": "10.0.1",
+    "typescript-eslint": "8.76.0",
+    "prettier": "3.10.3",
+    "vitest": "5.1.2",
+    "@playwright/test": "1.66.1"
+  }
+}
