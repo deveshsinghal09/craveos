@@ -17,3 +17,20 @@ describe("server configuration", () => {
     expect(() => readConfig(input)).toThrow("Invalid environment keys");
   });
 });
+it("accepts a Render internal database only on Render and requires a secure production origin", () => {
+  const config = {
+    DATABASE_URL: "postgres://dpg-example-a/db",
+    NODE_ENV: "production",
+    RENDER_EXTERNAL_URL: "https://example.onrender.com",
+  };
+  expect(() => readConfig(config)).toThrow();
+  expect(() => readConfig({ ...config, WEB_ORIGIN: config.RENDER_EXTERNAL_URL })).toThrow();
+  expect(readConfig({ ...config, RENDER: "true" }).WEB_ORIGIN).toBe(config.RENDER_EXTERNAL_URL);
+  expect(() =>
+    readConfig({
+      ...config,
+      RENDER: "true",
+      DATABASE_URL: "postgres://dpg-example-a.example.com/db",
+    }),
+  ).toThrow();
+});

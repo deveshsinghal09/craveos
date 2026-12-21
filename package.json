@@ -17,7 +17,8 @@
     "e2e": "playwright test",
     "db:download": "pnpm --filter @craveos/server exec tsx src/cli.ts download",
     "db:seed": "pnpm --filter @craveos/server exec tsx src/cli.ts seed",
-    "db:migrate": "pnpm --filter @craveos/server exec tsx src/cli.ts migrate"
+    "db:migrate": "pnpm --filter @craveos/server exec tsx src/cli.ts migrate",
+    "mcp:verify": "pnpm --filter @craveos/server exec tsx src/smoke.ts"
   },
   "dependencies": {},
   "devDependencies": {

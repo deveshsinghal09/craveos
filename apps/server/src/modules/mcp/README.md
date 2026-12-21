@@ -1,3 +1,3 @@
 # mcp
 
-Planned responsibility: Register the shared tools and authenticated Streamable HTTP adapter. No routes are enabled yet.
+See the [Phase 2 contracts](../../../../../docs/phase-2.md) and the tests in this module.

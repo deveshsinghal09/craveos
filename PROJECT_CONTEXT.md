@@ -20,4 +20,6 @@ The dataset README describes stable IDs such as R001 and D0001, prices in rupees
 
 Phase 1 established a pnpm 11.16 workspace on Node 22.14. TypeScript 6.0.3 stays within typescript-eslint 8.76's supported range below 6.1. The Next.js editor is local-only. Fastify exposes liveness and database readiness. See ARCHITECTURE.md for the target flow and README.md for startup.
 
-Next implement Drizzle migrations, a reproducible organizer import and authenticated ownership checks. Keep MCP tools shared with Genie. Better Auth, AI providers and the MCP SDK have offline compatibility checks only. Obtain the complete unlocked brief to verify disclosure and bonus criteria.
+Phase 2 added SQL migrations, verified idempotent import, account UI and API, profile preferences, address management and evaluation-only MCP get_profile. Use docs/phase-2.md for commands. Reuse createTools for Genie. A session or bearer lookup always supplies the actor. Keep the explicit dataset exception for spice level zero and overnight closing hours. Seed prices and user budgets convert whole rupees into paise. Evaluation credentials last two hours. The public deployment still requires a connected provider.
+
+Next implement commerce services and deterministic policy checks before adding mutation tools. Keep the separate database for tests. Obtain the complete competition brief for any remaining disclosure and bonus criteria.

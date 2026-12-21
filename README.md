@@ -4,7 +4,7 @@
 
 Safety-first conversational food commerce platform with universal MCP connectivity, deterministic ordering guardrails and real-time collaboration.
 
-Phase 1 provides a local meal-request editor and a Fastify service with PostgreSQL health checks. Edit a dish, diet, spice level and budget, then copy the resulting text into an assistant. Drafts stay in the browser until copied. No assistant receives them automatically. Authentication, Genie, ordering, remote MCP and collaboration are planned.
+Phase 2 adds web accounts, profiles, addresses, PostgreSQL catalogue import and authenticated MCP profile access for evaluation users. The local draft editor remains independent. Genie, ordering and group collaboration are planned. See [account and evaluation API](docs/phase-2.md).
 
 ## Run locally
 
@@ -16,18 +16,22 @@ cd craveos
 pnpm install --frozen-lockfile
 node -e "require('node:fs').copyFileSync('.env.example','.env',1)"
 docker compose up -d --wait
+pnpm db:seed --download
 pnpm dev
 ```
 
-Open [the editor](http://localhost:3000). Check [liveness](http://127.0.0.1:4000/health) and [database readiness](http://127.0.0.1:4000/ready). A 503 means the database probe failed. Check `docker compose ps`, port 5432 and DATABASE_URL. The Compose password is for loopback development only. No model key or organizer files are needed. Optional Redis starts with `docker compose --profile cache up -d`.
+Open [your account](http://localhost:3000/account) or [the editor](http://localhost:3000). Check [liveness](http://127.0.0.1:4000/health) and [database readiness](http://127.0.0.1:4000/ready). A 503 means the database probe failed. Check `docker compose ps`, port 5432 and DATABASE_URL. The Compose password is for loopback development only. No model key or organizer files are needed. Optional Redis starts with `docker compose --profile cache up -d`.
 
 Stop the apps with Ctrl+C and run `docker compose --profile cache down` to stop containers while retaining PostgreSQL data.
 
 ## Verify
 
-With PostgreSQL running, stop the development servers so Playwright can use port 3000. Copy the local DATABASE_URL value into TEST_DATABASE_URL for the database integration test. PowerShell users can run `$env:TEST_DATABASE_URL=(Get-Content .env | Select-String '^DATABASE_URL=').Line.Substring(13)`. On POSIX shells use `export TEST_DATABASE_URL="$(sed -n 's/^DATABASE_URL=//p' .env)"`. Without it, the live database test is skipped.
+Use a separate disposable database. Tests insert synthetic users and import the catalogue. Stop local apps to free ports 3000 and 4000. Run the createdb command once. On PowerShell use the following environment variables. On POSIX use export instead of $env:. Without TEST_DATABASE_URL the database and account tests are skipped.
 
-```sh
+```powershell
+docker compose exec -T postgres createdb -U craveos craveos_test
+$env:TEST_DATABASE_URL="postgresql://craveos:craveos_dev@127.0.0.1:5432/craveos_test"
+$env:TEST_DATASET="1"
 pnpm check
 pnpm lint
 pnpm typecheck

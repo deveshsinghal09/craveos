@@ -1,0 +1,8 @@
+[build]
+buildCommand = "pnpm install --frozen-lockfile"
+
+[deploy]
+preDeployCommand = ["pnpm db:seed --download"]
+startCommand = "pnpm --filter @craveos/server start"
+healthcheckPath = "/ready"
+healthcheckTimeout = 120
