@@ -1,0 +1,12 @@
+.env*
+!.env.example
+node_modules/
+dist/
+coverage/
+*.zip
+*.log
+*.pem
+*.key
+*.sqlite*
+data/
+twiggy_genie_v1/
