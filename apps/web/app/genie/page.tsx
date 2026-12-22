@@ -68,6 +68,7 @@ export default function Genie() {
   const state = chat?.state,
     quote = state?.pending,
     cart = state?.cart;
+  const stale = !!quote && live !== undefined && live.cart !== cart?.id + ":" + quote.cartVersion;
   const high = state?.phase === "AWAITING_HIGH_VALUE_APPROVAL";
   const cap = cart?.effectiveBudgetPaise ?? state?.limits.budgetPaise;
   async function reload() {
@@ -246,9 +247,12 @@ export default function Genie() {
                 minute: "2-digit",
               })}
             </p>
+            {stale && (
+              <p role="alert">Cart changed. Discard this review and preview the latest cart.</p>
+            )}
             <button
               className="confirm"
-              disabled={busy}
+              disabled={busy || stale}
               onClick={() =>
                 void send(high ? "Approve high value order" : "Yes, confirm this order")
               }

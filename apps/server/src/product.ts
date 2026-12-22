@@ -3,7 +3,7 @@ import { memoryRoutes } from "./modules/profiles/memory.js";
 import { z } from "zod";
 import type { Pool } from "pg";
 import type { FastifyInstance } from "fastify";
-import { actor } from "./modules/authentication/session.js";
+import { actor, digest, secret } from "./modules/authentication/session.js";
 import { authenticateRequest } from "./modules/mcp/tokens.js";
 import { viewGroup } from "./modules/groups/service.js";
 import { sandbox } from "./modules/policies/sandbox.js";
@@ -11,6 +11,28 @@ import type { Settings } from "./modules/policies/commerce.js";
 export function product(app: FastifyInstance, pool: Pool, secure: boolean, settings: Settings) {
   memoryRoutes(app, pool, secure);
   liveRoutes(app, pool, secure, settings);
+  app.post(
+    "/api/mcp/token",
+    { config: { rateLimit: { max: 10, timeWindow: 60000 } } },
+    async (req) => {
+      const user = await actor(pool, req, secure);
+      z.strictObject({ confirm: z.literal(true) }).parse(req.body);
+      const token = secret();
+      await pool.query(
+        "INSERT INTO mcp_tokens(user_id,digest,expires_at) VALUES($1,$2,now()+interval '15 minutes')",
+        [user, digest(token)],
+      );
+      return { token };
+    },
+  );
+  app.delete("/api/mcp/tokens", async (req, reply) => {
+    const user = await actor(pool, req, secure);
+    await pool.query(
+      "UPDATE mcp_tokens SET revoked_at=now() WHERE user_id=$1 AND revoked_at IS NULL",
+      [user],
+    );
+    return reply.code(204).send();
+  });
   app.post("/api/eval/revoke", async (req, reply) => {
     const { id, hash } = await authenticateRequest(pool, req.headers.authorization);
     await pool.query("UPDATE mcp_tokens SET revoked_at=now() WHERE user_id=$1 AND digest=$2", [

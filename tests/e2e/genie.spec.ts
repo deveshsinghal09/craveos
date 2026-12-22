@@ -52,6 +52,34 @@ test("Genie streams recommendations, persists edits and requires preview consent
       await page.getByRole("button", { name: "Send message" }).click();
       await expect(input).toBeEnabled({ timeout: 15000 });
     };
+    if (info.project.name === "desktop") {
+      const external = await page.context().newPage();
+      await external.goto("/connect");
+      await external.getByText("Use my signed-in cart").click();
+      external.once("dialog", (d) => d.accept());
+      await external.getByRole("button", { name: "Connect my account" }).click();
+      await expect(external.getByText(/Discovery verified/)).toBeVisible({ timeout: 10000 });
+      const choose = external.locator("select").last();
+      const tool = async (name: string, args: object) => {
+        await choose.selectOption(name);
+        await external.getByLabel("Arguments (JSON)").fill(JSON.stringify(args));
+        await external.getByRole("button", { name: "Run tool" }).click();
+        await expect(external.locator("pre[role=status]")).toContainText("totalPaise");
+      };
+      await tool("add_to_cart", { dishId: id, quantity: 1 });
+      await expect(page.locator(".stepper")).toContainText("1", { timeout: 4500 });
+      await page.getByRole("button", { name: "Increase Test dosa" }).click();
+      await expect(page.locator(".stepper")).toContainText("2");
+      await tool("view_cart", {});
+      await expect(external.locator("pre[role=status]")).toContainText('"quantity": 2');
+      await tool("remove_from_cart", { dishId: id });
+      await expect(page.locator(".stepper")).toHaveCount(0);
+      await external.getByRole("button", { name: "Revoke", exact: true }).click();
+      await expect(external.getByText("Not connected", { exact: true })).toBeVisible();
+      await external.close();
+      await expect(input).toBeEnabled();
+      await send("Show my cart");
+    }
     await send("Order spicy dosa from " + name + " under ₹300");
     await expect(page.getByRole("button", { name: "Add this dish" })).toBeVisible();
     await send("Make it two");
@@ -73,6 +101,9 @@ test("Genie streams recommendations, persists edits and requires preview consent
     await page.getByRole("button", { name: "Review order" }).click();
     await page.getByRole("button", { name: "Place simulated order" }).click();
     await expect(page.getByRole("log")).toContainText("Simulated order placed");
+    await expect(page.locator('a[href^="/orders/"]').first()).toContainText("Simulated delivery", {
+      timeout: 5500,
+    });
     expect((await (await page.request.get("/api/orders")).json()).total).toBe(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,

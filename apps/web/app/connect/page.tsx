@@ -21,7 +21,11 @@ const display = (data: unknown) =>
   JSON.stringify(
     data,
     (k, v) =>
-      /token|confirmation_?id|invite|authorization|secret|approvalkey/i.test(k) ? "[private]" : v,
+      /token|confirmation_?id|invite|authorization|secret|approvalkey|delivery|address|^lat$|^lng$/i.test(
+        k,
+      )
+        ? "[private]"
+        : v,
     2,
   );
 export default function Connect() {
@@ -30,6 +34,7 @@ export default function Connect() {
   const [url, setURL] = useState(""),
     [tools, list] = useState<Tool[]>([]),
     [busy, wait] = useState(false),
+    [personal, link] = useState(false),
     [issued, set] = useState(false),
     [error, fail] = useState(""),
     [name, choose] = useState("view_cart"),
@@ -59,11 +64,17 @@ export default function Connect() {
       notify("Clipboard access denied");
     }
   }
-  async function connect(data?: FormData) {
+  async function connect(data?: FormData, own = false) {
     wait(true);
     fail("");
     try {
-      if (data) {
+      if (own) {
+        const { token: key } = await api("mcp/token", "POST", { confirm: true });
+        if (!key) throw Error();
+        token.current = key;
+        link(true);
+        set(true);
+      } else if (data) {
         const { token: key } = await api("eval/token", "POST", {
           city: data.get("city"),
           diet: data.get("diet"),
@@ -104,6 +115,7 @@ export default function Connect() {
       });
       if (!response.ok && response.status !== 401) throw Error();
       token.current = "";
+      link(false);
       set(false);
       list([]);
       show("");
@@ -156,9 +168,47 @@ export default function Connect() {
           </button>
         </div>
         <p>
-          Create an isolated test user. Tokens last two hours and stay in memory. Copy yours
-          privately before leaving. Revoke it here before closing the tab.
+          {personal
+            ? "Signed-in account connected for 15 minutes."
+            : "Evaluation tokens use an isolated account for two hours."}{" "}
+          Tokens stay in memory. Copy yours privately before leaving. Revoke it here before closing
+          the tab.
         </p>
+        {!issued && (
+          <details>
+            <summary className="cursor-pointer">Use my signed-in cart</summary>
+            <p>
+              A personal token gives its holder access to your cart, profile, order history and
+              simulated ordering for 15 minutes. Only share with a trusted client. Revoke it here
+              when done.
+            </p>
+            <button
+              className="btn"
+              disabled={busy || !url}
+              onClick={() => {
+                if (confirm("Allow MCP access to this signed-in account for 15 minutes?"))
+                  void connect(undefined, true);
+              }}
+            >
+              Connect my account
+            </button>
+            <button
+              className="btn"
+              disabled={busy}
+              onClick={async () => {
+                if (confirm("Revoke all personal MCP tokens?"))
+                  try {
+                    await api("mcp/tokens", "DELETE");
+                    notify("Personal tokens revoked");
+                  } catch {
+                    fail("Sign in and try again.");
+                  }
+              }}
+            >
+              Revoke all personal tokens
+            </button>
+          </details>
+        )}
         {!issued ? (
           <form
             className="row"
@@ -242,8 +292,11 @@ export default function Connect() {
         ) : (
           <>
             <p className="hint">
-              Calls use the isolated account. Placement, cancellation and group creation are
-              excluded from this playground. Confirmation IDs stay private.
+              {personal
+                ? "Calls affect your signed-in account."
+                : "Calls use the isolated account."}{" "}
+              Placement, cancellation and group creation are excluded from this playground.
+              Confirmation IDs stay private.
             </p>
             <label>
               Tool

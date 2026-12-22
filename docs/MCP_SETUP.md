@@ -70,3 +70,12 @@ pnpm --filter @craveos/server exec tsx src/inspector.ts
 ```
 
 The [harness](../apps/server/src/inspector.ts) starts Fastify on an ephemeral loopback port with a fixed noon India clock so opening hours are reproducible. It invokes Inspector 2.20.0's CLI entry point with arguments passed privately over stdin. It checks discovery, catalogue injection suppression, add, cart, preview, invalid and foreign confirmations, placement, tracking, isolation and cancellation. MCPorter 0.9.0 independently checks discovery and authenticated view_cart. The official SDK suite also covers form acceptance, refusal, high-value approval, token expiry, session termination and ownership. These checks do not measure live traffic or assistant reasoning.
+
+## Same-account cart walkthrough
+
+1. Sign in, save your profile and open /genie. In another tab in the same browser, visit /connect. Expand **Use my signed-in cart** and approve **Connect my account**. The default evaluation flow deliberately creates a different user.
+2. Use the playground's official Streamable HTTP client or securely copy the private token to a trusted external client. The personal bearer grants access to your profile, order history and simulated commerce for 15 minutes. It survives navigation and sign-out until expiry or revocation. Keep it out of recordings, shell history and URLs.
+3. Call search_dishes with open availability. Choose an eligible dish from the current response. Run add_to_cart with that dishId and quantity 1. The live Genie basket refreshes on the next version update. Increase the quantity in Genie, then call view_cart and compare quantity, version and total.
+4. Revoke the token from the issuing tab. After leaving that tab, use **Revoke all personal tokens** on /connect to invalidate all personal bearers for the signed-in user.
+
+POST /api/mcp/token requires an authenticated cookie, trusted Origin, X-CraveOS header set to 1 and JSON containing only confirm set to true. DELETE /api/mcp/tokens requires the same session and CSRF headers. Individual revocation remains POST /api/eval/revoke with the bearer and CSRF headers. Existing evaluation clients need no changes.

@@ -58,6 +58,7 @@ test("Genie requires a separate high-value check and explicit browser placement"
     await approve.click();
     await expect(page.getByRole("heading", { name: "Order placed" })).toBeVisible();
     await page.getByRole("link", { name: /Track delivery/ }).click();
+    await expect(page.getByText(/Live updates/)).toBeVisible({ timeout: 9000 });
     await expect(page.getByRole("link", { name: /← Order history/ })).toBeVisible();
     await page.getByRole("link", { name: /← Order history/ }).click();
     await expect(page.locator('main a[href^="/orders/"]').first()).toBeVisible();

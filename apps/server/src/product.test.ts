@@ -18,6 +18,21 @@ it.runIf(process.env.TEST_DATABASE_URL && process.env.TEST_DATASET)(
         (await request("GET", "/api/groups/" + id, undefined, await signup())).statusCode,
       ).toBe(404);
       expect((await request("GET", "/api/groups")).json()[0].id).toBe(id);
+      expect((await request("POST", "/api/mcp/token", {})).statusCode).toBe(400);
+      const personal = await request("POST", "/api/mcp/token", { confirm: true });
+      expect(personal.statusCode).toBe(200);
+      const check = async () =>
+        (
+          await app.inject({
+            method: "GET",
+            url: "/mcp",
+            headers: { authorization: "Bearer " + personal.json().token },
+          })
+        ).statusCode;
+      await request("DELETE", "/api/mcp/tokens", undefined, await signup());
+      expect(await check()).toBe(405);
+      await request("DELETE", "/api/mcp/tokens");
+      expect(await check()).toBe(401);
       const { token } = (
         await request("POST", "/api/eval/token", { diet: "veg", city: "Bangalore", allergens: [] })
       ).json();

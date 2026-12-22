@@ -1,4 +1,5 @@
 "use client";
+import { useLive } from "./live";
 import Link from "next/link";
 import { Minus, Plus, ShieldCheck, Trash2, Clock } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -16,7 +17,11 @@ export function Basket({
   review?: () => void;
   changed?: () => void;
 }) {
+  const versionSignal = useLive()?.cart;
   const data = useData("cart", cartView.parse, 10000);
+  useEffect(() => {
+    if (versionSignal !== undefined) data.reload();
+  }, [versionSignal]);
   const [busy, set] = useState(false);
   const c = data.value;
   useEffect(() => {
