@@ -9,6 +9,7 @@ import {
   transcript,
   type Address,
 } from "@craveos/contracts";
+import { useLive } from "../live";
 import Voice from "./voice";
 import { Basket } from "../basket";
 import { DishCard, Venue } from "../catalog";
@@ -38,6 +39,8 @@ const suggestions = [
   "Where is my food?",
 ];
 export default function Genie() {
+  const live = useLive();
+  const latest = live?.orders[0];
   const [mobile, isMobile] = useState(false),
     [drawer, setDrawer] = useState(false),
     [tools, setTools] = useState<ActivityEvent[]>([]);
@@ -336,6 +339,11 @@ export default function Genie() {
                   </button>
                 ))}
               </div>
+            )}
+            {latest && chat && (
+              <Link className="chip" aria-live="polite" href={"/orders/" + latest.orderId}>
+                Simulated delivery · {latest.events.at(-1)?.status.replaceAll("_", " ")} ↗
+              </Link>
             )}
             {chat?.messages.map((m, i) => (
               <p key={i} className={m.role}>

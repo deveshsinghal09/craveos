@@ -1,4 +1,5 @@
 "use client";
+import { LiveProvider } from "./live";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -142,7 +143,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             </div>
           </header>
           <div id="content" tabIndex={-1}>
-            {children}
+            <LiveProvider>{children}</LiveProvider>
           </div>
         </>
       ) : (
@@ -163,7 +164,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             </div>
           </header>
           <div id="content" tabIndex={-1} className={path === "/genie" ? "chatspace" : "canvas"}>
-            {children}
+            <LiveProvider>{children}</LiveProvider>
           </div>
         </div>
       )}

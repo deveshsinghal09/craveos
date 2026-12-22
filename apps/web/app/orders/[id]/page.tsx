@@ -1,6 +1,7 @@
 "use client";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import { useLive } from "../../live";
 import { useState } from "react";
 import { eventsView, orderView, cartView } from "@craveos/contracts";
 import { useData, Wait, money, api, notify, problem } from "../../kit";
@@ -8,13 +9,13 @@ import { Title } from "../../shell";
 export default function Track() {
   const path = "orders/" + encodeURIComponent(useParams<{ id: string }>().id);
   const order = useData(path, orderView.parse);
-  const timeline = useData(path + "/events", eventsView.parse, 5000);
+  const live = useLive()?.orders.find((r) => r.orderId === order.value?.id);
+  const timeline = useData(path + "/events", eventsView.parse, live ? 0 : 5000);
   const [busy, set] = useState(false);
   const router = useRouter();
   const o = order.value,
-    t = timeline.value;
-  if (!o || !t || timeline.error || order.error)
-    return <Wait error={timeline.error || order.error} />;
+    t = live && live.events.length >= (timeline.value?.events.length ?? 0) ? live : timeline.value;
+  if (!o || !t || order.error) return <Wait error={timeline.error || order.error} />;
   const state = t.events.at(-1)?.status ?? o.status;
   async function action(cancel: boolean) {
     set(true);
@@ -59,7 +60,17 @@ export default function Track() {
             <time dateTime={e.occurredAt}>{new Date(e.occurredAt).toLocaleTimeString()}</time>
           </div>
         ))}
-        <p className="hint">Updates every five seconds · No courier is dispatched.</p>
+        {state !== "CANCELLED" &&
+          ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"]
+            .slice(t.events.length)
+            .map((next) => (
+              <span key={next} className="muted">
+                ○ {next.replaceAll("_", " ")} · upcoming
+              </span>
+            ))}
+        <p className="hint">
+          {live ? "Live updates" : "Checking every five seconds"} · No courier is dispatched.
+        </p>
       </section>
       <section className="panel stack">
         <h2>Order details</h2>
