@@ -4,6 +4,7 @@ export const paging = z.strictObject({
   page: z.coerce.number().int().min(1).max(100000).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
+const cap = z.int().positive().max(2147483647);
 const money = z.int().nonnegative().max(2147483647);
 const price = z.coerce.number().int().nonnegative().max(2147483647);
 export const searchQuery = paging
@@ -79,6 +80,7 @@ const quantity = z.int().min(1).max(99);
 const version = z.int().nonnegative();
 export const itemId = z.strictObject({ id: dishId });
 export const addItem = z.strictObject({
+  budgetPaise: cap.optional(),
   dishId,
   quantity: quantity.default(1),
   expectedVersion: version.optional(),
@@ -101,7 +103,15 @@ export const line = z.object({
   unitPaise: money,
   totalPaise: money,
 });
+export const budgetChange = z.strictObject({
+  expectedVersion: version,
+  budgetPaise: cap.nullable(),
+  confirm: z.literal(true),
+});
 export const cartView = z.object({
+  budgetPaise: cap.nullable(),
+  effectiveBudgetPaise: cap.nullable(),
+  blocked: z.string().nullable(),
   id: z.uuid().nullable(),
   version,
   restaurantId: z.string().nullable(),
@@ -113,6 +123,7 @@ export const cartView = z.object({
 export type Cart = z.output<typeof cartView>;
 export const orderId = z.strictObject({ id: z.uuid() });
 export const previewInput = z.strictObject({
+  budgetPaise: cap.optional(),
   addressId: z.uuid().optional(),
   expectedVersion: version.optional(),
 });
@@ -130,6 +141,7 @@ export const delivery = z.object({
   source: z.enum(["saved_address", "city_centroid"]),
 });
 export const quote = z.object({
+  effectiveBudgetPaise: cap.nullable().optional(),
   cartVersion: version,
   restaurantId: z.string(),
   items: z.array(line),

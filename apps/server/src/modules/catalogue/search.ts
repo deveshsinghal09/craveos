@@ -10,6 +10,7 @@ import {
   type Settings,
 } from "../policies/commerce.js";
 import { ceiling } from "../policies/shield.js";
+import { readProfile } from "../profiles/service.js";
 import { centers } from "./locations.js";
 
 export const restaurantFields =
@@ -29,9 +30,18 @@ export async function search(
   q: Search,
   settings: Settings,
   id?: string,
-  owner?: Profile,
+  user?: string,
   dishesOnly = false,
 ) {
+  const owner: Profile | undefined = user ? await readProfile(pool, user) : undefined;
+  const active = user
+    ? (
+        await pool.query<{ budget_paise: number | null }>(
+          "SELECT budget_paise FROM carts WHERE user_id=$1 AND archived_at IS NULL",
+          [user],
+        )
+      ).rows[0]?.budget_paise
+    : null;
   const now = settings.now();
   const venues = (
     await pool.query<Venue>(
@@ -77,7 +87,7 @@ export async function search(
         !compatible(d, q.diet, q.allergens) ||
         (owner &&
           (!compatible(d, owner.diet, owner.allergens) ||
-            d.pricePaise > (ceiling(owner) ?? Infinity)))
+            d.pricePaise > (ceiling(owner, active) ?? Infinity)))
       )
         continue;
       if (

@@ -2,7 +2,8 @@ import type { Pool, PoolClient } from "pg";
 import { transaction } from "@craveos/database";
 import { isDeepStrictEqual } from "node:util";
 import type { Profile, Quote, PreviewInput, PlaceInput } from "@craveos/contracts";
-import { checkFood, withCart, total, selections, venue } from "../carts/service.js";
+import { enforce, ceiling, checkQuantity } from "../policies/shield.js";
+import { type CartRow, initialBudget, withCart, selections, venue } from "../carts/service.js";
 import { available, distance, travel, reject, type Settings } from "../policies/commerce.js";
 import { centers } from "../catalogue/locations.js";
 import { loadOrder, timeline } from "../simulator/lifecycle.js";
@@ -39,7 +40,7 @@ async function price(
   c: PoolClient,
   user: string,
   p: Profile,
-  row: { id: string; version: number; restaurant_id: string },
+  row: CartRow,
   settings: Settings,
   addressId?: string,
 ): Promise<Quote> {
@@ -48,17 +49,13 @@ async function price(
   const r = await venue(c, row.restaurant_id);
   const delivery = await destination(c, user, p, addressId);
   if (p.city !== r.city || delivery.city !== r.city) reject("CITY_MISMATCH");
-  for (const d of dishes) {
-    checkFood(d, p);
-    if (d.pricePaise !== d.unitPaise) reject("PRICE_CHANGED");
-  }
-  const totalPaise = total(dishes);
-  if (p.budget !== null && totalPaise > p.budget * 100) reject("BUDGET_EXCEEDED");
+  const totalPaise = enforce(dishes, p, row.budget_paise);
   if (!available(r, settings.now())) reject("RESTAURANT_CLOSED");
   const prepMinutes = Math.max(...dishes.map((d) => d.prepMinutes));
   const travelMinutes = travel(distance(r, delivery), settings);
   return {
     cartVersion: row.version,
+    effectiveBudgetPaise: ceiling(p, row.budget_paise),
     restaurantId: r.id,
     totalPaise,
     delivery,
@@ -80,6 +77,15 @@ export function preview(pool: Pool, user: string, settings: Settings, input: Pre
     if (!row) reject("EMPTY_CART");
     if (input.expectedVersion !== undefined && input.expectedVersion !== row.version)
       reject("STALE_CART");
+    const budget = initialBudget(row, input.budgetPaise);
+    if (budget !== row.budget_paise) {
+      await c.query("UPDATE carts SET version=version+1,budget_paise=$2 WHERE id=$1", [
+        row.id,
+        budget,
+      ]);
+      row.version++;
+      row.budget_paise = budget;
+    }
     const snapshot = await price(c, user, p, row, settings, input.addressId);
     const expiresAt = new Date(settings.now().getTime() + 300000);
     const result = await c.query<{ id: string }>(
@@ -120,8 +126,7 @@ export function place(pool: Pool, user: string, settings: Settings, input: Place
       f.snapshot.delivery.addressId ?? undefined,
     );
     if (!isDeepStrictEqual(f.snapshot, quote)) reject("PREVIEW_CHANGED");
-    if (quote.requiresHighValueConfirmation && input.confirmHighValue !== true)
-      reject("CONFIRM_HIGH_VALUE");
+    checkQuantity(quote.totalPaise, input.confirmHighValue);
     const now = settings.now();
     if (f.expires_at <= now) reject("CONFIRMATION_EXPIRED");
     const due = timeline(now, settings.simulationRate, quote)[1].at;
@@ -145,7 +150,7 @@ export function place(pool: Pool, user: string, settings: Settings, input: Place
     );
     await c.query("UPDATE order_confirmations SET confirmed_at=$1 WHERE id=$2", [now, token]);
     await c.query("DELETE FROM cart_items WHERE cart_id=$1", [row.id]);
-    await c.query("UPDATE carts SET version=version+1 WHERE id=$1", [row.id]);
+    await c.query("UPDATE carts SET version=version+1,budget_paise=NULL WHERE id=$1", [row.id]);
     return (await loadOrder(c, user, id, settings)).view;
   });
 }

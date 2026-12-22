@@ -4,7 +4,7 @@ import { z } from "zod";
 import { dishesPage, searchQuery, menuPage, restaurantsPage } from "@craveos/contracts";
 import type { Settings } from "./modules/policies/commerce.js";
 import { actor, cookieName } from "./modules/authentication/session.js";
-import { readProfile } from "./modules/profiles/service.js";
+
 import { search } from "./modules/catalogue/search.js";
 
 import { orderRoutes } from "./modules/orders/routes.js";
@@ -97,9 +97,7 @@ export function commerceRoutes(
   settings: Settings,
 ) {
   async function discover(req: FastifyRequest, id?: string, dishes = false) {
-    const owner = req.cookies[cookieName(secure)]
-      ? await readProfile(pool, await actor(pool, req, secure))
-      : undefined;
+    const owner = req.cookies[cookieName(secure)] ? await actor(pool, req, secure) : undefined;
     return search(pool, searchQuery.parse(req.query), settings, id, owner, dishes);
   }
   const routes: Route[] = [

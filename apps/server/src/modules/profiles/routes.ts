@@ -3,6 +3,7 @@ import type { Pool } from "pg";
 import { transaction } from "@craveos/database";
 import { address, profile, savedAddress } from "@craveos/contracts";
 import { actor, failure } from "../authentication/session.js";
+import { revalidate } from "../carts/service.js";
 import { readProfile, saveProfile } from "./service.js";
 const fields = 'id,label,address_line AS "addressLine",city,lat,lng';
 const params = savedAddress.pick({ id: true });
@@ -15,6 +16,8 @@ export function profileRoutes(app: FastifyInstance, pool: Pool, secure: boolean)
       await c.query("SELECT user_id FROM profiles WHERE user_id=$1 FOR UPDATE", [id]);
       const updated = profile.parse({ ...(await readProfile(c, id)), ...changes });
       await saveProfile(c, id, updated);
+      await revalidate(c, id, updated);
+      await c.query("INSERT INTO audit_events(user_id,action) VALUES($1,'profile.changed')", [id]);
       return updated;
     });
   });
