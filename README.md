@@ -85,3 +85,7 @@ Set a dish quantity, change it or remove the contribution. Other tabs refresh fr
 ### Suggestions for right now
 
 Open Genie and select “Suggest something for right now” or ask “Suggest something for right now under ₹400 without peanuts”. External clients can call get_contextual_suggestions. The server checks current eligibility before ranking by IST meal period, remembered taste, price, ETA and weather. It sends only the selected profile city's fixed centre to [Open-Meteo](https://open-meteo.com/), never the address. Weather estimates use a ten-minute in-process cache. Stale or missing responses fall back to time and taste, with a one-minute retry interval. The public endpoint is for non-commercial use under [provider terms](https://open-meteo.com/en/terms). Arrange a suitable plan before commercial deployment.
+
+### Upgrading an existing local installation
+
+Run `pnpm db:migrate` before restarting the API. Migration 011 expires older invitation links. Hosts can select Renew invite and send a new link. Ask Genie “Show my group order” for a summary of the most recently created meal you belong to. Use Crave Together for changes and checkout.

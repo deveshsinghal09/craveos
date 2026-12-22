@@ -79,3 +79,9 @@ The [harness](../apps/server/src/inspector.ts) starts Fastify on an ephemeral lo
 4. Revoke the token from the issuing tab. After leaving that tab, use **Revoke all personal tokens** on /connect to invalidate all personal bearers for the signed-in user.
 
 POST /api/mcp/token requires an authenticated cookie, trusted Origin, X-CraveOS header set to 1 and JSON containing only confirm set to true. DELETE /api/mcp/tokens requires the same session and CSRF headers. Individual revocation remains POST /api/eval/revoke with the bearer and CSRF headers. Existing evaluation clients need no changes.
+
+## Phase 9 tools
+
+- create_group_order accepts restaurantId, an optional group name in name and optional budgetPaise. Keep the returned invite secret. It expires after 30 minutes. The host can rotate or revoke it in Crave Together.
+- view_group_order takes groupId and returns group-scoped activity, item contributions, host role, restrictions status and simulated delivery state. Checkout is host-only in the authenticated web flow.
+- get_contextual_suggestions accepts the search filters and returns eligible dishes, period, city and nullable weather under context. Display [Open-Meteo attribution](https://open-meteo.com/) when using weather data. A null weather value indicates an unavailable provider or stale data. Personal profile limits, cart balance and restaurant compatibility still apply.

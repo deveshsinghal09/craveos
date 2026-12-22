@@ -47,3 +47,11 @@ Group views and tracking poll every five seconds. Basket refreshes every ten sec
 Local changes only. Apply migration 010_memory.sql before using Genie or Settings. See docs/genie.md for the trace and taste-memory semantics. Keep recall_preferences private to the signed-in Genie bridge. The model cannot edit preferences or act on a remembered purchase without fresh eligibility checks.
 
 The signed-in web shell subscribes to /api/live. Full snapshots supersede the Phase 7 tracking poll, which remains as a disconnected fallback. Cart version changes invalidate the basket view. Groups still poll. Use the explicit same-account mode in MCP Connect for a shared cart. Evaluation tokens always create separate identities. Personal tokens last 15 minutes, independent of sign-out. Revoke them after demos. See docs/MCP_SETUP.md. The new tests exercise the actual local browser SDK client, without a hosted endpoint or external model credential.
+
+## Phase 9 handoff
+
+Do not push. The owner stopped publishing after the voice milestone. GitHub was verified at 685a0fa, which also includes the earlier Phase 5–8 history. Later milestones stay local until explicitly authorized.
+
+Migration 011 adds group alias ordering, activity and invitation expiry, and invalidates earlier unrestricted invites. The web shell streams group revisions alongside order and personal cart changes. Dietary and allergen checks cover the shared meal, while a diner's profile spending cap applies to their contribution. Group state returns aliases and simulator status. Use /together for a named meal, and ask Genie “Show my group order” to inspect the newest group the user belongs to.
+
+Voice transcripts require manual submission. Keep approval IDs out of voice requests. language.ts normalizes supported Hindi and Hinglish requests, while the user message retains the original text. Recommendations go through get_contextual_suggestions and the same search filters. Never pass personal coordinates to the weather provider. The current API uses a non-commercial Open-Meteo endpoint with city-centre coordinates, ten-minute caching and an unavailable state. Before a commercial launch review provider terms and use a suitable endpoint. See README.md and ARCHITECTURE.md.
