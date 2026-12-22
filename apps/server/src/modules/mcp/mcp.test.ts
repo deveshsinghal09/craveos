@@ -11,6 +11,7 @@ it.runIf(process.env.TEST_DATABASE_URL)(
   "connects an official MCP client with an isolated token and enforces expiry",
   async () => {
     const { app, pool } = await fixture({ now: () => new Date("2026-01-01T12:00:00+05:30") });
+    expect((await app.inject({ method: "GET", url: "/mcp" })).statusCode).toBe(401);
     const base = await app.listen({ host: "127.0.0.1", port: 0 });
     const client = new Client({ name: "integration", version: "1" });
     const result = await fetch(base + "/api/eval/token", {
@@ -26,6 +27,24 @@ it.runIf(process.env.TEST_DATABASE_URL)(
         new StreamableHTTPClientTransport(new URL(base + "/mcp"), { requestInit: { headers } }),
       );
       expect((await client.listTools()).tools.map((t) => t.name)).toContain("get_profile");
+      const tools = (await client.listTools()).tools;
+      for (const tool of tools) {
+        expect(tool.inputSchema.type).toBe("object");
+        expect(tool.outputSchema?.type).toBe("object");
+        expect(tool.annotations).toBeDefined();
+      }
+      expect(tools.map((t) => t.name)).toEqual(
+        expect.arrayContaining([
+          "search_restaurants",
+          "get_menu",
+          "add_to_cart",
+          "view_cart",
+          "preview_order",
+          "place_order",
+          "track_order",
+          "cancel_order",
+        ]),
+      );
       const profile = await client.callTool({ name: "get_profile", arguments: {} });
       expect(profile.structuredContent).toMatchObject({
         diet: "veg",
@@ -45,11 +64,21 @@ it.runIf(process.env.TEST_DATABASE_URL)(
         expect(
           (await call("search_dishes", { q: "Mysore Masala Dosa" })).structuredContent,
         ).toMatchObject({ page: 1 });
-        expect((await call("add_to_cart", { dishId: "D0002" })).isError).toBe(true);
+        expect(await call("add_to_cart", { dishId: "D0002" })).toMatchObject({
+          isError: true,
+          _meta: { "craveos.dev/error": { code: "DIET_OR_ALLERGEN_CONFLICT" } },
+        });
         expect((await call("add_to_cart", { dishId: "D0001" })).structuredContent).toMatchObject({
           totalPaise: 34300,
         });
         expect((await call("get_cart")).structuredContent).toMatchObject({ version: 1 });
+        expect((await call("view_cart")).structuredContent).toMatchObject({
+          remainingBudgetPaise: 15700,
+          estimatedEtaMinutes: expect.any(Number),
+        });
+        expect((await call("add_to_cart", { dish_id: "D0001", userId: "forged" })).isError).toBe(
+          true,
+        );
         const preview = await call("preview_order");
         expect(preview.structuredContent).toMatchObject({
           delivery: { source: "city_centroid" },
@@ -62,6 +91,14 @@ it.runIf(process.env.TEST_DATABASE_URL)(
         expect(
           orderView.parse((await call("place_order", { confirmationId })).structuredContent).id,
         ).toBe(orderView.parse(placed.structuredContent).id);
+        const order_id = orderView.parse(placed.structuredContent).id;
+        expect((await call("track_order", { order_id })).structuredContent).toMatchObject({
+          status: "PLACED",
+          events: [{ status: "PLACED" }],
+        });
+        expect((await call("cancel_order", { orderId: order_id })).structuredContent).toMatchObject(
+          { status: "CANCELLED" },
+        );
       }
       await pool.query("UPDATE mcp_tokens SET expires_at=now() WHERE digest=$1", [digest(token)]);
       expect(
@@ -114,6 +151,7 @@ it.runIf(process.env.TEST_DATABASE_URL && process.env.TEST_DATASET)(
   async () => {
     const { ElicitRequestSchema } = await import("@modelcontextprotocol/sdk/types.js");
     const { app, pool } = await fixture({ now: () => new Date("2026-01-01T12:00:00+05:30") });
+    expect((await app.inject({ method: "GET", url: "/mcp" })).statusCode).toBe(401);
     const base = await app.listen({ host: "127.0.0.1", port: 0 });
     const client = new Client(
       { name: "form", version: "1" },

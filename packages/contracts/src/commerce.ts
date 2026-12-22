@@ -16,10 +16,14 @@ export const searchQuery = paging
     lng: z.coerce.number().min(-180).max(180).optional(),
     diet: diet.optional(),
     allergens: z
-      .string()
-      .max(256)
-      .transform((v) => v.split(","))
-      .pipe(preferences.shape.allergens)
+      .union([
+        preferences.shape.allergens,
+        z
+          .string()
+          .max(256)
+          .transform((v) => v.split(","))
+          .pipe(preferences.shape.allergens),
+      ])
       .optional(),
     minPricePaise: price.optional(),
     maxPricePaise: price.optional(),
@@ -109,6 +113,8 @@ export const budgetChange = z.strictObject({
   confirm: z.literal(true),
 });
 export const cartView = z.object({
+  remainingBudgetPaise: z.int().nullable(),
+  estimatedEtaMinutes: z.int().nullable(),
   budgetPaise: cap.nullable(),
   effectiveBudgetPaise: cap.nullable(),
   blocked: z.string().nullable(),

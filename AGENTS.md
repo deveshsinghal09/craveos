@@ -12,7 +12,7 @@ Build a production-quality, safety-first food commerce platform for compatible M
 4. No fake APIs, fabricated metrics, simulated tool calls presented as real, placeholder buttons or hardcoded success. Clearly label the required delivery simulator and illustrative data.
 5. Add tests. Run lint, type checks and relevant tests after each meaningful milestone. Investigate and fix failures before marking complete. Claim only verified behavior.
 6. Refresh PROJECT_CONTEXT.md after each phase with durable decisions, rationale, unresolved questions and the next step. Replace stale context and keep private details out of this public file. Maintain PROJECT_STATUS.md with completed and pending work, test results, blockers, architecture decisions, trade-offs and actual evaluation failures for the walkthrough. Map every requirement to files and verification tests in REQUIREMENTS.md.
-7. Commit and push each coherent tested feature once publication is authorized. Report functionality, changed files, checks, commit hashes and blockers.
+7. Commit each coherent tested feature locally. Do not push until the owner explicitly asks again. Report functionality, changed files, checks, commit hashes and blockers.
 
 ## GitHub
 

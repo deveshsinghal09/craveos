@@ -4,7 +4,8 @@ import type { Cart, Profile } from "@craveos/contracts";
 import { dishFields, restaurantFields, type Food, type Venue } from "../catalogue/search.js";
 import { readProfile } from "../profiles/service.js";
 import { enforce, total, ceiling } from "../policies/shield.js";
-import { available, reject, type Settings } from "../policies/commerce.js";
+import { centers } from "../catalogue/locations.js";
+import { travel, distance, available, reject, type Settings } from "../policies/commerce.js";
 
 export type CartRow = {
   budget_paise: number | null;
@@ -56,10 +57,19 @@ async function view(
 ): Promise<Cart> {
   const items = row ? await selections(c, row.id) : [];
   const restaurant = row ? await venue(c, row.restaurant_id) : null;
+  const limit = ceiling(p, row?.budget_paise);
+  const [lat, lng] = centers[p.city];
+  const estimatedEtaMinutes =
+    restaurant && items.length && restaurant.city === p.city
+      ? Math.max(...items.map((i) => i.prepMinutes)) +
+        travel(distance(restaurant, { lat, lng }), settings)
+      : null;
   const blocked = blockReason(items, p, row?.budget_paise ?? null, restaurant?.city ?? p.city);
   return {
     budgetPaise: row?.budget_paise ?? null,
-    effectiveBudgetPaise: ceiling(p, row?.budget_paise),
+    effectiveBudgetPaise: limit,
+    remainingBudgetPaise: limit === null ? null : limit - total(items),
+    estimatedEtaMinutes,
     blocked,
     id: row?.id ?? null,
     version: row?.version ?? 0,

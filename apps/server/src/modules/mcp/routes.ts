@@ -37,19 +37,27 @@ export function mcpRoutes(app: FastifyInstance, pool: Pool, origin: string, sett
     { bodyLimit: 8192, config: { rateLimit: { max: 120, timeWindow: 60000 } } },
     async (req) => issueEvaluation(pool, req.body),
   );
-  app.post(
-    "/mcp",
-    { bodyLimit: 65536, config: { rateLimit: { max: 1200, timeWindow: 60000 } } },
-    async (req, reply) => {
+  app.route({
+    method: ["POST", "GET", "DELETE"],
+    url: "/mcp",
+    bodyLimit: 65536,
+    config: { rateLimit: { max: 1200, timeWindow: 60000 } },
+    handler: async (req, reply) => {
       if (req.headers.origin && req.headers.origin !== origin) throw failure(403);
       reply.header("WWW-Authenticate", "Bearer");
       const id = await authenticateBearer(pool, req.headers.authorization);
       reply.removeHeader("WWW-Authenticate");
       const key = req.headers["mcp-session-id"];
       const state = typeof key === "string" ? sessions.get(key) : undefined;
-      if (key && (!state || state.id !== id)) throw failure(404);
+      if (key !== undefined && (!state || state.id !== id)) throw failure(404);
+      if (req.method === "DELETE" && state && typeof key === "string") {
+        sessions.delete(key);
+        await state.server.close();
+        return reply.code(204).send();
+      }
+      if (req.method !== "POST") return reply.header("Allow", "POST, DELETE").code(405).send();
       if (state) state.last = Date.now();
-      const form = isInitializeRequest(req.body) && req.body.params.capabilities.elicitation;
+      const form = isInitializeRequest(req.body) && req.body.params?.capabilities?.elicitation;
       if (form && sessions.size >= 256) throw failure(429);
       const server = state?.server ?? createTools(pool, id, settings, true);
       const transport: WebStandardStreamableHTTPServerTransport =
@@ -103,6 +111,5 @@ export function mcpRoutes(app: FastifyInstance, pool: Pool, origin: string, sett
         if (!transport.sessionId) await server.close();
       }
     },
-  );
-  app.get("/mcp", async (_, reply) => reply.header("Allow", "POST").code(405).send());
+  });
 }
