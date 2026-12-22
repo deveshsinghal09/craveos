@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
+import { Food } from "../../kit";
 import { Button } from "@craveos/ui";
 import {
   cartView,
@@ -92,10 +93,10 @@ export default function Checkout() {
   }
   const current = preview ?? cart;
   return (
-    <main className="account mx-auto max-w-xl px-5 py-8">
+    <main className="account panel mx-auto max-w-xl">
       <div className="flex justify-between">
-        <Link className="underline" href="/account">
-          ← My account
+        <Link className="underline" href="/cart">
+          ← Edit cart
         </Link>
         <span className="flex gap-2 font-bold">
           <ShieldCheck />
@@ -105,7 +106,7 @@ export default function Checkout() {
       <p className="mt-12 text-sm font-bold uppercase tracking-widest text-sea">
         Genie · Simulated delivery
       </p>
-      <h1 className="my-4 font-display text-5xl">
+      <h1 className="my-4 font-display text-4xl">
         {order ? "Order placed" : preview ? "Check your order" : "Your cart"}
       </h1>
       {message && (
@@ -114,17 +115,27 @@ export default function Checkout() {
         </p>
       )}
       {order ? (
-        <p className="wrap-anywhere">Simulation reference {order}. No payment was taken.</p>
+        <div className="stack">
+          <p className="wrap-anywhere">Simulation reference {order}. No payment was taken.</p>
+          <Link className="btn primary" href={"/orders/" + order}>
+            Track delivery ↗
+          </Link>
+        </div>
       ) : !current ? (
         !message && <p>Loading cart…</p>
       ) : !current.items.length ? (
-        <p>Your cart is empty.</p>
+        <Link className="btn primary" href="/explore">
+          Cart empty · Explore restaurants
+        </Link>
       ) : (
         <>
           <section className="my-6 rounded-2xl bg-mint p-6 tabular-nums">
             {current.items.map((i) => (
               <div className="mb-3 flex justify-between gap-4" key={i.dishId}>
-                <span className="wrap-anywhere">
+                <div className="size-12 shrink-0">
+                  <Food name={i.name} />
+                </div>
+                <span className="wrap-anywhere flex-1">
                   {i.quantity} × {i.name}
                 </span>
                 <span>{amount(i.totalPaise)}</span>
@@ -139,7 +150,8 @@ export default function Checkout() {
             )}
           </section>
           <p className="mb-5 text-sm">
-            Checks use the restaurant’s allergen list. Kitchen cross-contact is unknown.
+            Images are illustrative. Checks use the restaurant’s allergen list. Kitchen
+            cross-contact is unknown.
           </p>
           {preview ? (
             <div className="grid gap-4">
