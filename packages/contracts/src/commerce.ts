@@ -193,3 +193,6 @@ export const foundDish = dishView.extend({
 });
 export const dishesPage = pageOf(foundDish);
 export type FoundDish = z.output<typeof foundDish>;
+const approvalKey = z.string().regex(/^[a-zA-Z0-9_-]{43}$/);
+export const geniePreview = previewView.extend({ approvalKey });
+export const genieApproval = placeInput.extend({ approvalKey });

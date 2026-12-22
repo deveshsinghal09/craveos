@@ -7,6 +7,7 @@ import { actor, cookieName } from "./modules/authentication/session.js";
 
 import { search } from "./modules/catalogue/search.js";
 
+import { approvalRoutes } from "./modules/agent/approval.js";
 import { orderRoutes } from "./modules/orders/routes.js";
 import { cartRoutes } from "./modules/carts/routes.js";
 export type Route = {
@@ -112,6 +113,7 @@ export function commerceRoutes(
     },
     ...cartRoutes(pool, secure, settings),
     ...orderRoutes(pool, secure, settings),
+    ...approvalRoutes(pool, secure, settings),
     {
       method: "GET",
       path: "/api/restaurants",

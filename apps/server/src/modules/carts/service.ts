@@ -130,7 +130,11 @@ export function cart(pool: Pool, user: string, settings: Settings, op?: Mutation
       // Validate every current price before changing any rows. Other stale snapshots still block checkout.
       enforce(
         [
-          ...remaining.map((i) => ({ ...i, unitPaise: i.pricePaise })),
+          ...remaining.map((i) => ({
+            ...i,
+            unitPaise: Math.max(i.unitPaise, i.pricePaise),
+            pricePaise: Math.max(i.unitPaise, i.pricePaise),
+          })),
           { ...food, quantity, unitPaise: food.pricePaise },
         ],
         p,

@@ -1,3 +1,4 @@
+import { previewView, orderView } from "@craveos/contracts";
 import { expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -49,10 +50,18 @@ it.runIf(process.env.TEST_DATABASE_URL)(
           totalPaise: 34300,
         });
         expect((await call("get_cart")).structuredContent).toMatchObject({ version: 1 });
-        expect((await call("preview_order")).structuredContent).toMatchObject({
+        const preview = await call("preview_order");
+        expect(preview.structuredContent).toMatchObject({
           delivery: { source: "city_centroid" },
           totalPaise: 34300,
         });
+        const confirmationId = previewView.parse(preview.structuredContent).confirmationId;
+        expect((await call("place_order")).isError).toBe(true);
+        const placed = await call("place_order", { confirmation_id: confirmationId });
+        expect(placed.structuredContent).toMatchObject({ totalPaise: 34300, status: "PLACED" });
+        expect(
+          orderView.parse((await call("place_order", { confirmationId })).structuredContent).id,
+        ).toBe(orderView.parse(placed.structuredContent).id);
       }
       await pool.query("UPDATE mcp_tokens SET expires_at=now() WHERE digest=$1", [digest(token)]);
       expect(
@@ -99,4 +108,56 @@ it.runIf(process.env.TEST_DATABASE_URL)(
       await app.close();
     }
   },
+);
+it.runIf(process.env.TEST_DATABASE_URL && process.env.TEST_DATASET)(
+  "honors native MCP form rejection and a second high-value approval",
+  async () => {
+    const { ElicitRequestSchema } = await import("@modelcontextprotocol/sdk/types.js");
+    const { app, pool } = await fixture({ now: () => new Date("2026-01-01T12:00:00+05:30") });
+    const base = await app.listen({ host: "127.0.0.1", port: 0 });
+    const client = new Client(
+      { name: "form", version: "1" },
+      { capabilities: { elicitation: { form: {} } } },
+    );
+    const token = (
+      await app.inject({
+        url: "/api/eval/token",
+        method: "POST",
+        payload: { ...payload, budget: 2500 },
+      })
+    ).json().token;
+    let count = 0;
+    client.setRequestHandler(ElicitRequestSchema, async () =>
+      ++count === 1
+        ? { action: "decline" as const }
+        : { action: "accept" as const, content: { approve: true } },
+    );
+    try {
+      await seed(pool, await loadDataset());
+      await client.connect(
+        new StreamableHTTPClientTransport(new URL(base + "/mcp"), {
+          requestInit: { headers: { Authorization: "Bearer " + token } },
+        }),
+      );
+      const call = (name: string, args = {}) => client.callTool({ name, arguments: args });
+      await call("add_to_cart", { dishId: "D0001", quantity: 6 });
+      const confirmationId = previewView.parse(
+        (await call("preview_order")).structuredContent,
+      ).confirmationId;
+      expect((await call("place_order", { confirmationId })).isError).toBe(true);
+      expect(count).toBe(1);
+      expect(
+        orderView.parse((await call("place_order", { confirmationId })).structuredContent).status,
+      ).toBe("PLACED");
+      expect(count).toBe(3);
+    } finally {
+      await client.close();
+      await pool.query(
+        "DELETE FROM users WHERE id IN (SELECT user_id FROM mcp_tokens WHERE digest=$1)",
+        [digest(token)],
+      );
+      await app.close();
+    }
+  },
+  20000,
 );

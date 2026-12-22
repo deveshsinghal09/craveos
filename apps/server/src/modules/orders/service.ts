@@ -72,7 +72,15 @@ async function price(
     })),
   };
 }
-export function preview(pool: Pool, user: string, settings: Settings, input: PreviewInput) {
+type Approval =
+  { channel: "session" | "external"; needsForm?: boolean } | { channel: "genie"; proof: Buffer };
+export function preview(
+  pool: Pool,
+  user: string,
+  settings: Settings,
+  input: PreviewInput,
+  approval: Approval = { channel: "session" },
+) {
   return withCart(pool, user, async (c, p, row) => {
     if (!row) reject("EMPTY_CART");
     if (input.expectedVersion !== undefined && input.expectedVersion !== row.version)
@@ -89,23 +97,50 @@ export function preview(pool: Pool, user: string, settings: Settings, input: Pre
     const snapshot = await price(c, user, p, row, settings, input.addressId);
     const expiresAt = new Date(settings.now().getTime() + 300000);
     const result = await c.query<{ id: string }>(
-      `INSERT INTO order_confirmations(user_id,cart_id,cart_version,total_paise,expires_at,snapshot) VALUES($1,$2,$3,$4,$5,$6) RETURNING id`,
-      [user, row.id, row.version, snapshot.totalPaise, expiresAt, snapshot],
+      `INSERT INTO order_confirmations(user_id,cart_id,cart_version,total_paise,expires_at,snapshot,channel,approval_digest,needs_form) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+      [
+        user,
+        row.id,
+        row.version,
+        snapshot.totalPaise,
+        expiresAt,
+        snapshot,
+        approval.channel,
+        approval.channel === "genie" ? approval.proof : null,
+        approval.channel === "external" && approval.needsForm === true,
+      ],
     );
+    await c.query("INSERT INTO audit_events(user_id,action,resource_id) VALUES($1,$2,$3)", [
+      user,
+      "preview." + approval.channel,
+      row.id,
+    ]);
     return { ...snapshot, confirmationId: result.rows[0]!.id, expiresAt: expiresAt.toISOString() };
   });
 }
-export function place(pool: Pool, user: string, settings: Settings, input: PlaceInput) {
+export function place(
+  pool: Pool,
+  user: string,
+  settings: Settings,
+  input: PlaceInput,
+  approval: Approval = { channel: "session" },
+) {
   return withCart(pool, user, async (c, p, row) => {
+    if (input.confirm !== true) reject("APPROVAL_REQUIRED");
     const token = input.confirmationId;
     const f = (
       await c.query<{
         cart_id: string;
+        total_paise: number;
+        invalidated_at: Date | null;
         cart_version: number;
         expires_at: Date;
         confirmed_at: Date | null;
         snapshot: Quote | null;
-      }>("SELECT * FROM order_confirmations WHERE id=$1 AND user_id=$2 FOR UPDATE", [token, user])
+      }>(
+        "SELECT * FROM order_confirmations WHERE id=$1 AND user_id=$2 AND channel=$3 AND approval_digest IS NOT DISTINCT FROM $4::bytea",
+        [token, user, approval.channel, approval.channel === "genie" ? approval.proof : null],
+      )
     ).rows[0];
     if (!f) reject("CONFIRMATION_NOT_FOUND", 404);
     if (f.confirmed_at) {
@@ -125,10 +160,20 @@ export function place(pool: Pool, user: string, settings: Settings, input: Place
       settings,
       f.snapshot.delivery.addressId ?? undefined,
     );
-    if (!isDeepStrictEqual(f.snapshot, quote)) reject("PREVIEW_CHANGED");
+    if (
+      f.invalidated_at ||
+      f.total_paise !== quote.totalPaise ||
+      !isDeepStrictEqual(f.snapshot, quote)
+    )
+      reject("PREVIEW_CHANGED");
     checkQuantity(quote.totalPaise, input.confirmHighValue);
     const now = settings.now();
     if (f.expires_at <= now) reject("CONFIRMATION_EXPIRED");
+    const consumed = await c.query(
+      "UPDATE order_confirmations SET confirmed_at=$1 WHERE id=$2 AND confirmed_at IS NULL AND invalidated_at IS NULL AND expires_at>$1 RETURNING id",
+      [now, token],
+    );
+    if (!consumed.rowCount) reject("PREVIEW_CHANGED");
     const due = timeline(now, settings.simulationRate, quote)[1].at;
     const order = await c.query<{ id: string }>(
       `INSERT INTO orders(user_id,restaurant_id,confirmation_id,delivery_address,total_paise,created_at,simulation_rate,next_event_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
@@ -148,7 +193,11 @@ export function place(pool: Pool, user: string, settings: Settings, input: Place
       "INSERT INTO order_items(order_id,restaurant_id,dish_id,unit_paise,quantity) SELECT $1,restaurant_id,dish_id,unit_paise,quantity FROM cart_items WHERE cart_id=$2",
       [id, row.id],
     );
-    await c.query("UPDATE order_confirmations SET confirmed_at=$1 WHERE id=$2", [now, token]);
+    await c.query("INSERT INTO audit_events(user_id,action,resource_id) VALUES($1,$2,$3)", [
+      user,
+      "placed." + approval.channel,
+      id,
+    ]);
     await c.query("DELETE FROM cart_items WHERE cart_id=$1", [row.id]);
     await c.query("UPDATE carts SET version=version+1,budget_paise=NULL WHERE id=$1", [row.id]);
     return (await loadOrder(c, user, id, settings)).view;

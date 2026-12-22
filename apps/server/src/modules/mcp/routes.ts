@@ -1,3 +1,6 @@
+import { randomUUID } from "node:crypto";
+import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
+import { Readable } from "node:stream";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
@@ -7,6 +10,28 @@ import type { Settings } from "../policies/commerce.js";
 import { failure } from "../authentication/session.js";
 
 export function mcpRoutes(app: FastifyInstance, pool: Pool, origin: string, settings: Settings) {
+  const sessions = new Map<
+    string,
+    {
+      id: string;
+      server: ReturnType<typeof createTools>;
+      transport: WebStandardStreamableHTTPServerTransport;
+      last: number;
+    }
+  >();
+  const timer = setInterval(() => {
+    for (const [key, state] of sessions)
+      if (Date.now() - state.last > 600000) {
+        sessions.delete(key);
+        void state.server.close();
+      }
+  }, 60000);
+  timer.unref();
+  app.addHook("onClose", async () => {
+    clearInterval(timer);
+    await Promise.all([...sessions.values()].map((s) => s.server.close()));
+    sessions.clear();
+  });
   app.post(
     "/api/eval/token",
     { bodyLimit: 8192, config: { rateLimit: { max: 120, timeWindow: 60000 } } },
@@ -20,13 +45,31 @@ export function mcpRoutes(app: FastifyInstance, pool: Pool, origin: string, sett
       reply.header("WWW-Authenticate", "Bearer");
       const id = await authenticateBearer(pool, req.headers.authorization);
       reply.removeHeader("WWW-Authenticate");
-      const server = createTools(pool, id, settings);
-      const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
+      const key = req.headers["mcp-session-id"];
+      const state = typeof key === "string" ? sessions.get(key) : undefined;
+      if (key && (!state || state.id !== id)) throw failure(404);
+      if (state) state.last = Date.now();
+      const form = isInitializeRequest(req.body) && req.body.params.capabilities.elicitation;
+      if (form && sessions.size >= 256) throw failure(429);
+      const server = state?.server ?? createTools(pool, id, settings, true);
+      const transport: WebStandardStreamableHTTPServerTransport =
+        state?.transport ??
+        new WebStandardStreamableHTTPServerTransport(
+          form
+            ? {
+                sessionIdGenerator: randomUUID,
+                onsessioninitialized: (sid) => {
+                  sessions.set(sid, { id, server, transport, last: Date.now() });
+                },
+              }
+            : { enableJsonResponse: true },
+        );
       const headers = new Headers();
       for (const key of [
         "accept",
         "content-type",
         "mcp-protocol-version",
+        "mcp-session-id",
         "mcp-method",
         "mcp-name",
       ]) {
@@ -34,15 +77,30 @@ export function mcpRoutes(app: FastifyInstance, pool: Pool, origin: string, sett
         if (typeof value === "string") headers.set(key, value);
       }
       try {
-        await server.connect(transport);
+        if (!state) await server.connect(transport);
         const response = await transport.handleRequest(
           new Request(origin + "/mcp", { method: "POST", headers }),
           { parsedBody: req.body },
         );
         response.headers.forEach((value, key) => reply.header(key, value));
+        if (response.body && response.headers.get("content-type")?.includes("text/event-stream")) {
+          const reader = response.body.getReader();
+          async function* stream() {
+            try {
+              while (true) {
+                const chunk = await reader.read();
+                if (chunk.done) return;
+                yield chunk.value;
+              }
+            } finally {
+              await reader.cancel();
+            }
+          }
+          return reply.code(response.status).send(Readable.from(stream()));
+        }
         return reply.code(response.status).send(await response.text());
       } finally {
-        await server.close();
+        if (!transport.sessionId) await server.close();
       }
     },
   );
