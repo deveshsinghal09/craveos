@@ -107,6 +107,41 @@ test("edits a real cart across turns, rejects stale approval and requires a fres
     await close();
   }
 }, 30000);
+test("uses the same constraints and explicit consent across languages", async () => {
+  const { send, request, close } = await chat();
+  try {
+    const first = await send(
+      "Bhai kuch spicy veg order karo, 300 ke andar, peanut nahi hona chahiye aur 30 minute mein aa jaye.",
+    );
+    expect(first.state.limits).toMatchObject({
+      diet: "veg",
+      budgetPaise: 30000,
+      allergens: ["peanut"],
+      minSpice: 4,
+      maxEtaMinutes: 30,
+    });
+    expect((await send("Budget 400 kar do")).state.limits.budgetPaise).toBe(40000);
+    await send("Start over");
+    const second = await send("शाकाहारी इडली मूंगफली नहीं");
+    expect(second.state.limits).toMatchObject({
+      allergens: ["peanut"],
+      diet: "veg",
+      budgetPaise: 40000,
+    });
+    expect(second.state.choice).toBeTruthy();
+    expect((await send("बजट १००० कर दो")).state.limits.budgetPaise).toBe(100000);
+    expect((await send("Isko do kar do")).state.cart?.items[0]?.quantity).toBe(2);
+    expect((await send("अंतिम कार्ट दिखाओ")).state.pending).toBeTruthy();
+    await send("Order abhi mat karo");
+    await send("ऑर्डर की पुष्टि करो");
+    expect((await request("GET", "/api/orders")).json().total).toBe(0);
+    await send("final cart");
+    expect((await send("ऑर्डर की पुष्टि करो")).state.latest).toBeTruthy();
+    expect((await send("Mera order kahan hai?")).answer).toContain("placed");
+  } finally {
+    await close();
+  }
+}, 30000);
 test("recovers from model failure without dropping hard constraints or leaking provider errors", async () => {
   const model = createGoogle({
     apiKey: "fixture",
@@ -153,7 +188,7 @@ test("uses the restaurant and a strictly milder dish for a referenced replacemen
   try {
     await request("PATCH", "/api/profile", { city: "Delhi" });
     await request("POST", "/api/cart/items", { dishId: "D0068" });
-    const turn = await send("Replace the paneer with something less spicy.");
+    const turn = await send("Paneer ki jagah kuch kam spicy.");
     expect(turn.events).toContainEqual({ type: "tool", name: "replace_cart_item" });
     const item = turn.state.cart!.items[0]!;
     const menu = (await request("GET", "/api/restaurants/R003/menu?limit=50")).json();

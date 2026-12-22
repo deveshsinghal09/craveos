@@ -15,6 +15,7 @@ import { actor } from "../authentication/session.js";
 import { reject, type Settings } from "../policies/commerce.js";
 import { policyCode, connectGenie } from "./connection.js";
 import { authority, run } from "./engine.js";
+import { normalize, localReply } from "./language.js";
 import { command, understand, type ModelConfig, type Usage, type Intent } from "./intent.js";
 
 type RecordRow = { id: string; revision: number; state: unknown };
@@ -101,9 +102,10 @@ async function respond({
     answer: string;
   send({ type: "phase", phase: "UNDERSTANDING" });
   try {
+    const turn = { ...input, text: normalize(input.text) };
     let plan: Intent = { action: "clarify" };
-    if (!command(input.text)) {
-      const result = await understand(input.text, state, config, signal);
+    if (!command(turn.text)) {
+      const result = await understand(turn.text, state, config, signal);
       plan = result.plan;
       usage = result.usage;
     }
@@ -114,7 +116,7 @@ async function respond({
       req,
       secure,
       row.id,
-      authority(state, input, plan),
+      authority(state, turn, plan),
       signal,
       (name) => send({ type: "tool", name }),
       (e) => {
@@ -124,9 +126,7 @@ async function respond({
     );
     try {
       if (bridge.user !== user) reject("SESSION_CHANGED");
-      answer = await run(state, input, plan, bridge.call, (phase) =>
-        send({ type: "phase", phase }),
-      );
+      answer = await run(state, turn, plan, bridge.call, (phase) => send({ type: "phase", phase }));
     } finally {
       await bridge.close();
     }
@@ -152,6 +152,7 @@ async function respond({
       feedback[code] ??
       "I couldn’t finish that request. Check your cart or latest order before trying again.";
   }
+  answer = localReply(input.text, answer);
   const revision = await save(pool, user, lease, input, state, answer, usage);
   for (const delta of answer.match(/.{1,18}(?:\s|$)|\S+\s*/gu) ?? [answer]) {
     if (signal.aborted) break;

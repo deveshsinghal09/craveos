@@ -71,3 +71,7 @@ Browser speech recognition depends on device support and permission. Your browse
 ### Voice ordering
 
 In /genie, select English (India) or Hindi and press Dictate message. Allow the microphone, edit the transcript and send it through the same Genie chat. Cancel recording discards the current recording. Read reply and Stop playback use the browser's speech synthesizer. Recognition and installed voices vary by device. Use localhost or HTTPS and allow permissions only if you accept the browser provider's audio processing. Typed input remains available. A dictated approval cannot place an order. Review the receipt and approve on screen.
+
+### Multilingual ordering
+
+Try “Bhai kuch spicy veg order karo, 300 ke andar, peanut nahi hona chahiye aur 30 minute mein aa jaye.” Then try “Budget 400 kar do”, “इसको दो कर दो”, “अंतिम कार्ट दिखाओ”, “Order abhi mat karo” or “Mera order kahan hai?”. For a paneer cart try “Paneer ki jagah kuch kam spicy”. A typed “ऑर्डर की पुष्टि करो” requires a matching preview. Guided mode covers common food vocabulary and commands. Some replies, catalogue names and error messages remain in English. Save critical restrictions in the profile.
