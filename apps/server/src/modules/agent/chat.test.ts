@@ -124,3 +124,118 @@ test("uses the restaurant and a strictly milder dish for a referenced replacemen
     await close();
   }
 }, 30000);
+
+test("aborts a slow provider over real HTTP and refuses a competing turn", async () => {
+  let started!: () => void;
+  const wait = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  let aborted = false;
+  const model = createGoogle({
+    apiKey: "fixture",
+    fetch: async (_, options) => {
+      started();
+      return new Promise<Response>((_, reject) =>
+        options?.signal?.addEventListener(
+          "abort",
+          () => {
+            aborted = true;
+            reject(options.signal?.reason);
+          },
+          { once: true },
+        ),
+      );
+    },
+  })("gemini-2.5-flash");
+  const { app, h, read, request, close } = await chat({ model });
+  const controller = new AbortController();
+  try {
+    const base = await app.listen({ host: "127.0.0.1", port: 0 });
+    const response = await fetch(base + path, {
+      method: "POST",
+      headers: { ...h, "content-type": "application/json" },
+      body: JSON.stringify({ text: "Something spicy", revision: 0 }),
+      signal: controller.signal,
+    });
+    expect(response.status).toBe(200);
+    await Promise.race([
+      wait,
+      new Promise((_, reject) => setTimeout(() => reject(Error("provider never started")), 2500)),
+    ]);
+    expect((await request("POST", path, { text: "confirm", revision: 0 })).statusCode).toBe(409);
+    controller.abort();
+    await expect.poll(async () => (await read()).revision, { timeout: 5000 }).toBe(1);
+    expect(aborted).toBe(true);
+    expect((await read()).state.phase).toBe("FAILED");
+    expect((await request("GET", "/api/cart")).json().items).toHaveLength(0);
+  } finally {
+    controller.abort();
+    app.server.closeAllConnections();
+    await close();
+  }
+}, 20000);
+test("keeps safety filters across turns, including a failed search and explicit reset", async () => {
+  const { send, close } = await chat();
+  try {
+    const turn = await send("Something spicy and vegetarian under ₹300 without nuts");
+    expect(turn.state.limits).toMatchObject({
+      minSpice: 4,
+      diet: "veg",
+      budgetPaise: 30000,
+      allergens: ["peanut", "tree_nut"],
+    });
+    if (turn.state.choice) {
+      expect(turn.state.choice.pricePaise).toBeLessThanOrEqual(30000);
+      expect(turn.state.choice.spiceLevel).toBeGreaterThanOrEqual(4);
+    }
+    await send("Start over");
+    const unsafe = await send("Chicken from Chaat Hub 1");
+    expect(unsafe.state.choice).toBeUndefined();
+    expect(unsafe.state.limits.allergens).toEqual(["peanut", "tree_nut"]);
+  } finally {
+    await close();
+  }
+}, 20000);
+
+test("routes a provider tool call through live MCP discovery while retaining user constraints", async () => {
+  const model = createGoogle({
+    apiKey: "fixture",
+    fetch: async () =>
+      Response.json({
+        candidates: [
+          {
+            content: {
+              role: "model",
+              parts: [
+                {
+                  functionCall: {
+                    name: "interpret_request",
+                    args: {
+                      action: "search",
+                      dish: "dosa",
+                      restaurant: "Chaat Hub 1",
+                      budget: 8000,
+                      diet: "nonveg",
+                    },
+                  },
+                },
+              ],
+            },
+            finishReason: "STOP",
+          },
+        ],
+        usageMetadata: { promptTokenCount: 20, candidatesTokenCount: 10, totalTokenCount: 30 },
+      }),
+  })("gemini-2.5-flash");
+  const { send, close } = await chat({ model });
+  try {
+    const result = await send("Find a crispy crepe, vegetarian under ₹400");
+    expect(result.events).toContainEqual({ type: "mode", mode: "model" });
+    expect(result.events).toContainEqual({ type: "tool", name: "search_dishes" });
+    expect(result.state.choice?.name.toLowerCase()).toContain("dosa");
+    expect(result.state.limits).toMatchObject({ diet: "veg", budgetPaise: 40000 });
+    expect(result.state.cart?.items).toHaveLength(0);
+  } finally {
+    await close();
+  }
+}, 20000);

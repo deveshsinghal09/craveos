@@ -58,6 +58,7 @@ const feedback: Record<string, string> = {
   BUDGET_EXCEEDED: "That would exceed your spending limit. Would you like a smaller quantity?",
   CONSTRAINT_CONFLICT:
     "A cart item no longer fits the active restrictions. Which item should we remove?",
+  INTERRUPTED: "The request stopped. Check your cart and latest order before trying again.",
   DIET_OR_ALLERGEN_CONFLICT:
     "That item conflicts with your dietary or allergen settings. Which alternative should I look for?",
   PREVIEW_CHANGED: "Your preview changed. Please review the cart again.",

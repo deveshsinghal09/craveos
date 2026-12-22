@@ -116,7 +116,7 @@ export async function run(
       "Your latest simulated order is " + result.status.toLowerCase().replaceAll("_", " ") + ".",
     );
   }
-  if (plan.action === "cart") return completed(summary(cart));
+
   const limits = s.limits;
   const originalBudget = limits.budgetPaise ?? cart.budgetPaise;
   if (plan.diet) {
@@ -125,6 +125,7 @@ export async function run(
       limits.diet = plan.diet;
   }
   limits.allergens = [...new Set([...limits.allergens, ...(plan.allergens ?? [])])];
+  if (plan.action === "cart") return completed(summary(cart));
   if (plan.budget) {
     const amount = plan.budget * 100;
     if (originalBudget != null && originalBudget !== amount && !access.budget)
@@ -133,6 +134,10 @@ export async function run(
           money(originalBudget) +
           ". Would you like to explicitly set a new budget?",
       );
+    if (cart.totalPaise > amount && plan.action === "budget") {
+      limits.budgetPaise = amount;
+      reject("BUDGET_EXCEEDED");
+    }
     if (cart.id && cart.budgetPaise !== amount && access.budget) {
       phase("CART_EDITING");
       s.cart = await call(
@@ -144,7 +149,6 @@ export async function run(
     limits.budgetPaise = amount;
   }
   if (plan.action === "budget" && limits.budgetPaise) {
-    if (cart.totalPaise > limits.budgetPaise) reject("BUDGET_EXCEEDED");
     const cap = Math.min(limits.budgetPaise, s.cart.effectiveBudgetPaise ?? Infinity);
     return completed("I’ll keep the total within " + money(cap) + ".");
   }
@@ -229,6 +233,10 @@ export async function run(
   if (plan.action === "preview") {
     if (!cart.items.length) return ask("Your cart is empty. What would you like to add?");
     await verify(cart.items.map((i) => i.dishId));
+    if (cart.budgetPaise != null && budgetPaise != null && cart.budgetPaise !== budgetPaise)
+      return ask(
+        "Please set the cart budget again after reducing the total. What cap should I apply?",
+      );
     if (cart.totalPaise > budget) reject("BUDGET_EXCEEDED");
     const quote = await call(
       "preview_order",
@@ -311,16 +319,23 @@ export async function run(
       .items[0];
     if (!original || !original.spiceLevel) return ask(noMatch);
     maxSpice = original.spiceLevel - 1;
-    delete limits.minSpice;
   }
   phase("SEARCHING");
   const desired = useChoice ? selected!.id : usual ? favorite![0]!.dishId : undefined;
   const q = desired ? undefined : plan.dish;
+  if (plan.spice === "less" && !replacement && !selected)
+    return ask("Which dish should be less spicy?");
+  if (plan.spice === "less" && !replacement && selected) {
+    if (selected.spiceLevel === 0) return ask(noMatch);
+    maxSpice = selected.spiceLevel - 1;
+    delete limits.minSpice;
+    limits.maxSpice = maxSpice;
+  }
   const options = await lookup({
     ...(desired ? { dishIds: [desired] } : {}),
     ...(q ? { q } : {}),
     maxSpice,
-    ...(replacement && plan.spice === "less" ? { minSpice: 0 } : {}),
+    ...(plan.spice === "less" ? { minSpice: 0 } : {}),
     ...(Number.isFinite(maxPricePaise) ? { maxPricePaise } : {}),
     sort: "rating",
   });
@@ -343,9 +358,16 @@ export async function run(
   s.quantity = qty;
   if (replacement || useChoice || (plan.action === "add" && ranked.length === 1)) {
     s.focus = best.id;
-    return replacement
-      ? edit("replace_cart_item", { dishId: target!.dishId, newDishId: best.id, quantity: qty })
-      : edit("add_to_cart", { dishId: best.id, quantity: qty, budgetPaise });
+    if (replacement) {
+      const result = await edit("replace_cart_item", {
+        dishId: target!.dishId,
+        newDishId: best.id,
+        quantity: qty,
+      });
+      if (plan.spice === "less") delete limits.minSpice;
+      return result;
+    }
+    return edit("add_to_cart", { dishId: best.id, quantity: qty, budgetPaise });
   }
   s.choice = best;
   return ask(explain(best, qty) + " Add this to your cart?");
