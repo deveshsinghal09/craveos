@@ -5,6 +5,7 @@ test("Genie requires a separate high-value check and explicit browser placement"
   page,
 }, info) => {
   test.skip(!process.env.TEST_DATABASE_URL);
+  test.setTimeout(60000);
   const db = connectDatabase(process.env.TEST_DATABASE_URL!, () => {});
   const email = randomUUID() + "@example.org";
   const rid = "test-" + randomUUID();
@@ -56,6 +57,46 @@ test("Genie requires a separate high-value check and explicit browser placement"
     await page.getByRole("checkbox").check();
     await approve.click();
     await expect(page.getByRole("heading", { name: "Order placed" })).toBeVisible();
+    await page.getByRole("link", { name: /Track delivery/ }).click();
+    await expect(page.getByRole("link", { name: /← Order history/ })).toBeVisible();
+    await page.getByRole("link", { name: /← Order history/ }).click();
+    await expect(page.locator('main a[href^="/orders/"]').first()).toBeVisible();
+    if (info.project.name === "desktop") {
+      const guest = await page.context().browser()!.newPage({ baseURL: "http://localhost:3000" });
+      const other = randomUUID() + "@example.org";
+      try {
+        const signup = await guest.request.post("/api/auth/signup", {
+          headers: { origin: "http://localhost:3000", "x-craveos": "1" },
+          data: {
+            email: other,
+            password: randomUUID(),
+            diet: "veg",
+            displayName: "Guest",
+            city: "Delhi",
+          },
+        });
+        expect(signup.status()).toBe(201);
+        await page.goto("/together");
+        await page.getByLabel("Open restaurant").selectOption(rid);
+        const created = page.waitForResponse(
+          (r) => r.url().endsWith("/api/groups") && r.request().method() === "POST",
+        );
+        await page.getByRole("button", { name: "Create group" }).click();
+        const group = await (await created).json();
+        await guest.goto("/together");
+        await guest.getByLabel("Private invite").fill(group.id + "." + group.invite);
+        await guest.getByRole("button", { name: "Join group" }).click();
+        await guest.getByRole("button", { name: "Set my quantity" }).click();
+        await expect(guest.getByText("2 in this group")).toBeVisible();
+        await page.getByRole("button", { name: "Review group order" }).click({ timeout: 12000 });
+        await page.getByRole("button", { name: "Place simulated order" }).click();
+        await expect(page.getByRole("link", { name: /← Order history/ })).toBeVisible();
+      } finally {
+        await guest.close();
+        await db.pool.query("DELETE FROM users WHERE email=$1", [email]);
+        await db.pool.query("DELETE FROM users WHERE email=$1", [other]);
+      }
+    }
   } finally {
     await db.pool.query("DELETE FROM users WHERE email=$1", [email]);
     await db.pool.query("DELETE FROM dishes WHERE restaurant_id=$1", [rid]);
