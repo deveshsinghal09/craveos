@@ -4,7 +4,7 @@ import { Readable } from "node:stream";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { authenticateBearer, issueEvaluation } from "./tokens.js";
+import { authenticateRequest, issueEvaluation } from "./tokens.js";
 import { createTools } from "./server.js";
 import type { Settings } from "../policies/commerce.js";
 import { failure } from "../authentication/session.js";
@@ -14,6 +14,7 @@ export function mcpRoutes(app: FastifyInstance, pool: Pool, origin: string, sett
     string,
     {
       id: string;
+      hash: Buffer;
       server: ReturnType<typeof createTools>;
       transport: WebStandardStreamableHTTPServerTransport;
       last: number;
@@ -45,11 +46,12 @@ export function mcpRoutes(app: FastifyInstance, pool: Pool, origin: string, sett
     handler: async (req, reply) => {
       if (req.headers.origin && req.headers.origin !== origin) throw failure(403);
       reply.header("WWW-Authenticate", "Bearer");
-      const id = await authenticateBearer(pool, req.headers.authorization);
+      const { id, hash } = await authenticateRequest(pool, req.headers.authorization);
       reply.removeHeader("WWW-Authenticate");
       const key = req.headers["mcp-session-id"];
       const state = typeof key === "string" ? sessions.get(key) : undefined;
-      if (key !== undefined && (!state || state.id !== id)) throw failure(404);
+      if (key !== undefined && (!state || state.id !== id || !state.hash.equals(hash)))
+        throw failure(404);
       if (req.method === "DELETE" && state && typeof key === "string") {
         sessions.delete(key);
         await state.server.close();
@@ -59,7 +61,7 @@ export function mcpRoutes(app: FastifyInstance, pool: Pool, origin: string, sett
       if (state) state.last = Date.now();
       const form = isInitializeRequest(req.body) && req.body.params?.capabilities?.elicitation;
       if (form && sessions.size >= 256) throw failure(429);
-      const server = state?.server ?? createTools(pool, id, settings, true);
+      const server = state?.server ?? createTools(pool, id, settings, hash);
       const transport: WebStandardStreamableHTTPServerTransport =
         state?.transport ??
         new WebStandardStreamableHTTPServerTransport(
@@ -67,7 +69,7 @@ export function mcpRoutes(app: FastifyInstance, pool: Pool, origin: string, sett
             ? {
                 sessionIdGenerator: randomUUID,
                 onsessioninitialized: (sid) => {
-                  sessions.set(sid, { id, server, transport, last: Date.now() });
+                  sessions.set(sid, { id, hash, server, transport, last: Date.now() });
                 },
               }
             : { enableJsonResponse: true },

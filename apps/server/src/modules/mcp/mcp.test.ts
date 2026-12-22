@@ -6,7 +6,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { loadDataset } from "../catalogue/dataset.js";
 import { seed } from "../catalogue/seed.js";
 import { fixture } from "../../test-db.js";
-import { digest } from "../authentication/session.js";
+import { digest, secret } from "../authentication/session.js";
 const payload = { diet: "veg", city: "Bangalore", budget: 500, allergens: ["peanuts"] };
 it.runIf(process.env.TEST_DATABASE_URL)(
   "connects an official MCP client with an isolated token and enforces expiry",
@@ -239,6 +239,20 @@ it.runIf(process.env.TEST_DATABASE_URL && process.env.TEST_DATASET)(
       const a = await connect(),
         b = await connect(true);
       const sid = b.transport.sessionId;
+      const alternate = secret();
+      await pool.query(
+        "INSERT INTO mcp_tokens(digest,user_id,expires_at) SELECT $1,user_id,expires_at FROM mcp_tokens WHERE digest=$2",
+        [digest(alternate), digests[1]],
+      );
+      expect(
+        (
+          await app.inject({
+            method: "GET",
+            url: "/mcp",
+            headers: { authorization: "Bearer " + alternate, "mcp-session-id": sid! },
+          })
+        ).statusCode,
+      ).toBe(404);
       expect(typeof sid).toBe("string");
       for (const method of ["GET", "POST", "DELETE"] as const) {
         const response = await app.inject({

@@ -21,7 +21,11 @@ import { cart } from "../carts/service.js";
 import { orderDetail, place, preview } from "../orders/service.js";
 import type { Settings } from "../policies/commerce.js";
 
-async function audited(pool: Pool, user: string, work: () => Promise<Record<string, unknown>>) {
+export async function audited(
+  pool: Pool,
+  user: string,
+  work: () => Promise<Record<string, unknown>>,
+) {
   try {
     const data = await work();
     return {
@@ -57,8 +61,9 @@ export function registerCommerceTools(
   pool: Pool,
   user: string,
   settings: Settings,
-  external: boolean,
+  bearerHash?: Buffer,
 ) {
+  const external = !!bearerHash;
   const result = (work: () => Promise<Record<string, unknown>>) => audited(pool, user, work);
   registerExtras(server, pool, user, settings, result, external);
   const browse = async (q: Search, id?: string, dishes = false) =>
@@ -111,7 +116,9 @@ export function registerCommerceTools(
   server.registerTool(
     "search_restaurants",
     {
-      description: "Find eligible restaurants. " + description,
+      description:
+        "Find eligible restaurants by city, cuisine, diet, allergens, price, rating, spice and ETA. " +
+        description,
       inputSchema: filters,
       outputSchema: restaurantsPage,
       annotations: read,
@@ -155,7 +162,7 @@ export function registerCommerceTools(
     "add_to_cart",
     {
       description:
-        "Add a requested dish. Changing restaurants requires explicit approval and the current version.",
+        "Add dishId or dish_id (D0001), quantity 1–99. Set budgetPaise to persist a spending cap. Changing restaurants requires explicit approval and the current version.",
       inputSchema: add,
       outputSchema: cartView,
       annotations: { destructiveHint: true, idempotentHint: false, openWorldHint: false },
@@ -209,7 +216,12 @@ export function registerCommerceTools(
     (input, extra) =>
       result(async () => {
         const id = input.confirmationId ?? input.confirmation_id;
-        if (!id || input.confirm === false || (input.confirmationId && input.confirmation_id))
+        if (
+          !id ||
+          input.confirm === false ||
+          (input.confirmHighValue !== undefined && input.confirm_high_value !== undefined) ||
+          (input.confirmationId && input.confirmation_id)
+        )
           throw Object.assign(Error(), { publicCode: "APPROVAL_REQUIRED" });
         const record = (
           await pool.query<{ total_paise: number; confirmed_at: Date | null; needs_form: boolean }>(
@@ -251,8 +263,8 @@ export function registerCommerceTools(
         if (
           !(
             await pool.query(
-              "SELECT 1 FROM mcp_tokens WHERE user_id=$1 AND expires_at>now() AND revoked_at IS NULL",
-              [user],
+              "SELECT 1 FROM mcp_tokens WHERE user_id=$1 AND digest=$2 AND expires_at>now() AND revoked_at IS NULL",
+              [user, bearerHash],
             )
           ).rowCount
         )

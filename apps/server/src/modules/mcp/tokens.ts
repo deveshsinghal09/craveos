@@ -21,15 +21,19 @@ export async function issueEvaluation(pool: Pool, body: unknown) {
   });
   return { token };
 }
-export async function authenticateBearer(pool: Pool, authorization?: string) {
+export async function authenticateRequest(pool: Pool, authorization?: string) {
   const token = authorization?.match(/^Bearer ([a-z0-9_-]{43})$/i)?.[1];
   if (!token) throw failure(401);
+  const hash = digest(token);
   const { rows } = await pool.query<{ user_id: string }>(
     "SELECT user_id FROM mcp_tokens WHERE digest=$1 AND expires_at>now() AND revoked_at IS NULL",
-    [digest(token)],
+    [hash],
   );
   if (!rows[0]) throw failure(401);
-  return rows[0].user_id;
+  return { id: rows[0].user_id, hash };
+}
+export async function authenticateBearer(pool: Pool, authorization?: string) {
+  return (await authenticateRequest(pool, authorization)).id;
 }
 export async function cleanup(pool: Pool) {
   await transaction(pool, async (c) => {

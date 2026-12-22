@@ -5,10 +5,10 @@ import type { Pool } from "pg";
 
 import { readProfile } from "../profiles/service.js";
 
-import { registerCommerceTools } from "./commerce.js";
+import { audited, registerCommerceTools } from "./commerce.js";
 import type { Settings } from "../policies/commerce.js";
 import { centers } from "../catalogue/locations.js";
-export function createTools(pool: Pool, userId: string, settings: Settings, external = false) {
+export function createTools(pool: Pool, userId: string, settings: Settings, bearerHash?: Buffer) {
   const server = new McpServer({ name: "craveos", version: "0.3.0" });
   for (const name of ["get_user_preferences", "get_profile"])
     server.registerTool(
@@ -30,19 +30,20 @@ export function createTools(pool: Pool, userId: string, settings: Settings, exte
         description:
           "Read your dietary preferences and approximate city location. Coordinates are not a delivery address.",
       },
-      async () => {
-        const current = await readProfile(pool, userId);
-        const [lat, lng] = centers[current.city];
-        const data = {
-          city: current.city,
-          diet: current.diet,
-          budget: current.budget,
-          allergens: current.allergens,
-          location: { source: "city_centroid", lat, lng },
-        };
-        return { content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data };
-      },
+      () =>
+        audited(pool, userId, async () => {
+          const current = await readProfile(pool, userId);
+          const [lat, lng] = centers[current.city];
+          const data = {
+            city: current.city,
+            diet: current.diet,
+            budget: current.budget,
+            allergens: current.allergens,
+            location: { source: "city_centroid", lat, lng },
+          };
+          return data;
+        }),
     );
-  registerCommerceTools(server, pool, userId, settings, external);
+  registerCommerceTools(server, pool, userId, settings, bearerHash);
   return server;
 }
