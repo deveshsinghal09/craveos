@@ -273,3 +273,18 @@ dialog::backdrop {
     font-size: 16px !important;
   }
 }
+.venue {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  transition: transform 0.22s;
+}
+.venue:hover {
+  text-decoration: none;
+  transform: translateY(-4px);
+}
+.venue .row {
+  gap: 5px;
+}
+.venue .food {
+  height: auto;
+}
