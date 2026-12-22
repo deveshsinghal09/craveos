@@ -1,3 +1,4 @@
+import { product } from "./product.js";
 import { principals } from "./modules/authentication/session.js";
 import { genieRoutes } from "./modules/agent/routes.js";
 import type { ModelConfig } from "./modules/agent/intent.js";
@@ -91,6 +92,7 @@ export function registerApi(
       return reply.code(403).send({ error: { code: "INVALID_ORIGIN", status: 403 } });
   });
   app.register(async (api) => {
+    product(api, pool, secure, settings);
     commerceRoutes(api, pool, secure, settings);
     genieRoutes(api, pool, secure, settings, model);
     authRoutes(api, pool, secure);
