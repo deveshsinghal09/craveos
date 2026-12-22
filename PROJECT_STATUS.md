@@ -21,3 +21,13 @@ Pending work includes migrations, seeding, identity, commerce, policies, authent
 Verified the official ZIP, both CSV/JSON pairs, and 40 sample intent structures. Added catalogue and domain migrations, transactional seed, account flows, profile and address editing, owner-scoped reads, expiring evaluation tokens and a real MCP get_profile tool. The 18-test suite passed twice. A further Render environment validation test brought the passing total to 19. Four desktop/mobile Playwright checks passed. A production-mode loopback smoke check acquired a token and called get_profile with the SDK.
 
 The first concurrent revocation test incorrectly assumed completion order matched request order. Recording each token by input index fixed the test. No end-to-end intent evaluation has been run. See docs/adr/002-phase-two.md for trade-offs. Public deployment needs an active provider workspace. Railway and Render deployment definitions are included. Commerce writes, additional MCP tools, Genie, collaboration and tracking remain pending.
+
+## Phase 3 | Commerce and simulated delivery
+
+Implemented 12 requested commerce operations and a separate paginated dish search. Added OpenAPI 3.1, shared Zod contracts, saved-profile filtering, versioned carts, timestamp-driven order events and transactional confirmation. Read [commerce](docs/commerce.md) for behavior and settings. The API has no live payment, traffic or courier integration. Placement and cancellation remain session-only. MCP supports discovery, cart read/add and preview.
+
+Local verification passed 28 Vitest tests across 14 files and four Playwright browser checks. Migrations 001–005 applied to local development PostgreSQL. Production-mode smoke checks confirmed 13 OpenAPI operations, 20 Bengaluru restaurants, 500 Bengaluru dishes and a successful MCP profile call. The smoke client intentionally accepts HTTP only on 127.0.0.1:4000.
+
+Failures addressed during implementation included database contention between parallel seed tests, missing initial events for non-API inserts, a search test assuming one result for three real variants, and shared module imports that failed in the Next.js build. Serial test files preserve concurrent transaction checks within each scenario. The database now creates the initial event. Shared contracts use bundler-compatible imports.
+
+The fixed v1 catalogue is filtered in memory after bounded city or menu reads. Move ranking and pagination into indexed SQL before significantly expanding the catalogue. Remaining work includes assistant checkout authorization, Genie, group orders, streaming tracking, intent evaluations and public deployment.

@@ -3,12 +3,15 @@ import { shopper } from "./fixture.js";
 it.runIf(process.env.TEST_DATABASE_URL && process.env.TEST_DATASET)(
   "serializes cart writes and rolls back unconfirmed switches and unsafe replacements",
   async () => {
-    const { request, signup, close, setTime } = await shopper();
+    const { app, request, signup, close, setTime } = await shopper();
     try {
       const path = "/api/cart/items";
       const add = (dishId: string, opts = {}) => request("POST", path, { dishId, ...opts });
       const view = async () => (await request("GET", "/api/cart")).json();
       expect((await view()).version).toBe(0);
+      const menu = "/api/restaurants/R001/menu?diet=nonveg&q=Chettinad%20Chicken";
+      expect((await request("GET", menu)).json().total).toBe(0);
+      expect((await app.inject(menu)).json().total).toBeGreaterThan(0);
       const writes = await Promise.all([add("D0001"), add("D0001")]);
       expect(writes.map((r) => r.statusCode)).toEqual([200, 200]);
       expect(await view()).toMatchObject({

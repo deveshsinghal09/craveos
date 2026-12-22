@@ -1,6 +1,7 @@
 import { it, expect } from "vitest";
 import { shopper } from "../carts/fixture.js";
-import { createApp } from "../../app.js";
+import { fixture } from "../../test-db.js";
+import { sweepOrders } from "../simulator/lifecycle.js";
 const dbTest = it.runIf(process.env.TEST_DATABASE_URL && process.env.TEST_DATASET);
 async function checkout() {
   const s = await shopper();
@@ -117,18 +118,7 @@ dbTest(
         "CANCELLATION_CLOSED",
       );
       setTime(new Date("2026-01-01T12:00:10+05:30"));
-      const restarted = createApp(
-        {
-          pool,
-          probe: async () => {
-            await pool.query("SELECT 1");
-          },
-          close: async () => {},
-        },
-        "silent",
-        "https://app.example",
-        { ...settings, simulationRate: 1 },
-      );
+      const { app: restarted } = await fixture({ ...settings, simulationRate: 1 });
       try {
         const res = await request("GET", path + "/events", undefined, h, restarted);
         expect(res.json().events.map((e: { status: string }) => e.status)).toEqual([
@@ -167,6 +157,30 @@ dbTest(
       setTime(new Date("2026-01-02T12:00:00+05:30"));
       expect((await request("GET", path)).json().status).toBe("CANCELLED");
       expect((await request("POST", path + "/cancel")).statusCode).toBe(409);
+    } finally {
+      await close();
+    }
+  },
+  20000,
+);
+dbTest(
+  "advances due events without polling and rejects a new profile conflict at checkout",
+  async () => {
+    const { pool, request, settings, setTime, preview, confirm, add, close } = await checkout();
+    try {
+      await add("D0001");
+      const { confirmationId } = (await preview()).json();
+      await request("PATCH", "/api/profile", { diet: "jain" });
+      expect((await confirm(confirmationId)).json().error.code).toBe("DIET_OR_ALLERGEN_CONFLICT");
+      await request("PATCH", "/api/profile", { diet: "veg" });
+      const order = (await confirm((await preview()).json().confirmationId)).json();
+      setTime(new Date("2026-01-01T12:00:01+05:30"));
+      await Promise.all([sweepOrders(pool, settings), sweepOrders(pool, settings)]);
+      const events = await pool.query(
+        "SELECT status FROM order_status_events WHERE order_id=$1 ORDER BY id",
+        [order.id],
+      );
+      expect(events.rows).toEqual([{ status: "PLACED" }, { status: "ACCEPTED" }]);
     } finally {
       await close();
     }

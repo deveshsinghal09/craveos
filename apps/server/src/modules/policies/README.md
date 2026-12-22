@@ -1,3 +1,5 @@
 # policies
 
-Planned responsibility: Evaluate deterministic eligibility and confirmation rules. No routes are enabled yet.
+Supplies shared availability, Haversine distance, travel time and dietary checks to discovery and checkout.
+
+See [commerce contracts](../../../../../docs/commerce.md).

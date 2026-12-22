@@ -1,3 +1,5 @@
 # catalogue
 
-See the [Phase 2 contracts](../../../../../docs/phase-2.md) and the tests in this module.
+Verifies the official archive and applies structured filters to restaurants and dishes. Descriptions never participate in eligibility.
+
+See [commerce contracts](../../../../../docs/commerce.md).

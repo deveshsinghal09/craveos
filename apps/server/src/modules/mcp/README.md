@@ -1,3 +1,5 @@
 # mcp
 
-See the [Phase 2 contracts](../../../../../docs/phase-2.md) and the tests in this module.
+Registers authenticated profile, discovery, cart and preview tools. Checkout remains a separate session operation.
+
+See [commerce contracts](../../../../../docs/commerce.md).

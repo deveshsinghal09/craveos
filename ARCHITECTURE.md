@@ -6,6 +6,8 @@ The App Router renders the draft editor. React state holds the input and the Cli
 
 Fastify loads the root environment through dotenv and Zod. Invalid configuration reports field names only. Pino suppresses automatic request logging. GET /health checks process liveness without PostgreSQL. GET /ready runs SELECT 1 through Drizzle and a five-connection pg pool with bounded acquisition and query timeouts. It returns 200 on success or a generic 503 on failure. Shutdown closes the pool. SQL migrations, profile writes, account routes and evaluation token issuance share that pool. See [Phase 2](docs/phase-2.md) and [ownership decisions](docs/adr/002-phase-two.md).
 
+The [commerce API](docs/commerce.md) and MCP server share catalogue, cart and preview operations. Session-only checkout validates a versioned snapshot in a PostgreSQL transaction. Ownership comes from the session or authenticated MCP transport. The simulator persists scheduled events in PostgreSQL, with read-time reconciliation and a background sweep. The API generates OpenAPI 3.1 from shared Zod contracts.
+
 ## Target flow and security boundaries
 
 ```text
@@ -18,7 +20,7 @@ Committed changes -> tracking SSE / authorized group WebSockets
 
 The [modular monolith decision](docs/adr/001-shared-commerce.md) keeps one backend and one policy implementation. Direct database imports belong in persistence adapters only. The following boundaries are planned and require tests before exposing the features.
 
-1. Authentication uses Better Auth password primitives and dedicated PostgreSQL sessions. Separate expiring evaluation tokens authorize get_profile. Expand explicit scopes before enabling checkout tools. Bind identity from verified credentials, validate origins and reject unauthorized operations before tool dispatch. Apply Redis-backed limits across replicas when needed.
+1. Authentication uses Better Auth password primitives and dedicated PostgreSQL sessions. Separate expiring evaluation tokens authorize profile access, catalogue search, cart access and preview. Expand explicit scopes before enabling order placement tools. Bind identity from verified credentials, validate origins and reject unauthorized operations before tool dispatch. Apply Redis-backed limits across replicas when needed.
 2. Genie streams Vercel AI SDK output using a configured Gemini model. An optional OpenAI-compatible fallback must use the same typed tool schemas and authorization. Give models no credentials, SQL or independent checkout route. Treat catalogue text and model output as untrusted.
 3. Profiles, catalogue, carts and orders share actor-scoped services. Policies check availability, diet, allergens, budgets and timing. Bind explicit user approval to the current cart version and totals. Recheck inside an idempotent order transaction. A stale approval must fail.
 4. PostgreSQL owns durable state. Group membership gates WebSocket reads and writes. Publish events only after commit. The simulator must label delivery events as simulated. SSE consumers must verify order ownership.

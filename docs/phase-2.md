@@ -18,7 +18,7 @@ Open /account on the web app. The Next.js rewrite forwards /api requests to Fast
 | GET or PATCH /api/profile                                   | displayName, city, diet, allergens, budget in positive whole rupees or null. PATCH accepts a subset. |
 | GET or POST /api/addresses                                  | List owned addresses or create one with label, addressLine, city, lat and lng                        |
 | PUT or DELETE /api/addresses/:id                            | Replace all fields or remove one owned address                                                       |
-| GET /api/carts/:id, /api/orders/:id, /api/conversations/:id | Owner-scoped metadata. No ordering or chat mutation is enabled.                                      |
+| GET /api/carts/:id, /api/orders/:id, /api/conversations/:id | Owner-scoped metadata. See [commerce](commerce.md) for checkout and tracking.                        |
 
 Explicit delivery coordinates are required for saved addresses. Address updates and deletes return 404 for foreign IDs. No endpoint accepts an owner ID to choose the caller.
 
@@ -30,7 +30,7 @@ Send JSON to POST /api/eval/token without cookies, login, CSRF headers or additi
 { "diet": "veg", "allergens": ["peanuts"], "city": "Bangalore", "budget": 500 }
 ```
 
-HTTP 200 returns only `{"token":"<opaque bearer token>"}`. Each request creates a fresh evaluation identity. Supply `Authorization: Bearer <token>` on each MCP POST to /mcp using an official Streamable HTTP client. The stateless transport uses JSON responses. No standalone event stream is offered. The only current tool is `get_profile`. It takes no arguments. Run `pnpm mcp:verify` against the local backend, or `pnpm mcp:verify https://your-backend.example` against an HTTPS deployment. The script verifies the actual token and tool without logging them.
+HTTP 200 returns only `{"token":"<opaque bearer token>"}`. Each request creates a fresh evaluation identity. Supply `Authorization: Bearer <token>` on each MCP POST to /mcp using an official Streamable HTTP client. The stateless transport uses JSON responses. No standalone event stream is offered. The `get_profile` tool takes no arguments. See [commerce tools](commerce.md) for subsequent additions. Run `pnpm mcp:verify` against the local backend, or `pnpm mcp:verify https://your-backend.example` against an HTTPS deployment. The script verifies the actual token and tool without logging them.
 
 Budget is optional for intents without a budget. When supplied it must be an integer from 1 through 21,474,836 rupees, converted to integer paise. Unknown allergens fail validation. Supported values are peanut, tree_nut, soy, dairy, egg, gluten and shellfish. Plural peanuts, eggs and tree nuts normalize to their canonical values. Bangalore maps to Bengaluru. For evaluation profiles without an address, get_profile returns the arithmetic mean latitude and longitude of the city's 20 v1 restaurants rounded to five decimal places, pinned in modules/mcp/server.ts. This approximate location is for estimates only.
 

@@ -3,6 +3,8 @@ import type { Pool } from "pg";
 import { z } from "zod";
 import { dishesPage, searchQuery, menuPage, restaurantsPage } from "@craveos/contracts";
 import type { Settings } from "./modules/policies/commerce.js";
+import { actor, cookieName } from "./modules/authentication/session.js";
+import { readProfile } from "./modules/profiles/service.js";
 import { search } from "./modules/catalogue/search.js";
 
 import { orderRoutes } from "./modules/orders/routes.js";
@@ -51,7 +53,7 @@ function document(routes: Route[], secure: boolean) {
     methods[r.method.toLowerCase()] = {
       summary: r.summary,
       parameters,
-      security: r.public ? [] : [{ session: [] }],
+      security: r.public ? [{}, { session: [] }] : [{ session: [] }],
       ...(r.body
         ? {
             requestBody: {
@@ -94,6 +96,12 @@ export function commerceRoutes(
   secure: boolean,
   settings: Settings,
 ) {
+  async function discover(req: FastifyRequest, id?: string, dishes = false) {
+    const owner = req.cookies[cookieName(secure)]
+      ? await readProfile(pool, await actor(pool, req, secure))
+      : undefined;
+    return search(pool, searchQuery.parse(req.query), settings, id, owner, dishes);
+  }
   const routes: Route[] = [
     {
       method: "GET",
@@ -102,8 +110,7 @@ export function commerceRoutes(
       public: true,
       query: searchQuery,
       response: dishesPage,
-      run: (req) =>
-        search(pool, searchQuery.parse(req.query), settings, undefined, undefined, true),
+      run: (req) => discover(req, undefined, true),
     },
     ...cartRoutes(pool, secure, settings),
     ...orderRoutes(pool, secure, settings),
@@ -114,7 +121,7 @@ export function commerceRoutes(
       public: true,
       query: searchQuery,
       response: restaurantsPage,
-      run: (req) => search(pool, searchQuery.parse(req.query), settings),
+      run: (req) => discover(req),
     },
     {
       method: "GET",
@@ -124,8 +131,7 @@ export function commerceRoutes(
       query: searchQuery,
       params: restaurantParams,
       response: menuPage,
-      run: (req) =>
-        search(pool, searchQuery.parse(req.query), settings, restaurantParams.parse(req.params).id),
+      run: (req) => discover(req, restaurantParams.parse(req.params).id),
     },
   ];
   const spec = document(routes, secure);

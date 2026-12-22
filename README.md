@@ -4,7 +4,7 @@
 
 Safety-first conversational food commerce platform with universal MCP connectivity, deterministic ordering guardrails and real-time collaboration.
 
-Phase 2 adds web accounts, profiles, addresses, PostgreSQL catalogue import and authenticated MCP profile access for evaluation users. The local draft editor remains independent. Genie, ordering and group collaboration are planned. See [account and evaluation API](docs/phase-2.md).
+Use the [commerce API](docs/commerce.md) to find eligible dishes, manage a cart, confirm simulated orders and track delivery. The [account and evaluation API](docs/phase-2.md) handles sign-in, preferences, addresses and MCP credentials. The web draft editor remains independent. Genie and group collaboration are planned.
 
 ## Run locally
 
@@ -20,7 +20,7 @@ pnpm db:seed --download
 pnpm dev
 ```
 
-Open [your account](http://localhost:3000/account) or [the editor](http://localhost:3000). Check [liveness](http://127.0.0.1:4000/health) and [database readiness](http://127.0.0.1:4000/ready). A 503 means the database probe failed. Check `docker compose ps`, port 5432 and DATABASE_URL. The Compose password is for loopback development only. No model key or organizer files are needed. Optional Redis starts with `docker compose --profile cache up -d`.
+Open [your account](http://localhost:3000/account) or [the editor](http://localhost:3000). Read the [live commerce specification](http://127.0.0.1:4000/openapi.json). Check [liveness](http://127.0.0.1:4000/health) and [database readiness](http://127.0.0.1:4000/ready). A 503 means the database probe failed. Check `docker compose ps`, port 5432 and DATABASE_URL. The Compose password is for loopback development only. No model key or organizer files are needed. Optional Redis starts with `docker compose --profile cache up -d`.
 
 Stop the apps with Ctrl+C and run `docker compose --profile cache down` to stop containers while retaining PostgreSQL data.
 

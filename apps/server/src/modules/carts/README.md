@@ -1,3 +1,5 @@
 # carts
 
-Planned responsibility: Own cart versions, items and mutations. No routes are enabled yet.
+Serializes edits on the profile and active cart rows. A switch between restaurants requires approval against the exact cart version.
+
+See [commerce contracts](../../../../../docs/commerce.md).
