@@ -18,26 +18,24 @@ export function registerApi(app: FastifyInstance, pool: Pool, origin: string, se
     const status =
       error instanceof ZodError ? 400 : ((error as { statusCode?: number }).statusCode ?? 500);
     if (status >= 500) req.log.error("Internal API failure");
-    return reply
-      .status(status)
-      .send({
-        error: {
-          code:
-            (error as { publicCode?: string }).publicCode ??
-            (
-              {
-                400: "INVALID_INPUT",
-                401: "UNAUTHORIZED",
-                403: "FORBIDDEN",
-                404: "NOT_FOUND",
-                409: "CONFLICT",
-                429: "RATE_LIMITED",
-              } as Record<number, string>
-            )[status] ??
-            "REQUEST_FAILED",
-          status,
-        },
-      });
+    return reply.status(status).send({
+      error: {
+        code:
+          (error as { publicCode?: string }).publicCode ??
+          (
+            {
+              400: "INVALID_INPUT",
+              401: "UNAUTHORIZED",
+              403: "FORBIDDEN",
+              404: "NOT_FOUND",
+              409: "CONFLICT",
+              429: "RATE_LIMITED",
+            } as Record<number, string>
+          )[status] ??
+          "REQUEST_FAILED",
+        status,
+      },
+    });
   });
   app.addHook("onRequest", async (req, reply) => {
     reply.header("Cache-Control", "no-store");

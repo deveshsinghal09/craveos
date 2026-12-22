@@ -74,3 +74,40 @@ export const menuPage = pageOf(dishView).extend({
 export type Search = z.output<typeof searchQuery>;
 export type Dish = z.output<typeof dishView>;
 export type Restaurant = z.output<typeof restaurantView>;
+const dishId = z.string().regex(/^D\d{4}$/);
+const quantity = z.int().min(1).max(99);
+const version = z.int().nonnegative();
+export const itemId = z.strictObject({ id: dishId });
+export const addItem = z.strictObject({
+  dishId,
+  quantity: quantity.default(1),
+  expectedVersion: version.optional(),
+  replaceCart: z.boolean().default(false),
+});
+export const changeItem = z
+  .strictObject({
+    quantity: quantity.optional(),
+    dishId: dishId.optional(),
+    expectedVersion: version.optional(),
+  })
+  .refine((v) => v.quantity !== undefined || v.dishId !== undefined);
+export const removeItem = z.strictObject({
+  expectedVersion: z.coerce.number().int().nonnegative().optional(),
+});
+export const line = z.object({
+  dishId,
+  name: z.string(),
+  quantity,
+  unitPaise: money,
+  totalPaise: money,
+});
+export const cartView = z.object({
+  id: z.uuid().nullable(),
+  version,
+  restaurantId: z.string().nullable(),
+  items: z.array(line),
+  totalPaise: money,
+  available: z.boolean(),
+  pricesChanged: z.boolean(),
+});
+export type Cart = z.output<typeof cartView>;
