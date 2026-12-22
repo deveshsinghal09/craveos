@@ -4,6 +4,7 @@ export function rank(
   taste: string | undefined,
   previous: Set<string> | TasteMemory,
   last?: TasteMemory["dishes"][number],
+  context?: (dish: FoundDish) => number,
 ) {
   function affinity(d: FoundDish) {
     if (previous instanceof Set) return previous.has(d.id) ? 7 : 0;
@@ -27,6 +28,7 @@ export function rank(
     d.estimatedEtaMinutes * 0.4 -
     d.pricePaise / 5000 +
     affinity(d) +
+    (context?.(d) ?? 0) +
     (taste && (d.name + " " + d.restaurantName).toLowerCase().includes(taste.toLowerCase())
       ? 15
       : 0);

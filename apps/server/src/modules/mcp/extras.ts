@@ -8,13 +8,13 @@ import {
   paging,
   orderPage,
   searchQuery,
-  dishesPage,
+  suggestionPage,
   line,
 } from "@craveos/contracts";
 import { cart } from "../carts/service.js";
 import { history } from "../orders/service.js";
 import { createGroup, viewGroup } from "../groups/service.js";
-import { search } from "../catalogue/search.js";
+import { suggest } from "../catalogue/context.js";
 import type { Settings } from "../policies/commerce.js";
 
 const read = { readOnlyHint: true, openWorldHint: false };
@@ -127,26 +127,12 @@ export function registerExtras(
     "get_contextual_suggestions",
     {
       description:
-        "Find eligible, open dishes that fit the remaining budget. When your cart has items, suggest dishes at its restaurant.",
+        "Rank eligible open dishes using local time, city weather when available, taste, price and ETA. Respect the personal cart and remaining budget.",
       inputSchema: searchQuery,
-      outputSchema: dishesPage,
+      outputSchema: suggestionPage,
       annotations: read,
     },
-    (q) =>
-      result(async () => {
-        const current = await cart(pool, user, settings);
-        const cap = current.remainingBudgetPaise;
-        if (current.blocked || current.pricesChanged || (cap !== null && cap <= 0))
-          return { page: q.page, limit: q.limit, total: 0, items: [] };
-        const options = {
-          ...q,
-          availability: "open" as const,
-          ...(cap === null ? {} : { maxPricePaise: Math.min(cap, q.maxPricePaise ?? cap) }),
-        };
-        return dishesPage.parse(
-          await search(pool, options, settings, current.restaurantId ?? undefined, user, true),
-        );
-      }),
+    (q) => result(() => suggest(pool, user, q, settings)),
   );
   server.registerTool(
     "view_group_order",

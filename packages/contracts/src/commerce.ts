@@ -212,3 +212,18 @@ export type FoundDish = z.output<typeof foundDish>;
 const approvalKey = z.string().regex(/^[a-zA-Z0-9_-]{43}$/);
 export const geniePreview = previewView.extend({ approvalKey });
 export const genieApproval = placeInput.extend({ approvalKey });
+
+export const suggestionPage = dishesPage.extend({
+  context: z.object({
+    city,
+    period: z.string(),
+    weather: z
+      .object({
+        source: z.literal("Open-Meteo"),
+        temperatureC: z.number(),
+        precipitationMm: z.number(),
+        asOf: z.iso.datetime(),
+      })
+      .nullable(),
+  }),
+});

@@ -142,6 +142,19 @@ test("uses the same constraints and explicit consent across languages", async ()
     await close();
   }
 }, 30000);
+test("routes contextual requests through MCP and keeps current limits", async () => {
+  const { send, close } = await chat();
+  try {
+    const turn = await send("Suggest something for right now under ₹400 without peanuts");
+    expect(turn.events).toContainEqual({ type: "tool", name: "get_contextual_suggestions" });
+    expect(turn.state.choice).toBeTruthy();
+    expect(turn.state.choice?.allergens).not.toContain("peanut");
+    expect(turn.state.choice?.pricePaise).toBeLessThanOrEqual(40000);
+    expect(turn.answer).toMatch(/Weather unavailable|Open-Meteo/);
+  } finally {
+    await close();
+  }
+}, 20000);
 test("recovers from model failure without dropping hard constraints or leaking provider errors", async () => {
   const model = createGoogle({
     apiKey: "fixture",

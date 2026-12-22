@@ -32,6 +32,7 @@ export async function search(
   id?: string,
   user?: string,
   dishesOnly = false,
+  rerank?: (hits: FoundDish[]) => FoundDish[],
 ) {
   const owner: Profile | undefined = user ? await readProfile(pool, user) : undefined;
   const active = user
@@ -154,7 +155,7 @@ export async function search(
                 ? compare(a.name, b.name)
                 : b.rating - a.rating) || compare(a.id, b.id),
     );
-    return page(hits, q);
+    return page(rerank ? rerank(hits) : hits, q);
   }
   results.sort(
     (a, b) =>

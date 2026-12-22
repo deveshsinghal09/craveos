@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  suggestionPage,
   tasteMemory,
   cartView,
   conversation,
@@ -302,6 +303,42 @@ export async function run(
   const keep = cart.items.filter((i) => !replacement || i !== target);
   await verify(keep.map((i) => i.dishId));
   const spent = keep.reduce((sum, i) => sum + i.totalPaise, 0);
+  if (plan.action === "context") {
+    phase("SEARCHING");
+    delete s.choice;
+    const qty = plan.quantity ?? 1;
+    const limit = Math.floor((budget - spent) / qty);
+    if (limit <= 0) reject("BUDGET_EXCEEDED");
+    const page = await call(
+      "get_contextual_suggestions",
+      {
+        ...filters,
+        ...(plan.dish ? { q: plan.dish } : {}),
+        ...(Number.isFinite(limit) ? { maxPricePaise: limit } : {}),
+      },
+      suggestionPage,
+    );
+    const best = page.items[0];
+    if (!best) return ask(noMatch);
+    s.choice = best;
+    s.quantity = qty;
+    const { city, period, weather } = page.context;
+    return ask(
+      city +
+        " · " +
+        period +
+        " (IST) · " +
+        (weather
+          ? weather.temperatureC +
+            "°C, " +
+            weather.precipitationMm +
+            " mm precipitation (Open-Meteo)"
+          : "Weather unavailable, using time and preferences") +
+        ". " +
+        explain(best, qty) +
+        " Add this to your cart?",
+    );
+  }
   const memory = await call("recall_preferences", {}, tasteMemory);
   const regular = plan.action === "regular";
   const similar = plan.action === "similar";

@@ -26,6 +26,7 @@ const reads = new Set([
   "get_order_history",
   "recall_preferences",
   "search_dishes",
+  "get_contextual_suggestions",
   "track_order",
   "list_delivery_locations",
 ]);

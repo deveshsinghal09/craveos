@@ -36,6 +36,7 @@ const price = (amount: number) => "₹" + (amount / 100).toFixed(2);
 const endpoint = "/api/genie/chat";
 const suggestions = [
   "Something spicy and vegetarian under ₹300",
+  "Suggest something for right now",
   "Order my usual",
   "Where is my food?",
 ];
@@ -387,6 +388,16 @@ export default function Genie() {
               <Link className="chip" aria-live="polite" href={"/orders/" + latest.orderId}>
                 Simulated delivery · {latest.events.at(-1)?.status.replaceAll("_", " ")} ↗
               </Link>
+            )}
+            {chat?.messages.at(-1)?.content.includes("Open-Meteo") && (
+              <a
+                className="underline hint"
+                href="https://open-meteo.com/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Weather data by Open-Meteo ↗
+              </a>
             )}
             <Timeline events={tools} busy={busy} />
             {busy && <small role="status">{activity}…</small>}
