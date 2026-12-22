@@ -1,0 +1,323 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowUp, Check, ChefHat, MapPin, ShieldCheck, Square, Utensils } from "lucide-react";
+import { savedAddress, streamEvent, transcript, type Address } from "@craveos/contracts";
+import "./genie.css";
+
+type Chat = ReturnType<typeof transcript.parse>;
+const price = (amount: number) => "₹" + (amount / 100).toFixed(2);
+const endpoint = "/api/genie/chat";
+const suggestions = [
+  "Something spicy and vegetarian under ₹300",
+  "Order my usual",
+  "Where is my food?",
+];
+export default function Genie() {
+  const [chat, setChat] = useState<Chat>();
+  const [locations, setLocations] = useState<Address[]>([]);
+  const [address, setAddress] = useState("");
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [activity, setActivity] = useState("");
+  const [mode, setMode] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [request, setRequest] = useState("");
+  const cancel = useRef<AbortController | null>(null);
+  const log = useRef<HTMLDivElement>(null);
+  const state = chat?.state,
+    quote = state?.pending,
+    cart = state?.cart;
+  const high = state?.phase === "AWAITING_HIGH_VALUE_APPROVAL";
+  const cap = cart?.effectiveBudgetPaise ?? state?.limits.budgetPaise;
+  async function reload() {
+    const [r, a] = await Promise.all([
+      fetch(endpoint, { cache: "no-store" }),
+      fetch("/api/addresses", { cache: "no-store" }),
+    ]);
+    if (!r.ok || !a.ok) {
+      setChat(undefined);
+      setNotice(
+        r.status === 401 ? "Sign in to start a conversation." : "Could not load your conversation.",
+      );
+      return;
+    }
+    const data = transcript.parse(await r.json()),
+      list = savedAddress.array().parse(await a.json());
+    setLocations(list);
+    setAddress(
+      list.find((i) => i.id === data.state.addressId)?.id ?? (list.length === 1 ? list[0]!.id : ""),
+    );
+    setChat(data);
+  }
+  useEffect(() => {
+    void reload().catch(() => setNotice("Unable to connect. Please reload."));
+    return () => cancel.current?.abort();
+  }, []);
+  useEffect(() => {
+    if (log.current) log.current.scrollTop = log.current.scrollHeight;
+  }, [chat, answer, request, activity]);
+  async function send(text: string) {
+    if (!chat || busy || cancel.current || !text.trim()) return;
+    const c = new AbortController();
+    cancel.current = c;
+    setBusy(true);
+    setRequest(text);
+    setNotice("");
+    setDraft("");
+    setAnswer("");
+    setActivity("Reading your request");
+    try {
+      const r = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CraveOS": "1" },
+        signal: c.signal,
+        body: JSON.stringify({
+          revision: chat.revision,
+          text,
+          addressId: address || undefined,
+          previewId: quote?.confirmationId,
+        }),
+      });
+      if (!r.ok || !r.body) throw Error();
+      const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buffer = "",
+        response = "",
+        finished = false;
+      while (true) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        buffer += chunk.value;
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line) continue;
+          const event = streamEvent.parse(JSON.parse(line));
+          if (event.type === "tool") setActivity(event.name.replaceAll("_", " "));
+          if (event.type === "phase") setActivity(event.phase.toLowerCase().replaceAll("_", " "));
+          if (event.type === "mode" && event.mode !== "command")
+            setMode(
+              event.mode === "fallback"
+                ? "Model unavailable · guided mode"
+                : event.mode === "rules"
+                  ? "Guided mode"
+                  : "Gemini",
+            );
+          if (event.type === "text") {
+            response += event.delta;
+            setAnswer(response);
+          }
+          if (event.type === "done") {
+            finished = true;
+            const messages: Chat["messages"] = [
+              ...chat.messages,
+              { role: "user", content: text },
+              { role: "assistant", content: response },
+            ];
+            setChat({
+              revision: event.revision,
+              state: event.state,
+              messages: messages.slice(-40),
+            });
+          }
+        }
+      }
+      if (!finished) throw Error();
+    } catch {
+      setNotice(
+        c.signal.aborted
+          ? "Stopped. Check your cart before retrying."
+          : "Your conversation may have changed. Check the latest state before retrying.",
+      );
+      await reload().catch(() => setChat(undefined));
+    } finally {
+      setRequest("");
+      setAnswer("");
+      setActivity("");
+      setBusy(false);
+      cancel.current = null;
+    }
+  }
+  return (
+    <main className="genie">
+      <header>
+        <Link href="/" className="brand">
+          <Utensils size={19} /> CraveOS
+        </Link>
+        <Link href="/account">My account</Link>
+      </header>
+      <div className="desk">
+        <section className="dialog">
+          <div className="heading">
+            <span className="mark">
+              <ChefHat size={30} />
+            </span>
+            <h1>Genie</h1>
+            <small>{mode || "Food assistant"}</small>
+          </div>
+          <div className="scroll" ref={log} role="log" aria-label="Conversation">
+            {chat && !chat.messages.length && !request && (
+              <div className="welcome">
+                <h2>What sounds good?</h2>
+                <p>Tell me what you like, what to avoid and how much to spend.</p>
+                {suggestions.map((s) => (
+                  <button key={s} onClick={() => void send(s)}>
+                    {s}
+                  </button>
+                ))}
+              </div>
+            )}
+            {chat?.messages.map((m, i) => (
+              <p key={i} className={m.role}>
+                {m.content}
+              </p>
+            ))}
+            {request && <p className="user">{request}</p>}
+            {answer && <p className="assistant">{answer}</p>}
+            {busy && <small role="status">{activity}…</small>}
+          </div>
+          {notice && (
+            <p role="alert">
+              {notice} {!chat && <Link href="/account">My account</Link>}
+            </p>
+          )}
+          {chat && (
+            <div className="actions">
+              {state?.choice && !quote && (
+                <button disabled={busy} onClick={() => void send("Add it")}>
+                  Add this dish
+                </button>
+              )}
+              {!!cart?.items.length && !quote && (
+                <button disabled={busy} onClick={() => void send("Show me the final cart")}>
+                  Review order
+                </button>
+              )}
+              <button disabled={busy} onClick={() => void send("Show my cart")}>
+                View cart
+              </button>
+              {state?.latest && (
+                <button disabled={busy} onClick={() => void send("Where is my food?")}>
+                  Track order
+                </button>
+              )}
+            </div>
+          )}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!busy) void send(draft);
+            }}
+          >
+            <input
+              aria-label="Message Genie"
+              autoComplete="off"
+              maxLength={1000}
+              placeholder="Ask Genie…"
+              disabled={!chat || busy}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+            />
+            {busy ? (
+              <button
+                type="button"
+                aria-label="Stop response"
+                onClick={() => cancel.current?.abort()}
+              >
+                <Square size={18} />
+              </button>
+            ) : (
+              <button aria-label="Send message" disabled={!draft.trim() || !chat}>
+                <ArrowUp />
+              </button>
+            )}
+          </form>
+        </section>
+        <aside>
+          <div className="receipt">
+            <small>CRAVEOS / SIMULATED DELIVERY</small>
+            <h2>{quote ? "Check your order" : "Your cart"}</h2>
+            {chat && (
+              <label>
+                <MapPin size={17} />
+                {locations.length ? (
+                  <select
+                    aria-label="Delivery address"
+                    value={address}
+                    disabled={busy || !!quote}
+                    onChange={(e) => setAddress(e.target.value)}
+                  >
+                    <option value="">Choose delivery address</option>
+                    {locations.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.label} · {a.city}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <Link href="/account">Save a delivery address</Link>
+                )}
+              </label>
+            )}
+            <div className="lines">
+              {!(quote ?? cart)?.items.length && (
+                <p>{cart ? "No items yet." : "Ask to view your cart for the latest total."}</p>
+              )}
+              {(quote ?? cart)?.items.map((i) => (
+                <div key={i.dishId}>
+                  <span>
+                    {i.quantity} × {i.name}
+                  </span>
+                  <strong>{price(i.totalPaise)}</strong>
+                </div>
+              ))}
+            </div>
+            {(quote || cart) && (
+              <div className="sum">
+                <span>Total</span>
+                <b>{price((quote ?? cart)!.totalPaise)}</b>
+              </div>
+            )}
+            {cap != null && <p>Budget {price(cap)}</p>}
+            {quote && (
+              <>
+                <p>
+                  {quote.delivery.addressLine}, {quote.delivery.city}
+                </p>
+                <p>
+                  Estimated {quote.estimatedEtaMinutes} min · Review by{" "}
+                  {new Date(quote.expiresAt).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </p>
+                <button
+                  className="confirm"
+                  disabled={busy}
+                  onClick={() =>
+                    void send(high ? "Approve high value order" : "Yes, confirm this order")
+                  }
+                >
+                  <Check size={18} />
+                  {high
+                    ? "Approve high value order"
+                    : quote.requiresHighValueConfirmation
+                      ? "Confirm total"
+                      : "Place simulated order"}
+                </button>
+                <button disabled={busy} onClick={() => void send("Do not place the order")}>
+                  Do not place
+                </button>
+              </>
+            )}
+          </div>
+          <p className="shield">
+            <ShieldCheck size={22} />
+            Menu allergens are checked against your preferences. Cross-contact is possible.
+          </p>
+        </aside>
+      </div>
+    </main>
+  );
+}

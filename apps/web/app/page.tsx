@@ -45,6 +45,12 @@ export default function Home() {
           <strong className="text-2xl tracking-tight">CraveOS</strong>
           <span className="text-sm">by Twiggy</span>
         </div>
+        <Link
+          href="/genie"
+          className="ml-auto mr-3 text-sm font-bold text-sea underline underline-offset-4"
+        >
+          Genie
+        </Link>
         <Link href="/account" className="text-sm font-bold underline underline-offset-4">
           My account
         </Link>

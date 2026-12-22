@@ -114,9 +114,14 @@ export default function Account() {
           ← CraveOS
         </Link>
         {user && (
-          <Link className="underline" href="/genie/checkout">
-            Cart
-          </Link>
+          <>
+            <Link className="underline" href="/genie">
+              Genie
+            </Link>
+            <Link className="underline" href="/genie/checkout">
+              Cart
+            </Link>
+          </>
         )}
         {user && (
           <Button
