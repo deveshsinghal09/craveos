@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
+import "./account.css";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
   city,
@@ -62,7 +64,8 @@ export default function Account() {
   const [user, setUser] = useState<Profile | null>(null);
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [editing, setEditing] = useState<Address>();
-  const [signup, setSignup] = useState(false);
+  const path = usePathname();
+  const [signup, setSignup] = useState(path === "/signup");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(true);
   async function load() {
@@ -108,229 +111,253 @@ export default function Account() {
     });
   }, []);
   return (
-    <main className="account mx-auto max-w-xl p-6 pb-20">
-      <div className="flex items-center justify-between">
-        <Link className="font-bold underline" href="/">
-          ← CraveOS
-        </Link>
-        {user && (
-          <>
-            <Link className="underline" href="/genie">
-              Genie
+    <main className={user ? "account profile-page" : "account access-page"}>
+      {!user && (
+        <div className="access-photo">
+          <div>
+            <span>POWERED BY TWIGGY</span>
+            <h2>
+              Good food.
+              <br />
+              On your terms.
+            </h2>
+            <small>Illustrative photography</small>
+          </div>
+        </div>
+      )}
+      <div className="account-inner">
+        <div className="between">
+          <span className="eyebrow">{user ? "Your account" : "Welcome to CraveOS"}</span>
+          {user && (
+            <Button
+              disabled={busy}
+              variant="choice"
+              onClick={() =>
+                run(async () => {
+                  await request("auth/logout", "POST");
+                  setUser(null);
+                  setEditing(undefined);
+                  setAddresses([]);
+                  setSignup(false);
+                })
+              }
+            >
+              Sign out
+            </Button>
+          )}
+        </div>
+        <h1 className="my-7 font-display text-5xl">
+          {user ? "Your preferences" : signup ? "Create account" : "Sign in"}
+        </h1>
+        {user ? (
+          <div className="row">
+            <Link className="chip" href="/genie">
+              Open Genie ↗
             </Link>
-            <Link className="underline" href="/genie/checkout">
-              Cart
-            </Link>
-          </>
+            <a href="#addresses" className="chip">
+              Delivery addresses
+            </a>
+          </div>
+        ) : (
+          <p className="muted">
+            {signup
+              ? "Set up your city and diet, then choose allergens and a budget."
+              : "Sign in to order with Genie and manage your food preferences."}
+          </p>
         )}
-        {user && (
-          <Button
-            disabled={busy}
-            variant="choice"
-            onClick={() =>
-              run(async () => {
-                await request("auth/logout", "POST");
-                setUser(null);
-                setEditing(undefined);
-                setAddresses([]);
-                setSignup(false);
-              })
-            }
-          >
-            Sign out
-          </Button>
-        )}
-      </div>
-      <h1 className="my-7 font-display text-5xl">
-        {user ? "Your preferences" : signup ? "Create account" : "Sign in"}
-      </h1>
-      <p role="status" className="sticky top-0 bg-paper py-2 font-bold">
-        {busy ? "Working…" : message}
-      </p>
-      {!user ? (
-        <form
-          key={String(signup)}
-          onSubmit={(e) => {
-            const data = form(e);
-            void run(async () => {
-              await request(
-                signup ? "auth/signup" : "auth/login",
-                "POST",
-                Object.fromEntries(data),
+        <p role="status" className="bg-transparent py-2 font-bold">
+          {busy ? "Working…" : message}
+        </p>
+        {!user ? (
+          <form
+            key={String(signup)}
+            onSubmit={(e) => {
+              const data = form(e);
+              void run(
+                async () => {
+                  await request(
+                    signup ? "auth/signup" : "auth/login",
+                    "POST",
+                    Object.fromEntries(data),
+                  );
+                  await load();
+                },
+                signup ? "Next, set your budget, allergens and delivery address." : "",
               );
-              await load();
-            });
-          }}
-        >
-          <label>
-            Email
-            <input name="email" required type="email" autoComplete="email" />
-          </label>
-          <label>
-            Password (12–128 characters)
-            <input
-              required
-              name="password"
-              type="password"
-              minLength={12}
-              maxLength={128}
-              autoComplete={signup ? "new-password" : "current-password"}
-            />
-          </label>
-          {signup && <Personal user={null} />}
-          <Button disabled={busy}>{signup ? "Create account" : "Sign in"}</Button>
-          <button
-            type="button"
-            className="cursor-pointer underline"
-            onClick={() => {
-              setSignup(!signup);
-              setMessage("");
-            }}
-          >
-            {signup ? "Already registered? Sign in" : "Create an account"}
-          </button>
-        </form>
-      ) : (
-        <>
-          <form
-            onSubmit={(e) => {
-              const data = form(e);
-              void run(async () => {
-                setUser(
-                  profile.parse(
-                    await request("profile", "PATCH", {
-                      ...Object.fromEntries(data),
-                      allergens: data.getAll("allergens"),
-                      budget: data.get("budget") ? Number(data.get("budget")) : null,
-                    }),
-                  ),
-                );
-              }, "Preferences saved.");
-            }}
-          >
-            <Personal user={user} />
-            <label>
-              Default budget in ₹ (optional)
-              <input
-                name="budget"
-                type="number"
-                min={1}
-                max={21474836}
-                defaultValue={user.budget ?? ""}
-              />
-            </label>
-            <fieldset>
-              <legend>Allergens to avoid</legend>
-              <div className="flex flex-wrap gap-3 py-2">
-                {allergen.options.map((a) => (
-                  <label key={a}>
-                    <input
-                      type="checkbox"
-                      name="allergens"
-                      value={a}
-                      defaultChecked={user.allergens.includes(a)}
-                    />{" "}
-                    {a.replace("_", " ")}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <Button disabled={busy}>Save preferences</Button>
-          </form>
-          <h2 className="my-6 font-display text-3xl">Delivery addresses</h2>
-          {addresses.map((a) => (
-            <div key={a.id} className="mb-4 rounded-xl bg-mint p-4 wrap-anywhere">
-              <strong>{a.label}</strong>
-              <p>
-                {a.addressLine}, {a.city}
-              </p>
-              <div className="mt-2 flex gap-2">
-                <Button variant="choice" disabled={busy} onClick={() => setEditing(a)}>
-                  Edit
-                </Button>
-                <Button
-                  variant="choice"
-                  disabled={busy}
-                  onClick={() => {
-                    if (confirm("Remove this address?"))
-                      void run(async () => {
-                        await request("addresses/" + a.id, "DELETE");
-                        await load();
-                      }, "Address removed.");
-                  }}
-                >
-                  Remove
-                </Button>
-              </div>
-            </div>
-          ))}
-          <form
-            key={editing?.id ?? addresses.length}
-            onSubmit={(e) => {
-              const data = form(e);
-              void run(async () => {
-                await request(
-                  editing ? "addresses/" + editing.id : "addresses",
-                  editing ? "PUT" : "POST",
-                  {
-                    ...Object.fromEntries(data),
-                    lat: Number(data.get("lat")),
-                    lng: Number(data.get("lng")),
-                  },
-                );
-                await load();
-              }, "Address saved.");
             }}
           >
             <label>
-              Label
-              <input required maxLength={60} name="label" defaultValue={editing?.label} />
+              Email
+              <input name="email" required type="email" autoComplete="email" />
             </label>
             <label>
-              Street address
+              Password (12–128 characters)
               <input
                 required
-                maxLength={300}
-                name="addressLine"
-                defaultValue={editing?.addressLine}
+                name="password"
+                type="password"
+                minLength={12}
+                maxLength={128}
+                autoComplete={signup ? "new-password" : "current-password"}
               />
             </label>
-            <City value={editing?.city ?? user.city} />
-            <div className="grid grid-cols-2 gap-3">
-              <label>
-                Latitude
-                <input
-                  required
-                  name="lat"
-                  type="number"
-                  min="-90"
-                  max="90"
-                  step="any"
-                  defaultValue={editing?.lat}
-                />
-              </label>
-              <label>
-                Longitude
-                <input
-                  required
-                  name="lng"
-                  type="number"
-                  min="-180"
-                  max="180"
-                  step="any"
-                  defaultValue={editing?.lng}
-                />
-              </label>
-            </div>
-            <Button disabled={busy}>{editing ? "Update address" : "Add address"}</Button>
-            {editing && (
-              <Button variant="choice" type="button" onClick={() => setEditing(undefined)}>
-                Cancel
-              </Button>
-            )}
+            {signup && <Personal user={null} />}
+            <Button disabled={busy}>{signup ? "Create account" : "Sign in"}</Button>
+            <button
+              type="button"
+              className="cursor-pointer underline"
+              onClick={() => {
+                setSignup(!signup);
+                setMessage("");
+              }}
+            >
+              {signup ? "Already registered? Sign in" : "Create an account"}
+            </button>
           </form>
-        </>
-      )}
+        ) : (
+          <>
+            <form
+              onSubmit={(e) => {
+                const data = form(e);
+                void run(async () => {
+                  setUser(
+                    profile.parse(
+                      await request("profile", "PATCH", {
+                        ...Object.fromEntries(data),
+                        allergens: data.getAll("allergens"),
+                        budget: data.get("budget") ? Number(data.get("budget")) : null,
+                      }),
+                    ),
+                  );
+                }, "Preferences saved.");
+              }}
+            >
+              <Personal user={user} />
+              <label>
+                Default budget in ₹ (optional)
+                <input
+                  name="budget"
+                  type="number"
+                  min={1}
+                  max={21474836}
+                  defaultValue={user.budget ?? ""}
+                />
+              </label>
+              <fieldset>
+                <legend>Allergens to avoid</legend>
+                <div className="flex flex-wrap gap-3 py-2">
+                  {allergen.options.map((a) => (
+                    <label key={a}>
+                      <input
+                        type="checkbox"
+                        name="allergens"
+                        value={a}
+                        defaultChecked={user.allergens.includes(a)}
+                      />{" "}
+                      {a.replace("_", " ")}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <Button disabled={busy}>Save preferences</Button>
+            </form>
+            <h2 id="addresses" className="my-6 font-display text-3xl">
+              Delivery addresses
+            </h2>
+            {addresses.map((a) => (
+              <div key={a.id} className="mb-4 rounded-xl bg-mint p-4 wrap-anywhere">
+                <strong>{a.label}</strong>
+                <p>
+                  {a.addressLine}, {a.city}
+                </p>
+                <div className="mt-2 flex gap-2">
+                  <Button variant="choice" disabled={busy} onClick={() => setEditing(a)}>
+                    Edit
+                  </Button>
+                  <Button
+                    variant="choice"
+                    disabled={busy}
+                    onClick={() => {
+                      if (confirm("Remove this address?"))
+                        void run(async () => {
+                          await request("addresses/" + a.id, "DELETE");
+                          await load();
+                        }, "Address removed.");
+                    }}
+                  >
+                    Remove
+                  </Button>
+                </div>
+              </div>
+            ))}
+            <form
+              key={editing?.id ?? addresses.length}
+              onSubmit={(e) => {
+                const data = form(e);
+                void run(async () => {
+                  await request(
+                    editing ? "addresses/" + editing.id : "addresses",
+                    editing ? "PUT" : "POST",
+                    {
+                      ...Object.fromEntries(data),
+                      lat: Number(data.get("lat")),
+                      lng: Number(data.get("lng")),
+                    },
+                  );
+                  await load();
+                }, "Address saved.");
+              }}
+            >
+              <label>
+                Label
+                <input required maxLength={60} name="label" defaultValue={editing?.label} />
+              </label>
+              <label>
+                Street address
+                <input
+                  required
+                  maxLength={300}
+                  name="addressLine"
+                  defaultValue={editing?.addressLine}
+                />
+              </label>
+              <City value={editing?.city ?? user.city} />
+              <div className="grid grid-cols-2 gap-3">
+                <label>
+                  Latitude
+                  <input
+                    required
+                    name="lat"
+                    type="number"
+                    min="-90"
+                    max="90"
+                    step="any"
+                    defaultValue={editing?.lat}
+                  />
+                </label>
+                <label>
+                  Longitude
+                  <input
+                    required
+                    name="lng"
+                    type="number"
+                    min="-180"
+                    max="180"
+                    step="any"
+                    defaultValue={editing?.lng}
+                  />
+                </label>
+              </div>
+              <Button disabled={busy}>{editing ? "Update address" : "Add address"}</Button>
+              {editing && (
+                <Button variant="choice" type="button" onClick={() => setEditing(undefined)}>
+                  Cancel
+                </Button>
+              )}
+            </form>
+          </>
+        )}
+      </div>
     </main>
   );
 }
