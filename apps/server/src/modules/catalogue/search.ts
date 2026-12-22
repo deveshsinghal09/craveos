@@ -72,6 +72,7 @@ export async function search(
   let menu: Dish[] = [],
     open = false;
   for (const r of venues) {
+    if (q.venueId && r.id !== q.venueId) continue;
     open = available(r, now);
     if (q.availability !== "all" && (q.availability === "open") !== open) continue;
     if (q.restaurantName && !r.name.toLowerCase().includes(q.restaurantName.toLowerCase()))

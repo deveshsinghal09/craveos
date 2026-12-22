@@ -1,13 +1,14 @@
+import type { ModelConfig } from "../agent/intent.js";
 import { defaults } from "../policies/commerce.js";
 import { randomUUID } from "node:crypto";
 import { fixture } from "../../test-db.js";
 import { seed } from "../catalogue/seed.js";
 import { loadDataset } from "../catalogue/dataset.js";
 import type { FastifyInstance } from "fastify";
-export async function shopper() {
+export async function shopper(model: ModelConfig = {}) {
   let time = new Date("2026-01-01T12:00:00+05:30");
   const settings = { ...defaults, now: () => time, simulationRate: 60 };
-  const { pool, app, headers } = await fixture(settings);
+  const { pool, app, headers } = await fixture(settings, model);
   await seed(pool, await loadDataset());
   const emails: string[] = [];
   async function signup() {

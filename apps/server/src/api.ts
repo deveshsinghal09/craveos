@@ -1,4 +1,6 @@
 import { principals } from "./modules/authentication/session.js";
+import { genieRoutes } from "./modules/agent/routes.js";
+import type { ModelConfig } from "./modules/agent/intent.js";
 import { commerceRoutes } from "./commerce.js";
 import type { Settings } from "./modules/policies/commerce.js";
 import { ownerRoutes } from "./modules/authentication/ownership.js";
@@ -11,7 +13,13 @@ import { ZodError } from "zod";
 import type { Pool } from "pg";
 import { authRoutes } from "./modules/authentication/routes.js";
 
-export function registerApi(app: FastifyInstance, pool: Pool, origin: string, settings: Settings) {
+export function registerApi(
+  app: FastifyInstance,
+  pool: Pool,
+  origin: string,
+  settings: Settings,
+  model: ModelConfig = {},
+) {
   const secure = origin.startsWith("https://");
   app.register(cookie);
   app.register(rateLimit, { global: true, max: 300, timeWindow: 60000 });
@@ -84,6 +92,7 @@ export function registerApi(app: FastifyInstance, pool: Pool, origin: string, se
   });
   app.register(async (api) => {
     commerceRoutes(api, pool, secure, settings);
+    genieRoutes(api, pool, secure, settings, model);
     authRoutes(api, pool, secure);
     ownerRoutes(api, pool, secure);
     profileRoutes(api, pool, secure);

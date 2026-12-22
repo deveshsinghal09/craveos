@@ -20,7 +20,7 @@ import {
 import { registerExtras } from "./extras.js";
 import { search } from "../catalogue/search.js";
 import { cart, changeBudget } from "../carts/service.js";
-import { orderDetail, place, preview } from "../orders/service.js";
+import { history, orderDetail, place, preview } from "../orders/service.js";
 import type { Settings } from "../policies/commerce.js";
 
 export async function audited(
@@ -118,7 +118,10 @@ export function registerCommerceTools(
       (q) =>
         result(async () => {
           const id = one(q.orderId, q.order_id);
-          if (genie && id !== genie.cancel)
+          if (
+            genie &&
+            id !== (await history(pool, user, settings, { page: 1, limit: 1 })).items[0]?.id
+          )
             throw Object.assign(Error(), { publicCode: "APPROVAL_REQUIRED" });
           return (await orderDetail(pool, user, id, settings, true)).view;
         }),

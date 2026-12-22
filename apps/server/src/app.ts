@@ -1,3 +1,4 @@
+import type { ModelConfig } from "./modules/agent/intent.js";
 import { defaults, type Settings } from "./modules/policies/commerce.js";
 import { sweepOrders } from "./modules/simulator/lifecycle.js";
 import { registerApi } from "./api.js";
@@ -14,6 +15,7 @@ export function createApp(
   level = "info",
   origin = "http://localhost:3000",
   options: Partial<Settings> = {},
+  model: ModelConfig = {},
 ) {
   const app = Fastify({
     bodyLimit: 65536,
@@ -42,7 +44,7 @@ export function createApp(
   });
   app.addHook("onClose", async () => database.close());
   registerProbes(app, database.probe);
-  if (database.pool) registerApi(app, database.pool, origin, { ...defaults, ...options });
+  if (database.pool) registerApi(app, database.pool, origin, { ...defaults, ...options }, model);
   if (database.pool) {
     const pool = database.pool;
     let running: Promise<void> | undefined;

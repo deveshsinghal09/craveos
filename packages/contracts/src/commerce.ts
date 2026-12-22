@@ -14,6 +14,7 @@ export const searchQuery = paging
       .min(1)
       .max(50)
       .optional(),
+    venueId: z.string().min(1).max(100).optional(),
     restaurantName: z.string().trim().min(1).max(100).optional(),
     minSpice: z.int().min(0).max(5).optional(),
     maxSpice: z.int().min(0).max(5).optional(),
