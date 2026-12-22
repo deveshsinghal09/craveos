@@ -7,6 +7,7 @@ export function failure(statusCode: number) {
   return Object.assign(Error("Request rejected"), { statusCode });
 }
 export const cookieName = (secure: boolean) => (secure ? "__Host-craveos" : "craveos");
+export const principals = new WeakMap<FastifyRequest, string>();
 export async function actor(pool: Pool, req: FastifyRequest, secure: boolean): Promise<string> {
   const token = req.cookies[cookieName(secure)];
   if (!token) throw failure(401);
@@ -16,5 +17,6 @@ export async function actor(pool: Pool, req: FastifyRequest, secure: boolean): P
   );
   const row = result.rows[0];
   if (!row) throw failure(401);
+  principals.set(req, row.user_id);
   return row.user_id;
 }

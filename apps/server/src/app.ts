@@ -16,10 +16,28 @@ export function createApp(
   options: Partial<Settings> = {},
 ) {
   const app = Fastify({
+    bodyLimit: 65536,
     logController: new Fastify.LogController({ disableRequestLogging: true }),
     logger: {
       level,
-      redact: ["req.headers.authorization", "req.headers.cookie", "password", "token"],
+      redact: [
+        "req.headers.authorization",
+        "req.headers.cookie",
+        "password",
+        "token",
+        "req.body",
+        "res.headers",
+        "authorization",
+        "cookie",
+        "invite",
+        "approvalKey",
+        "confirmationId",
+        "*.password",
+        "*.token",
+        "*.approvalKey",
+        "*.confirmationId",
+        "*.invite",
+      ],
     },
   });
   app.addHook("onClose", async () => database.close());

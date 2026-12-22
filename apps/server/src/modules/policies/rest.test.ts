@@ -62,3 +62,34 @@ test("never returns injected catalogue instructions or trusts missing declaratio
     await close();
   }
 }, 20000);
+
+test("restricts origins, caps input, parameterizes identifiers and records only a safe denial code", async () => {
+  const { request, h, pool, close } = await shopper();
+  try {
+    const untrusted = await request("GET", "/api/cart", undefined, {
+      ...h,
+      origin: "https://example.invalid",
+    });
+    expect(untrusted.statusCode).toBe(403);
+    expect(untrusted.headers["access-control-allow-origin"]).toBeUndefined();
+    expect(
+      (await request("POST", "/api/cart/items", { dishId: "a".repeat(65536) })).statusCode,
+    ).toBe(413);
+    const denied = await request("POST", "/api/cart/items", { dishId: "D0002" });
+    expect(denied.statusCode).toBe(409);
+    expect(denied.headers["x-content-type-options"]).toBe("nosniff");
+    expect(
+      (
+        await pool.query(
+          "SELECT action,reason FROM audit_events WHERE outcome='blocked' ORDER BY id DESC LIMIT 1",
+        )
+      ).rows[0],
+    ).toEqual({ action: "POST /api/cart/items", reason: "DIET_OR_ALLERGEN_CONFLICT" });
+    expect(
+      (await request("GET", "/api/restaurants/" + encodeURIComponent("R001' OR '1'='1") + "/menu"))
+        .statusCode,
+    ).toBe(404);
+  } finally {
+    await close();
+  }
+}, 20000);

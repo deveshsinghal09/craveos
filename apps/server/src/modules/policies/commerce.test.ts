@@ -21,7 +21,12 @@ it("computes great-circle distance and rounds adjusted travel up", () => {
   expect(travel(2, { ...defaults, speedKmh: 60, roadFactor: 1 })).toBe(2);
 });
 it("keeps egg, Jain and allergy rules distinct", () => {
-  const egg = { vegType: "egg" as const, jainFriendly: false, allergens: [] };
+  const egg = {
+    vegType: "egg" as const,
+    jainFriendly: false,
+    allergens: ["egg" as const],
+    declared: ["egg"],
+  };
   expect(compatible(egg, "eggetarian")).toBe(true);
   expect(compatible(egg, "veg")).toBe(false);
   expect(compatible(egg, "nonveg", ["egg"])).toBe(false);

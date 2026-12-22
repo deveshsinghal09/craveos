@@ -2,7 +2,7 @@ import type { Pool, PoolClient } from "pg";
 import { transaction } from "@craveos/database";
 import { isDeepStrictEqual } from "node:util";
 import type { Profile, Quote, PreviewInput, PlaceInput } from "@craveos/contracts";
-import { enforce, ceiling, checkQuantity } from "../policies/shield.js";
+import { enforce, ceiling, requireHighValueApproval } from "../policies/shield.js";
 import { checkout } from "../groups/service.js";
 import { type CartRow, initialBudget, selections, venue } from "../carts/service.js";
 import { available, distance, travel, reject, type Settings } from "../policies/commerce.js";
@@ -168,7 +168,7 @@ export function place(
       !isDeepStrictEqual(f.snapshot, quote)
     )
       reject("PREVIEW_CHANGED");
-    checkQuantity(quote.totalPaise, input.confirmHighValue);
+    requireHighValueApproval(quote.totalPaise, input.confirmHighValue);
     const now = settings.now();
     if (f.expires_at <= now) reject("CONFIRMATION_EXPIRED");
     const consumed = await c.query(

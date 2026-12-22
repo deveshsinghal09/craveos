@@ -18,7 +18,7 @@ import { cart } from "../carts/service.js";
 import { place, preview } from "../orders/service.js";
 import type { Settings } from "../policies/commerce.js";
 
-async function result(work: () => Promise<Record<string, unknown>>) {
+async function audited(pool: Pool, user: string, work: () => Promise<Record<string, unknown>>) {
   try {
     const data = await work();
     return {
@@ -27,6 +27,12 @@ async function result(work: () => Promise<Record<string, unknown>>) {
     };
   } catch (error) {
     const code = (error as { publicCode?: string }).publicCode ?? "COMMERCE_ERROR";
+    await pool
+      .query(
+        "INSERT INTO audit_events(user_id,action,outcome,reason) VALUES($1,'mcp.commerce','blocked',$2)",
+        [user, code],
+      )
+      .catch(() => undefined);
     return { isError: true, content: [{ type: "text" as const, text: code }] };
   }
 }
@@ -37,6 +43,7 @@ export function registerCommerceTools(
   settings: Settings,
   external: boolean,
 ) {
+  const result = (work: () => Promise<Record<string, unknown>>) => audited(pool, user, work);
   const browse = async (q: Search, id?: string, dishes = false) =>
     search(pool, q, settings, id, user, dishes);
   const read = { readOnlyHint: true };
@@ -154,6 +161,15 @@ export function registerCommerceTools(
             high = true;
           }
         }
+        if (
+          !(
+            await pool.query(
+              "SELECT 1 FROM mcp_tokens WHERE user_id=$1 AND expires_at>now() AND revoked_at IS NULL",
+              [user],
+            )
+          ).rowCount
+        )
+          throw Object.assign(Error(), { publicCode: "UNAUTHORIZED" });
         return place(
           pool,
           user,

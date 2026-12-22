@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { compatible, enforce, checkQuantity } from "./shield.js";
+import { compatible, enforce, requireHighValueApproval } from "./shield.js";
 import { preferences } from "@craveos/contracts";
 const item = {
   vegType: "veg" as const,
@@ -49,6 +49,6 @@ it("uses integer paise and the lower of both caps", () => {
   };
   expect(() => enforce([item, item], p, 50000)).toThrow("BUDGET_EXCEEDED");
   expect(() => enforce([item], p, 10000)).toThrow("BUDGET_EXCEEDED");
-  expect(() => checkQuantity(200000)).not.toThrow();
-  expect(() => checkQuantity(200001)).toThrow("CONFIRM_HIGH_VALUE");
+  expect(() => requireHighValueApproval(200000)).not.toThrow();
+  expect(() => requireHighValueApproval(200001)).toThrow("CONFIRM_HIGH_VALUE");
 });

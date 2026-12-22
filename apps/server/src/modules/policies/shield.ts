@@ -17,15 +17,15 @@ export function compatible(
     return false;
   // Database reads include the independently imported declaration.
   if (
-    "declared" in d &&
-    (!Array.isArray(d.declared) ||
-      d.declared.length !== d.allergens.length ||
-      !d.allergens.every((a) => d.declared!.includes(a)))
+    !Array.isArray(d.declared) ||
+    d.declared.length !== d.allergens.length ||
+    !d.allergens.every((a) => d.declared!.includes(a))
   )
     return false;
   if (!["veg", "egg", "nonveg"].includes(d.vegType) || typeof d.jainFriendly !== "boolean")
     return false;
   if (d.jainFriendly && d.vegType !== "veg") return false;
+  if (d.vegType === "egg" && !d.allergens.includes("egg")) return false;
   const egg = d.vegType === "egg" || d.allergens.includes("egg");
   for (const raw of avoid) {
     const normalized = allergyInput.safeParse(raw);
@@ -68,6 +68,6 @@ export function enforce(items: Item[], p: Profile, budget?: number | null) {
   if (limit !== null && amount > limit) reject("BUDGET_EXCEEDED");
   return amount;
 }
-export function checkQuantity(amount: number, approved?: boolean) {
+export function requireHighValueApproval(amount: number, approved?: boolean) {
   if (amount > 200000 && approved !== true) reject("CONFIRM_HIGH_VALUE");
 }
