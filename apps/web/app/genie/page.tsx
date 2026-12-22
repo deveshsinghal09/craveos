@@ -1,8 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUp, Check, ChefHat, MapPin, ShieldCheck, Square, Utensils } from "lucide-react";
+import { ArrowUp, Check, ChefHat, MapPin, ShieldCheck, Square, ShoppingBag } from "lucide-react";
 import { savedAddress, streamEvent, transcript, type Address } from "@craveos/contracts";
+import Voice from "./voice";
+import { Basket } from "../basket";
+import { DishCard } from "../catalog";
+import { Modal } from "../kit";
 import "./genie.css";
 
 type Chat = ReturnType<typeof transcript.parse>;
@@ -14,6 +18,16 @@ const suggestions = [
   "Where is my food?",
 ];
 export default function Genie() {
+  const [mobile, isMobile] = useState(false),
+    [drawer, setDrawer] = useState(false),
+    [tools, setTools] = useState<string[]>([]);
+  useEffect(() => {
+    const media = matchMedia("(max-width:1000px)");
+    const update = () => isMobile(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
   const [chat, setChat] = useState<Chat>();
   const [locations, setLocations] = useState<Address[]>([]);
   const [address, setAddress] = useState("");
@@ -63,6 +77,7 @@ export default function Genie() {
     const c = new AbortController();
     cancel.current = c;
     setBusy(true);
+    setTools([]);
     setRequest(text);
     setNotice("");
     setDraft("");
@@ -94,7 +109,10 @@ export default function Genie() {
         for (const line of lines) {
           if (!line) continue;
           const event = streamEvent.parse(JSON.parse(line));
-          if (event.type === "tool") setActivity(event.name.replaceAll("_", " "));
+          if (event.type === "tool") {
+            setActivity(event.name.replaceAll("_", " "));
+            setTools((list) => [...list, event.name]);
+          }
           if (event.type === "phase") setActivity(event.phase.toLowerCase().replaceAll("_", " "));
           if (event.type === "mode" && event.mode !== "command")
             setMode(
@@ -110,6 +128,7 @@ export default function Genie() {
           }
           if (event.type === "done") {
             finished = true;
+            setDrawer(!!event.state.pending);
             const messages: Chat["messages"] = [
               ...chat.messages,
               { role: "user", content: text },
@@ -139,14 +158,92 @@ export default function Genie() {
       cancel.current = null;
     }
   }
+  const receipt = (
+    <aside className="cartSide">
+      <div className="receipt">
+        <small>CRAVEOS / SIMULATED DELIVERY</small>
+        <h2>{quote ? "Check your order" : "Your cart"}</h2>
+        {chat && (
+          <label>
+            <MapPin size={17} />
+            {locations.length ? (
+              <select
+                aria-label="Delivery address"
+                value={address}
+                disabled={busy || !!quote}
+                onChange={(e) => setAddress(e.target.value)}
+              >
+                <option value="">Choose delivery address</option>
+                {locations.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.label} · {a.city}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <Link href="/account">Save a delivery address</Link>
+            )}
+          </label>
+        )}
+        {quote ? (
+          <div className="stack">
+            {quote.items.map((i) => (
+              <div className="between" key={i.dishId}>
+                <span>
+                  {i.quantity} × {i.name}
+                </span>
+                <b>{price(i.totalPaise)}</b>
+              </div>
+            ))}
+            <h3>Total {price(quote.totalPaise)}</h3>
+          </div>
+        ) : chat ? (
+          <Basket locked={busy} refresh={chat.revision} changed={() => void send("Show my cart")} />
+        ) : (
+          <Link className="btn" href="/account">
+            Sign in to order
+          </Link>
+        )}{" "}
+        {quote && (
+          <>
+            <p>
+              {quote.delivery.addressLine}, {quote.delivery.city}
+            </p>
+            <p>
+              Estimated {quote.estimatedEtaMinutes} min · Review by{" "}
+              {new Date(quote.expiresAt).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </p>
+            <button
+              className="confirm"
+              disabled={busy}
+              onClick={() =>
+                void send(high ? "Approve high value order" : "Yes, confirm this order")
+              }
+            >
+              <Check size={18} />
+              {high
+                ? "Approve high value order"
+                : quote.requiresHighValueConfirmation
+                  ? "Confirm total"
+                  : "Place simulated order"}
+            </button>
+            <button disabled={busy} onClick={() => void send("Do not place the order")}>
+              Do not place
+            </button>
+          </>
+        )}
+      </div>
+      <p className="shield">
+        <ShieldCheck size={22} />
+        Menu allergens are checked against your preferences. Cross-contact is possible.
+      </p>
+    </aside>
+  );
   return (
     <main className="genie">
-      <header>
-        <Link href="/" className="brand">
-          <Utensils size={19} /> CraveOS
-        </Link>
-        <Link href="/account">My account</Link>
-      </header>
       <div className="desk">
         <section className="dialog">
           <div className="heading">
@@ -155,7 +252,52 @@ export default function Genie() {
             </span>
             <h1>Genie</h1>
             <small>{mode || "Food assistant"}</small>
+            {mobile && (
+              <button className="icon" aria-label="Open cart" onClick={() => setDrawer(true)}>
+                <ShoppingBag size={18} />
+              </button>
+            )}
           </div>
+          {chat && (
+            <div className="filters">
+              <button
+                disabled={busy}
+                onClick={() => {
+                  const amount = prompt(
+                    "Set the total budget in rupees",
+                    String((cap ?? 50000) / 100),
+                  );
+                  if (amount && /^[1-9]\d{0,6}$/.test(amount)) void send("Set budget ₹" + amount);
+                  else if (amount) setNotice("Enter a positive whole rupee amount.");
+                }}
+              >
+                {cap ? "Budget " + price(cap) : "+ Budget"}
+              </button>
+              <Link href="/account">{state?.limits.diet ?? "Diet & allergens"} ↗</Link>
+              <button
+                disabled={busy}
+                onClick={() =>
+                  void send(state?.limits.minSpice ? "Something mild" : "Something spicy")
+                }
+              >
+                {state?.limits.minSpice
+                  ? "Spicy · change"
+                  : state?.limits.maxSpice != null
+                    ? "Mild · change"
+                    : "+ Spice"}
+              </button>
+              <button
+                disabled={busy}
+                onClick={() => {
+                  const n = prompt("Delivery limit in minutes");
+                  if (n && /^[1-9]\d{0,2}$/.test(n)) void send("Within " + n + " minutes");
+                  else if (n) setNotice("Enter 1 to 999 minutes.");
+                }}
+              >
+                {state?.limits.maxEtaMinutes ? state.limits.maxEtaMinutes + " min" : "+ ETA"}
+              </button>
+            </div>
+          )}
           <div className="scroll" ref={log} role="log" aria-label="Conversation">
             {chat && !chat.messages.length && !request && (
               <div className="welcome">
@@ -175,6 +317,45 @@ export default function Genie() {
             ))}
             {request && <p className="user">{request}</p>}
             {answer && <p className="assistant">{answer}</p>}
+            {state?.choice && !busy && (
+              <div className="option stack">
+                <DishCard d={state.choice} available={state.choice.available}>
+                  <Link
+                    className="btn"
+                    href={"/menu/" + state.choice.restaurantId + "?city=" + state.choice.city}
+                  >
+                    {state.choice.restaurantName} · Menu ↗
+                  </Link>
+                  <small className="hint">Illustrative photo</small>
+                </DishCard>
+              </div>
+            )}
+            {!chat && !notice && (
+              <div className="shimmer" role="status">
+                Loading Genie…
+              </div>
+            )}
+            {!chat && notice && (
+              <div className="welcome">
+                <h2>What sounds good?</h2>
+                <p>Find meals matched to your preferences.</p>
+                <Link className="btn primary" href="/signup">
+                  Create an account
+                </Link>
+              </div>
+            )}
+            {tools.length > 0 && (
+              <details>
+                <summary>Tool activity · {tools.length}</summary>
+                <ol>
+                  {tools.map((t, i) => (
+                    <li key={i}>
+                      {i + 1}. {t.replaceAll("_", " ")}
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )}
             {busy && <small role="status">{activity}…</small>}
           </div>
           {notice && (
@@ -182,8 +363,13 @@ export default function Genie() {
               {notice} {!chat && <Link href="/account">My account</Link>}
             </p>
           )}
-          {chat && (
+          {chat && !quote && (
             <div className="actions">
+              {state?.phase === "NEEDS_CLARIFICATION" && !state.choice && (
+                <button disabled={busy} onClick={() => void send("Start over")}>
+                  Reset taste & timing
+                </button>
+              )}
               {state?.choice && !quote && (
                 <button disabled={busy} onClick={() => void send("Add it")}>
                   Add this dish
@@ -219,6 +405,7 @@ export default function Genie() {
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
             />
+            <Voice write={setDraft} disabled={busy || !chat} />
             {busy ? (
               <button
                 type="button"
@@ -234,89 +421,13 @@ export default function Genie() {
             )}
           </form>
         </section>
-        <aside>
-          <div className="receipt">
-            <small>CRAVEOS / SIMULATED DELIVERY</small>
-            <h2>{quote ? "Check your order" : "Your cart"}</h2>
-            {chat && (
-              <label>
-                <MapPin size={17} />
-                {locations.length ? (
-                  <select
-                    aria-label="Delivery address"
-                    value={address}
-                    disabled={busy || !!quote}
-                    onChange={(e) => setAddress(e.target.value)}
-                  >
-                    <option value="">Choose delivery address</option>
-                    {locations.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.label} · {a.city}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <Link href="/account">Save a delivery address</Link>
-                )}
-              </label>
-            )}
-            <div className="lines">
-              {!(quote ?? cart)?.items.length && (
-                <p>{cart ? "No items yet." : "Ask to view your cart for the latest total."}</p>
-              )}
-              {(quote ?? cart)?.items.map((i) => (
-                <div key={i.dishId}>
-                  <span>
-                    {i.quantity} × {i.name}
-                  </span>
-                  <strong>{price(i.totalPaise)}</strong>
-                </div>
-              ))}
-            </div>
-            {(quote || cart) && (
-              <div className="sum">
-                <span>Total</span>
-                <b>{price((quote ?? cart)!.totalPaise)}</b>
-              </div>
-            )}
-            {cap != null && <p>Budget {price(cap)}</p>}
-            {quote && (
-              <>
-                <p>
-                  {quote.delivery.addressLine}, {quote.delivery.city}
-                </p>
-                <p>
-                  Estimated {quote.estimatedEtaMinutes} min · Review by{" "}
-                  {new Date(quote.expiresAt).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </p>
-                <button
-                  className="confirm"
-                  disabled={busy}
-                  onClick={() =>
-                    void send(high ? "Approve high value order" : "Yes, confirm this order")
-                  }
-                >
-                  <Check size={18} />
-                  {high
-                    ? "Approve high value order"
-                    : quote.requiresHighValueConfirmation
-                      ? "Confirm total"
-                      : "Place simulated order"}
-                </button>
-                <button disabled={busy} onClick={() => void send("Do not place the order")}>
-                  Do not place
-                </button>
-              </>
-            )}
-          </div>
-          <p className="shield">
-            <ShieldCheck size={22} />
-            Menu allergens are checked against your preferences. Cross-contact is possible.
-          </p>
-        </aside>
+        {mobile
+          ? drawer && (
+              <Modal title="Cart and checkout" close={() => setDrawer(false)}>
+                {receipt}
+              </Modal>
+            )
+          : receipt}
       </div>
     </main>
   );

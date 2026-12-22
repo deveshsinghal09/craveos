@@ -1,248 +1,221 @@
-.genie {
-  max-width: 1140px;
-  margin: auto;
-  padding: 0 clamp(16px, 4vw, 48px) 32px;
-}
-.genie header,
-.genie .brand,
-.genie .heading,
-.genie form,
-.genie label,
-.genie .lines div,
-.genie .sum,
-.genie .shield,
-.genie .actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.genie header,
-.genie .sum,
-.genie .lines div {
-  justify-content: space-between;
-}
-.genie header {
-  padding: 24px 0;
-  border-bottom: 1px solid #103b3828;
-  margin-bottom: 32px;
-}
-.genie a {
-  text-decoration: underline;
-  font-weight: 700;
-}
-.genie .brand {
-  text-decoration: none;
-  font-size: 22px;
-  letter-spacing: -1px;
-}
-.genie .brand svg,
-.genie .mark {
-  background: var(--color-papaya);
-  border-radius: 50%;
-  padding: 9px;
-  width: 40px;
-  height: 40px;
-}
 .genie .desk {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(290px, 32%);
-  gap: clamp(20px, 4vw, 56px);
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 420px);
+  min-height: 100dvh;
+}
+.genie .dialog,
+.cartSide {
+  height: 100dvh;
+  min-width: 0;
+  padding: clamp(20px, 2vw, 34px);
 }
 .genie .dialog {
   display: flex;
   flex-direction: column;
-  min-height: 490px;
-  height: min(760px, calc(100dvh - 158px));
+  gap: 14px;
 }
-.genie h1,
-.genie h2 {
-  font-family: var(--font-display);
-  font-size: 32px;
-  line-height: 1.13;
-  letter-spacing: -1px;
-  font-weight: 600;
-}
-.genie .heading small {
-  margin-left: auto;
-  color: var(--color-sea);
-}
-.genie .mark {
-  background: var(--color-mint);
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 50px;
-}
-.genie .scroll {
-  flex: 1;
+.cartSide {
+  border-left: 1px solid var(--line);
+  background: var(--card);
   overflow: auto;
-  overscroll-behavior: contain;
-  padding: 18px 8px 16px 0;
-  overflow-wrap: anywhere;
 }
-.genie .welcome {
-  margin: clamp(14px, 6vh, 60px) 0 16px;
+.receipt {
+  display: grid;
+  gap: 16px;
 }
-.genie .welcome h2 {
-  font-size: clamp(32px, 4vw, 52px);
+.receipt > small {
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
 }
-.genie .welcome p {
-  margin: 12px 0 24px;
-  max-width: 370px;
+.receipt label,
+.shield {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
-.genie button {
-  cursor: pointer;
-  border-radius: 22px;
-  min-height: 42px;
-  font-size: 14px;
-  font-weight: 600;
-  padding: 9px 16px;
+.receipt select {
+  width: 100%;
+}
+.receipt button.confirm {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  background: var(--lime);
+  color: var(--forest);
+  padding: 14px;
+  border-radius: 10px;
+  font-weight: 650;
+  gap: 8px;
 }
-.genie button:disabled {
-  opacity: 0.55;
-  cursor: default;
+.shield {
+  margin-top: 22px;
+  font-size: 12px;
+  color: var(--muted);
 }
-.genie .welcome button,
-.genie .actions button {
-  border: 1px solid #11695c55;
-  margin: 8px 0;
+.genie .heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.genie .heading h1 {
+  font-size: 27px;
+}
+.genie .mark {
+  background: var(--lime);
+  color: var(--forest);
+  padding: 8px;
+  border-radius: 12px;
+}
+.heading small {
+  color: var(--muted);
+  margin-left: auto;
+}
+.genie .scroll {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  padding: 0 8px 0 0;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+.genie .welcome {
+  max-width: 550px;
+  margin: clamp(14px, 7vh, 88px) auto 0;
+  text-align: center;
+}
+.genie .welcome h2 {
+  font-size: clamp(32px, 4vw, 54px);
+  margin-bottom: 18px;
+}
+.welcome p {
+  color: var(--muted);
+  margin-bottom: 26px;
+}
+.genie .welcome button {
+  border: 1px solid var(--line);
+  background: var(--card);
+  margin: 5px;
+  border-radius: 10px;
+  font-size: 14px;
+  padding: 13px 16px;
   text-align: left;
 }
-.genie .actions {
-  flex-wrap: wrap;
-  gap: 6px;
+.genie .welcome button:hover {
+  background: var(--soft);
 }
-.genie .welcome button:hover,
-.genie .actions button:hover {
-  background: var(--color-mint);
-}
-.genie .user,
-.genie .assistant {
-  padding: 14px 18px;
-  margin: 12px 0;
+.genie .assistant,
+.genie .user {
   max-width: 88%;
   width: fit-content;
-  line-height: 1.55;
+  border-radius: 16px 16px 16px 3px;
+  background: var(--card);
+  padding: 14px 18px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
 }
 .genie .user {
-  background: var(--color-ink);
-  color: white;
+  background: var(--fg);
+  color: var(--paper);
+  border-radius: 16px 16px 3px;
   margin-left: auto;
-  border-radius: 22px 22px 4px;
 }
-.genie .assistant {
-  background: var(--color-mint);
-  border-radius: 22px 22px 22px 4px;
+.genie .actions,
+.genie .filters {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 3px;
+}
+.genie .actions button,
+.genie .filters > * {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  min-height: 38px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 13px;
+  white-space: nowrap;
+  background: var(--card);
+}
+.genie .actions button:first-child {
+  background: var(--lime);
+  color: var(--forest);
 }
 .genie form {
-  padding: 9px 9px 9px 18px;
-  background: white;
-  border: 1px solid var(--color-sea);
-  border-radius: 32px;
-  margin-top: 8px;
+  background: var(--card);
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 20px #11171308;
 }
-.genie input {
-  min-width: 0;
+.genie form input {
   flex: 1;
-  padding: 4px;
+  min-width: 0;
+  padding: 10px;
 }
 .genie form button {
-  background: var(--color-papaya);
+  display: grid;
+  place-items: center;
+  background: var(--lime);
+  color: var(--forest);
+  border-radius: 12px;
   width: 44px;
   height: 44px;
-  padding: 0;
 }
-.genie .receipt {
-  background: #fff1d4;
-  padding: 26px 22px 42px;
-  position: relative;
-  overflow-wrap: anywhere;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  border-top: 6px solid var(--color-ink);
+.genie form .icon {
+  background: var(--soft);
+  color: var(--fg);
 }
-.genie .receipt:after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 12px;
-  background: radial-gradient(circle at bottom, var(--color-paper) 7px, transparent 7.5px) 0 0/20px
-    12px;
+.genie form .icon[aria-pressed="true"] {
+  background: var(--amber);
+  color: #111713;
 }
-.genie .receipt small {
-  font: 11px monospace;
-  letter-spacing: 1px;
+.genie details {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 13px;
 }
-.genie .receipt h2 {
-  margin: 14px 0 24px;
+.genie details li {
+  border-left: 2px solid var(--emerald);
+  padding: 4px 12px;
 }
-.genie .receipt label,
-.genie .receipt p,
-.genie .shield {
-  font-size: 14px;
-  margin: 12px 0;
+.genie .option {
+  max-width: 420px;
 }
-.genie select {
-  min-width: 0;
-  max-width: 90%;
-  font-weight: 600;
-}
-.genie .lines {
-  border-block: 1px dashed #103b3877;
-  margin: 22px 0 14px;
-  padding: 12px 0;
-  font-size: 15px;
-}
-.genie .lines div {
-  margin: 8px 0;
-  align-items: baseline;
-}
-.genie .sum {
-  font-size: 22px;
-}
-.genie aside button {
-  width: 100%;
-}
-.genie .confirm {
-  background: var(--color-sea);
-  color: white;
-  margin-top: 20px;
-}
-.genie .shield {
-  padding: 8px;
-  align-items: flex-start;
-}
-.genie .shield svg {
-  flex-shrink: 0;
-}
-@media (max-width: 760px) {
+@media (max-width: 1000px) {
   .genie .desk {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .genie header {
-    padding: 12px 0;
-    margin-bottom: 18px;
-  }
-  .genie .dialog {
-    height: clamp(440px, 65dvh, 620px);
+    display: block;
     min-height: 0;
   }
-  .genie .welcome {
-    margin: 4px 0;
+  .genie .dialog {
+    height: calc(100dvh - 70px);
+    padding: 14px;
+    gap: 8px;
   }
-  .genie .welcome p {
-    margin: 8px 0 14px;
+  .cartSide {
+    height: auto;
+    border: none;
+    padding: 12px;
+    background: transparent;
   }
-  .genie .actions button {
-    padding-inline: 12px;
+  .genie dialog {
+    margin: auto auto 0;
+    width: 100%;
+    max-width: 650px;
+    max-height: 88dvh;
+    border-radius: 18px 18px 0 0;
+    padding: 16px;
   }
   .genie .heading small {
-    font-size: 12px;
-    text-align: right;
+    font-size: 11px;
+  }
+  .genie form {
+    padding: 6px;
   }
 }

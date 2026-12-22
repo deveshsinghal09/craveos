@@ -55,9 +55,15 @@ test("Genie streams recommendations, persists edits and requires preview consent
     await send("Order spicy dosa from " + name + " under ₹300");
     await expect(page.getByRole("button", { name: "Add this dish" })).toBeVisible();
     await send("Make it two");
-    await expect(page.locator("aside")).toContainText("₹220.00");
+    if (info.project.name === "mobile")
+      await page.getByRole("button", { name: "Open cart" }).click();
+    await expect(page.locator(".cartSide")).toContainText("₹220");
     await page.reload();
-    await expect(page.locator("aside")).toContainText("2 × Test dosa");
+    if (info.project.name === "mobile")
+      await page.getByRole("button", { name: "Open cart" }).click();
+    await expect(page.locator(".cartSide")).toContainText("Test dosa");
+    await expect(page.locator(".stepper")).toContainText("2");
+    if (info.project.name === "mobile") await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Review order" }).click();
     await expect(page.getByRole("button", { name: "Place simulated order" })).toBeVisible();
     await page.screenshot({ path: info.outputPath("review.png"), fullPage: true });
