@@ -219,3 +219,28 @@
     padding: 6px;
   }
 }
+
+.genie .trace {
+  overflow-wrap: anywhere;
+  padding-block: 8px;
+}
+.genie .trace details {
+  margin: 0;
+  padding: 6px 0;
+}
+.trace summary strong {
+  color: var(--ink);
+  text-transform: capitalize;
+}
+.trace code {
+  display: block;
+  padding: 8px 0;
+  white-space: pre-wrap;
+}
+.trace summary .between {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.trace ol {
+  margin-top: 12px;
+}

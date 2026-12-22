@@ -10,6 +10,7 @@ import {
   type Address,
 } from "@craveos/contracts";
 import { useLive } from "../live";
+import { Timeline } from "./timeline";
 import Voice from "./voice";
 import { Basket } from "../basket";
 import { DishCard, Venue } from "../catalog";
@@ -344,11 +345,6 @@ export default function Genie() {
                 ))}
               </div>
             )}
-            {latest && chat && (
-              <Link className="chip" aria-live="polite" href={"/orders/" + latest.orderId}>
-                Simulated delivery · {latest.events.at(-1)?.status.replaceAll("_", " ")} ↗
-              </Link>
-            )}
             {chat?.messages.map((m, i) => (
               <p key={i} className={m.role}>
                 {m.content}
@@ -384,27 +380,12 @@ export default function Genie() {
                 </Link>
               </div>
             )}
-            {tools.length > 0 && (
-              <details>
-                <summary>Tool activity · {tools.length}</summary>
-                <ol>
-                  {tools.map((t, i) => (
-                    <li key={i}>
-                      <details className="py-1">
-                        <summary className="cursor-pointer">
-                          {t.name.replaceAll("_", " ")} · {t.status.replaceAll("_", " ")}{" "}
-                          {t.status !== "tool_started" && t.durationMs + " ms"}
-                          <p>{t.summary.replaceAll("_", " ")}</p>
-                        </summary>
-                        <code>
-                          {t.name} #{t.call} {JSON.stringify(t.args)}
-                        </code>
-                      </details>
-                    </li>
-                  ))}
-                </ol>
-              </details>
+            {latest && chat && (
+              <Link className="chip" aria-live="polite" href={"/orders/" + latest.orderId}>
+                Simulated delivery · {latest.events.at(-1)?.status.replaceAll("_", " ")} ↗
+              </Link>
             )}
+            <Timeline events={tools} busy={busy} />
             {busy && <small role="status">{activity}…</small>}
           </div>
           {notice && (

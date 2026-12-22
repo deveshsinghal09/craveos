@@ -119,7 +119,11 @@ test("recovers from model failure without dropping hard constraints or leaking p
     expect(ok.state.choice?.pricePaise).toBeLessThanOrEqual(30000);
     expect(ok.state.limits.allergens).toEqual(["peanut"]);
     expect((await send("Add it")).state.cart?.items).toHaveLength(1);
-    expect((await send("Make it two")).state.phase).toBe("FAILED");
+    const overflow = await send("Make it two");
+    expect(overflow.state.phase).toBe("FAILED");
+    expect(overflow.events).toContainEqual(
+      expect.objectContaining({ status: "policy_rejected", summary: "BUDGET_EXCEEDED" }),
+    );
     expect((await send("Remove the idli")).state.cart?.items).toHaveLength(0);
   } finally {
     await close();
