@@ -31,3 +31,7 @@ Read docs/shield.md. Apply migrations 006–008 and reseed declarations. The fir
 ## Phase 5 handoff
 
 Keep commits local until the owner explicitly requests a push. The SDK registry has 17 requested tools plus two compatibility aliases. The full external registry requires a verified bearer digest. Preserve the restricted first-party registry. Use docs/MCP_SETUP.md to reproduce Inspector and MCPorter checks. Never share a negotiated transport across bearer credentials. Real HTTPS deployment remains unverified.
+
+## Phase 6 handoff
+
+Keep all commits local. Migration 009_genie.sql adds one active Genie thread per account. Read docs/genie.md before editing the controller. Preserve the distinction between model proposals, deterministic commands and session-scoped MCP capabilities. The browser uses /genie and /api/genie/chat. The earlier /genie/checkout flow still exists. No live Gemini credential was configured. Guided mode, fixture AI SDK calls, PostgreSQL-backed in-process MCP and desktop/mobile flows were exercised. Live provider evaluation, public deployment and real-time group updates remain open.

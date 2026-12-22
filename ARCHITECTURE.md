@@ -38,3 +38,9 @@ Read [the approval protocol](docs/shield.md). Discovery, carts, group aggregatio
 ## MCP transport
 
 Fastify authenticates requests and passes them to the SDK WebStandardStreamableHTTPServerTransport. Stateless JSON clients receive per-request servers. Form-capable clients retain a bounded, expiring transport keyed by random session ID, actor and credential digest. Approval prompts travel on the initiating POST response. A disconnect or restart never grants consent. PostgreSQL retains cart, confirmation and order state. See [client setup](docs/MCP_SETUP.md).
+
+## Genie conversation boundary
+
+The authenticated browser posts one turn with the last revision. Fastify claims a short per-owner lease. A single Vercel AI SDK tool call extracts an intent when configured. The controller applies validated constraints and routes operations through an official SDK Client and linked in-memory MCP server. Both transports share createTools. Session checks scope the internal bridge, whereas the HTTP endpoint authenticates bearer credentials. The model receives no commerce capabilities, menu text or confirmation proof.
+
+Only a matching user command and displayed preview enable the placement tool for that turn. PostgreSQL still revalidates the cart, confirmation, address and policies. The conversation commits its own state and messages after the commerce operation. The lease prevents competing turns from racing and idempotent checkout protects against duplicate orders after disconnects. See [Genie](docs/genie.md) for recovery and streaming semantics.

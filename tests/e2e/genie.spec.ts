@@ -60,6 +60,7 @@ test("Genie streams recommendations, persists edits and requires preview consent
     await expect(page.locator("aside")).toContainText("2 × Test dosa");
     await page.getByRole("button", { name: "Review order" }).click();
     await expect(page.getByRole("button", { name: "Place simulated order" })).toBeVisible();
+    await page.screenshot({ path: info.outputPath("review.png"), fullPage: true });
     await page.getByRole("button", { name: "Do not place" }).click();
     await expect(page.getByRole("button", { name: "Place simulated order" })).toHaveCount(0);
     expect((await (await page.request.get("/api/orders")).json()).total).toBe(0);

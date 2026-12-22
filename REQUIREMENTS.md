@@ -75,3 +75,16 @@ Paths below use apps/server/src/modules unless otherwise stated.
 | Eight mandatory tools, schemas, structured errors and policy reuse                       | modules/mcp/commerce.ts, modules/carts/service.ts, packages/contracts/src/commerce.ts | modules/mcp/mcp.test.ts, inspector.ts                                                                            |
 | Additional discovery, cart edits, profile, history, suggestions and groups               | modules/mcp/{commerce,server,extras}.ts, modules/groups/service.ts                    | modules/mcp/mcp.test.ts                                                                                          |
 | Real client setup, injection and unauthorized confirmation checks                        | inspector.ts, smoke.ts, docs/MCP_SETUP.md                                             | Official TypeScript client, Inspector CLI and MCPorter via local HTTP. Public HTTPS unverified.                  |
+
+## Phase 6 verification
+
+Paths under agent and mcp are relative to apps/server/src/modules.
+
+| Requirement                                                                                                    | Implementation                                                    | Verification                                                                           |
+| -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Configurable AI SDK tool intent, hard constraints, references and usage                                        | agent/intent.ts, packages/config, packages/contracts/src/genie.ts | agent/planner.test.ts and agent/chat.test.ts with Gemini provider fixtures             |
+| Per-session shared SDK tools, bounded retries, cancellation and timeout                                        | agent/connection.ts, mcp/server.ts, mcp/commerce.ts               | agent/connection.test.ts and HTTP interruption test in agent/chat.test.ts              |
+| Ranking, clarification, cart edits, usual, final consent, high value, stale preview, tracking and cancellation | agent/engine.ts, agent/ranking.ts, catalogue/search.ts            | agent/chat.test.ts, agent/approval.test.ts                                             |
+| Durable state, messages, usage and tool activity stream                                                        | agent/routes.ts, packages/database/migrations/009_genie.sql       | agent/chat.test.ts covers concurrent and stale revisions, isolation and model recovery |
+| Responsive chat, explicit review and persisted edits                                                           | apps/web/app/genie/page.tsx and genie.css                         | tests/e2e/genie.spec.ts and tests/e2e/approval.spec.ts                                 |
+| Setup, model limitations and verification                                                                      | docs/genie.md                                                     | Live provider and hosted verification pending                                          |
