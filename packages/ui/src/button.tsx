@@ -9,9 +9,9 @@ const styles = cva(
   {
     variants: {
       variant: {
-        default: "bg-ink text-white px-6 py-3 hover:bg-sea",
+        default: "bg-ink text-paper px-6 py-3 hover:bg-sea",
         choice:
-          "border border-ink/25 px-4 py-2 text-sm hover:border-ink aria-pressed:bg-ink aria-pressed:text-white",
+          "border border-ink/25 px-4 py-2 text-sm hover:border-ink aria-pressed:bg-ink aria-pressed:text-paper",
       },
     },
     defaultVariants: { variant: "default" },

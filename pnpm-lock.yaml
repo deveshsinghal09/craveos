@@ -117,6 +117,12 @@ importers:
       '@fontsource-variable/fraunces':
         specifier: 5.3.2
         version: 5.3.2
+      '@fontsource-variable/inter':
+        specifier: ^5.3.2
+        version: 5.3.2
+      '@fontsource-variable/plus-jakarta-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@tanstack/react-query':
         specifier: 5.108.9
         version: 5.108.9(@types/react@19.3.4)(react@19.3.1)
@@ -548,6 +554,12 @@ packages:
 
   '@fontsource-variable/fraunces@5.3.2':
     resolution: {integrity: sha512-OGyiJOTaae2Wf6PO26LGuXTAgZTV11gb0vqs+F6xpmk5OkUvnCArlIT//2yV78XgYGvrgDPUJzC4Gq9jdso7DQ==}
+
+  '@fontsource-variable/inter@5.3.2':
+    resolution: {integrity: sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A==}
+
+  '@fontsource-variable/plus-jakarta-sans@5.3.1':
+    resolution: {integrity: sha512-gAU0yNCltN+rvUKNdc5KkVfI8fli4yNd9LFvxQd+EQ7qArbV9CmcfrrDQMZvKYQat6XDqpQSOVZr0OKOJopqEg==}
 
   '@hono/node-server@2.1.13':
     resolution: {integrity: sha512-/GunSCimhJKMmv3jREzs5qk1DlWxjETtyxlqsQBSEsG7LUUeVpD2VEwrDsCqU4jdedRodnhJpOHW/64iugnQiw==}
@@ -3022,6 +3034,10 @@ snapshots:
   '@fontsource-variable/dm-sans@5.3.1': {}
 
   '@fontsource-variable/fraunces@5.3.2': {}
+
+  '@fontsource-variable/inter@5.3.2': {}
+
+  '@fontsource-variable/plus-jakarta-sans@5.3.1': {}
 
   '@hono/node-server@2.1.13(hono@4.13.27)':
     dependencies:
