@@ -9,16 +9,20 @@ import {
   reject,
   type Settings,
 } from "../policies/commerce.js";
+import { ceiling } from "../policies/shield.js";
 import { centers } from "./locations.js";
 
 export const restaurantFields =
-  "r.id,r.name,r.city,r.cuisine,r.lat,r.lng,r.rating::float8 AS rating,r.opens,r.closes,r.is_open AS enabled";
-export const dishFields = `d.id,d.name,d.rating::float8 AS rating,d.veg_type AS "vegType",d.jain_friendly AS "jainFriendly",d.spice_level AS "spiceLevel",d.prep_minutes AS "prepMinutes",d.price_paise AS "pricePaise",ARRAY(SELECT allergen FROM dish_allergens WHERE dish_id=d.id ORDER BY allergen) AS allergens`;
+  "r.id,CASE WHEN r.name=r.imported_name THEN r.name ELSE r.id END AS name,r.city,r.cuisine,r.lat,r.lng,r.rating::float8 AS rating,r.opens,r.closes,r.is_open AS enabled";
+export const dishFields = `d.id,CASE WHEN d.name=d.imported_name THEN d.name ELSE d.id END AS name,d.declared_allergens AS declared,d.rating::float8 AS rating,d.veg_type AS "vegType",d.jain_friendly AS "jainFriendly",d.spice_level AS "spiceLevel",d.prep_minutes AS "prepMinutes",d.price_paise AS "pricePaise",ARRAY(SELECT allergen FROM dish_allergens WHERE dish_id=d.id ORDER BY allergen) AS allergens`;
 export type Venue = Pick<
   Restaurant,
   "id" | "name" | "city" | "cuisine" | "rating" | "lat" | "lng" | "opens" | "closes"
 > & { enabled: boolean };
-export type Food = Omit<Dish, "estimatedEtaMinutes"> & { restaurantId: string };
+export type Food = Omit<Dish, "estimatedEtaMinutes"> & {
+  restaurantId: string;
+  declared: string[] | null;
+};
 const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 export async function search(
   pool: Pool,
@@ -71,7 +75,9 @@ export async function search(
       if (!r.name.toLowerCase().includes(term) && !d.name.toLowerCase().includes(term)) continue;
       if (
         !compatible(d, q.diet, q.allergens) ||
-        (owner && !compatible(d, owner.diet, owner.allergens))
+        (owner &&
+          (!compatible(d, owner.diet, owner.allergens) ||
+            d.pricePaise > (ceiling(owner) ?? Infinity)))
       )
         continue;
       if (

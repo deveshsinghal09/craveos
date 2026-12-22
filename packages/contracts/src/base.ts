@@ -23,11 +23,19 @@ export const cityInput = z
       : (city.options.find((c) => c.toLowerCase() === s.toLowerCase()) ?? s),
   )
   .pipe(city);
-const allergyInput = z
+export const allergyInput = z
   .string()
   .trim()
   .toLowerCase()
-  .transform((s) => s.replace(/[- ]/g, "_").replace(/^(peanut|tree_nut|egg)s$/, "$1"))
+  .transform((s) =>
+    s
+      .replace(/[\s_-]+/g, "_")
+      .replace(/^ground_?nuts?$/, "peanut")
+      .replace(/^treenuts?$/, "tree_nut")
+      .replace(/^(peanut|tree_nut|egg)s$/, "$1")
+      .replace(/^soya$/, "soy")
+      .replace(/^milk$/, "dairy"),
+  )
   .pipe(allergen);
 export const preferences = z.strictObject({
   city: cityInput,

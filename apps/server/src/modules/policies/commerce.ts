@@ -1,4 +1,4 @@
-import type { Profile, Dish } from "@craveos/contracts";
+export { compatible } from "./shield.js";
 export interface Point {
   lat: number;
   lng: number;
@@ -33,24 +33,6 @@ export function distance(a: Point, b: Point) {
 }
 export function travel(km: number, settings: Settings) {
   return Math.ceil((60 * km * settings.roadFactor) / settings.speedKmh);
-}
-export function compatible(
-  d: Pick<Dish, "vegType" | "jainFriendly" | "allergens">,
-  diet: Profile["diet"] = "nonveg",
-  avoid: readonly string[] = [],
-) {
-  if (d.allergens.some((a) => avoid.includes(a)) || (d.vegType === "egg" && avoid.includes("egg")))
-    return false;
-  switch (diet) {
-    case "jain":
-      return d.vegType === "veg" && d.jainFriendly;
-    case "veg":
-      return d.vegType === "veg";
-    case "eggetarian":
-      return d.vegType !== "nonveg";
-    case "nonveg":
-      return true;
-  }
 }
 export function page<T>(items: T[], { page, limit }: { page: number; limit: number }) {
   return { page, limit, total: items.length, items: items.slice((page - 1) * limit, page * limit) };
