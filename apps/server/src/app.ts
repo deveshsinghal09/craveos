@@ -1,4 +1,5 @@
 import { defaults, type Settings } from "./modules/policies/commerce.js";
+import { sweepOrders } from "./modules/simulator/lifecycle.js";
 import { registerApi } from "./api.js";
 import type { Pool } from "pg";
 import Fastify from "fastify";
@@ -24,5 +25,22 @@ export function createApp(
   app.addHook("onClose", async () => database.close());
   registerProbes(app, database.probe);
   if (database.pool) registerApi(app, database.pool, origin, { ...defaults, ...options });
+  if (database.pool) {
+    const pool = database.pool;
+    let running: Promise<void> | undefined;
+    const timer = setInterval(() => {
+      if (!running)
+        running = sweepOrders(pool, { ...defaults, ...options })
+          .catch(() => app.log.error("Order simulator sweep failed"))
+          .finally(() => {
+            running = undefined;
+          });
+    }, 5000);
+    timer.unref();
+    app.addHook("onClose", async () => {
+      clearInterval(timer);
+      await running;
+    });
+  }
   return app;
 }

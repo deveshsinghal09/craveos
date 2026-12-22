@@ -5,6 +5,7 @@ import { searchQuery, menuPage, restaurantsPage } from "@craveos/contracts";
 import type { Settings } from "./modules/policies/commerce.js";
 import { search } from "./modules/catalogue/search.js";
 
+import { orderRoutes } from "./modules/orders/routes.js";
 import { cartRoutes } from "./modules/carts/routes.js";
 export type Route = {
   method: "GET" | "POST" | "DELETE" | "PATCH";
@@ -95,6 +96,7 @@ export function commerceRoutes(
 ) {
   const routes: Route[] = [
     ...cartRoutes(pool, secure, settings),
+    ...orderRoutes(pool, secure, settings),
     {
       method: "GET",
       path: "/api/restaurants",

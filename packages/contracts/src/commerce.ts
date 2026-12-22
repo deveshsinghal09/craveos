@@ -111,3 +111,64 @@ export const cartView = z.object({
   pricesChanged: z.boolean(),
 });
 export type Cart = z.output<typeof cartView>;
+export const orderId = z.strictObject({ id: z.uuid() });
+export const previewInput = z.strictObject({
+  addressId: z.uuid().optional(),
+  expectedVersion: version.optional(),
+});
+export const placeInput = z.strictObject({
+  confirmationId: z.uuid(),
+  confirm: z.literal(true),
+  confirmHighValue: z.boolean().optional(),
+});
+export const delivery = z.object({
+  addressId: z.uuid().nullable(),
+  addressLine: z.string(),
+  city,
+  lat: z.number(),
+  lng: z.number(),
+  source: z.enum(["saved_address", "city_centroid"]),
+});
+export const quote = z.object({
+  cartVersion: version,
+  restaurantId: z.string(),
+  items: z.array(line),
+  totalPaise: money,
+  delivery,
+  prepMinutes: z.int(),
+  travelMinutes: z.int(),
+  estimatedEtaMinutes: z.int(),
+  requiresHighValueConfirmation: z.boolean(),
+});
+export const previewView = quote.extend({ confirmationId: z.uuid(), expiresAt: z.iso.datetime() });
+export const status = z.enum([
+  "PLACED",
+  "ACCEPTED",
+  "PREPARING",
+  "OUT_FOR_DELIVERY",
+  "DELIVERED",
+  "CANCELLED",
+]);
+export const eventView = z.object({ status, occurredAt: z.iso.datetime(), simulated: z.boolean() });
+export const eventsView = z.object({
+  orderId: z.uuid(),
+  events: z.array(eventView),
+  simulationRate: z.number(),
+  simulated: z.literal(true),
+});
+export const orderView = z.object({
+  id: z.uuid(),
+  restaurantId: z.string(),
+  totalPaise: money,
+  createdAt: z.iso.datetime(),
+  status,
+  simulated: z.literal(true),
+  simulationRate: z.number(),
+  snapshot: quote.nullable(),
+});
+export const orderPage = pageOf(orderView);
+export type Quote = z.output<typeof quote>;
+export type Order = z.output<typeof orderView>;
+export type Status = z.output<typeof status>;
+export type PreviewInput = z.output<typeof previewInput>;
+export type PlaceInput = z.output<typeof placeInput>;

@@ -6,8 +6,7 @@ import { actor, failure } from "./session.js";
 // Parent-level reads. Item and message access must preserve the same owner predicate.
 const lookups = {
   carts: "SELECT id, restaurant_id, version FROM carts WHERE user_id=$1 AND id=$2",
-  orders:
-    "SELECT id, restaurant_id, total_paise, created_at FROM orders WHERE user_id=$1 AND id=$2",
+
   conversations: "SELECT id, created_at FROM conversation_sessions WHERE user_id=$1 AND id=$2",
 };
 const params = z.strictObject({ id: z.uuid() });
