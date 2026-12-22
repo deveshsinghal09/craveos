@@ -53,6 +53,6 @@ export function registerApi(app: FastifyInstance, pool: Pool, origin: string, se
     authRoutes(api, pool, secure);
     ownerRoutes(api, pool, secure);
     profileRoutes(api, pool, secure);
-    mcpRoutes(api, pool, origin);
+    mcpRoutes(api, pool, origin, settings);
   });
 }

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { city, cityInput, diet, allergen, preferences } from "./base.js";
+import { city, cityInput, diet, allergen, preferences } from "./base";
 export const paging = z.strictObject({
   page: z.coerce.number().int().min(1).max(100000).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(20),
@@ -172,3 +172,12 @@ export type Order = z.output<typeof orderView>;
 export type Status = z.output<typeof status>;
 export type PreviewInput = z.output<typeof previewInput>;
 export type PlaceInput = z.output<typeof placeInput>;
+export const foundDish = dishView.extend({
+  restaurantId: z.string(),
+  restaurantName: z.string(),
+  city,
+  available: z.boolean(),
+  distanceKm: z.number(),
+});
+export const dishesPage = pageOf(foundDish);
+export type FoundDish = z.output<typeof foundDish>;

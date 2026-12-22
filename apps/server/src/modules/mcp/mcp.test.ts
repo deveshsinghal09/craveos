@@ -1,13 +1,15 @@
 import { expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { loadDataset } from "../catalogue/dataset.js";
+import { seed } from "../catalogue/seed.js";
 import { fixture } from "../../test-db.js";
 import { digest } from "../authentication/session.js";
 const payload = { diet: "veg", city: "Bangalore", budget: 500, allergens: ["peanuts"] };
 it.runIf(process.env.TEST_DATABASE_URL)(
   "connects an official MCP client with an isolated token and enforces expiry",
   async () => {
-    const { app, pool } = await fixture();
+    const { app, pool } = await fixture({ now: () => new Date("2026-01-01T12:00:00+05:30") });
     const base = await app.listen({ host: "127.0.0.1", port: 0 });
     const client = new Client({ name: "integration", version: "1" });
     const result = await fetch(base + "/api/eval/token", {
@@ -31,6 +33,27 @@ it.runIf(process.env.TEST_DATABASE_URL)(
         allergens: ["peanut"],
         location: { source: "city_centroid", lat: 12.96801 },
       });
+      if (process.env.TEST_DATASET) {
+        await seed(pool, await loadDataset());
+        const call = (name: string, args: Record<string, unknown> = {}) =>
+          client.callTool({ name, arguments: args });
+        expect(
+          (await call("get_menu", { restaurantId: "R001", q: "Mysore Masala Dosa", limit: 1 }))
+            .structuredContent,
+        ).toMatchObject({ total: 3, items: [{ id: "D0001" }] });
+        expect(
+          (await call("search_dishes", { q: "Mysore Masala Dosa" })).structuredContent,
+        ).toMatchObject({ page: 1 });
+        expect((await call("add_to_cart", { dishId: "D0002" })).isError).toBe(true);
+        expect((await call("add_to_cart", { dishId: "D0001" })).structuredContent).toMatchObject({
+          totalPaise: 34300,
+        });
+        expect((await call("get_cart")).structuredContent).toMatchObject({ version: 1 });
+        expect((await call("preview_order")).structuredContent).toMatchObject({
+          delivery: { source: "city_centroid" },
+          totalPaise: 34300,
+        });
+      }
       await pool.query("UPDATE mcp_tokens SET expires_at=now() WHERE digest=$1", [digest(token)]);
       expect(
         (await app.inject({ url: "/mcp", method: "POST", payload: {}, headers })).statusCode,

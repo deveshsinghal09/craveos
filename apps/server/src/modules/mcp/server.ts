@@ -3,9 +3,11 @@ import type { Pool } from "pg";
 
 import { readProfile } from "../profiles/service.js";
 
+import { registerCommerceTools } from "./commerce.js";
+import type { Settings } from "../policies/commerce.js";
 import { centers } from "../catalogue/locations.js";
-export function createTools(pool: Pool, userId: string) {
-  const server = new McpServer({ name: "craveos", version: "0.2.0" });
+export function createTools(pool: Pool, userId: string, settings: Settings) {
+  const server = new McpServer({ name: "craveos", version: "0.3.0" });
   server.registerTool(
     "get_profile",
     {
@@ -20,5 +22,6 @@ export function createTools(pool: Pool, userId: string) {
       return { content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data };
     },
   );
+  registerCommerceTools(server, pool, userId, settings);
   return server;
 }

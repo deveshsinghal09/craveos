@@ -1,5 +1,5 @@
 import type { Pool } from "pg";
-import type { Dish, Restaurant, Search, Profile } from "@craveos/contracts";
+import type { Dish, Restaurant, Search, Profile, FoundDish } from "@craveos/contracts";
 import {
   available,
   distance,
@@ -26,6 +26,7 @@ export async function search(
   settings: Settings,
   id?: string,
   owner?: Profile,
+  dishesOnly = false,
 ) {
   const now = settings.now();
   const venues = (
@@ -52,6 +53,7 @@ export async function search(
     grouped.set(d.restaurantId, list);
   }
   const results: Restaurant[] = [];
+  const hits: FoundDish[] = [];
   const term = q.q?.toLowerCase() ?? "";
   let menu: Dish[] = [],
     open = false;
@@ -93,6 +95,18 @@ export async function search(
               ? compare(a.name, b.name)
               : b.rating - a.rating) || compare(a.id, b.id),
     );
+    if (dishesOnly) {
+      for (const d of matches)
+        hits.push({
+          ...d,
+          restaurantId: r.id,
+          restaurantName: r.name,
+          city: r.city,
+          available: open,
+          distanceKm: +km.toFixed(3),
+        });
+      continue;
+    }
     if (id) menu = matches;
     if (matches.length)
       results.push({
@@ -104,6 +118,21 @@ export async function search(
         eligibleDishCount: matches.length,
         matches: matches.slice(0, 3),
       });
+  }
+  if (dishesOnly) {
+    hits.sort(
+      (a, b) =>
+        (q.sort === "price"
+          ? a.pricePaise - b.pricePaise
+          : q.sort === "eta"
+            ? a.estimatedEtaMinutes - b.estimatedEtaMinutes
+            : q.sort === "distance"
+              ? a.distanceKm - b.distanceKm
+              : q.sort === "name"
+                ? compare(a.name, b.name)
+                : b.rating - a.rating) || compare(a.id, b.id),
+    );
+    return page(hits, q);
   }
   results.sort(
     (a, b) =>

@@ -15,6 +15,11 @@ it.runIf(process.env.TEST_DATABASE_URL && process.env.TEST_DATASET)(
         total: 1,
         items: [{ id: "R001", matches: [{ id: "D0001", estimatedEtaMinutes: 10 }] }],
       });
+      const found = await app.inject("/api/dishes" + filter);
+      expect(found.json()).toMatchObject({
+        total: 1,
+        items: [{ id: "D0001", restaurantId: "R001" }],
+      });
       expect(await get(filter.replace("34300", "34299"))).toMatchObject({ total: 0 });
       expect(await get(filter.replace("Minutes=10", "Minutes=9"))).toMatchObject({ total: 0 });
       expect(await get("/R001/menu" + filter)).toMatchObject({ items: [{ id: "D0001" }] });

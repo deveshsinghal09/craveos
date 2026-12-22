@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
-import { searchQuery, menuPage, restaurantsPage } from "@craveos/contracts";
+import { dishesPage, searchQuery, menuPage, restaurantsPage } from "@craveos/contracts";
 import type { Settings } from "./modules/policies/commerce.js";
 import { search } from "./modules/catalogue/search.js";
 
@@ -95,6 +95,16 @@ export function commerceRoutes(
   settings: Settings,
 ) {
   const routes: Route[] = [
+    {
+      method: "GET",
+      path: "/api/dishes",
+      summary: "Search and paginate eligible dishes across restaurants",
+      public: true,
+      query: searchQuery,
+      response: dishesPage,
+      run: (req) =>
+        search(pool, searchQuery.parse(req.query), settings, undefined, undefined, true),
+    },
     ...cartRoutes(pool, secure, settings),
     ...orderRoutes(pool, secure, settings),
     {

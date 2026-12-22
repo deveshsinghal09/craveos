@@ -3,9 +3,10 @@ import type { Pool } from "pg";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { authenticateBearer, issueEvaluation } from "./tokens.js";
 import { createTools } from "./server.js";
+import type { Settings } from "../policies/commerce.js";
 import { failure } from "../authentication/session.js";
 
-export function mcpRoutes(app: FastifyInstance, pool: Pool, origin: string) {
+export function mcpRoutes(app: FastifyInstance, pool: Pool, origin: string, settings: Settings) {
   app.post(
     "/api/eval/token",
     { bodyLimit: 8192, config: { rateLimit: { max: 120, timeWindow: 60000 } } },
@@ -19,7 +20,7 @@ export function mcpRoutes(app: FastifyInstance, pool: Pool, origin: string) {
       reply.header("WWW-Authenticate", "Bearer");
       const id = await authenticateBearer(pool, req.headers.authorization);
       reply.removeHeader("WWW-Authenticate");
-      const server = createTools(pool, id);
+      const server = createTools(pool, id, settings);
       const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
       const headers = new Headers();
       for (const key of [
