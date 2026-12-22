@@ -142,6 +142,20 @@ test("uses the same constraints and explicit consent across languages", async ()
     await close();
   }
 }, 30000);
+test("reads only my group through the authenticated MCP bridge", async () => {
+  const { send, request, signup, close } = await chat();
+  try {
+    await request("POST", "/api/groups", { restaurantId: "R001" }, await signup());
+    expect((await send("Show my group order")).answer).toContain("No shared meals");
+    const group = (await request("POST", "/api/groups", { restaurantId: "R001" })).json();
+    const result = await send("Show my group order");
+    expect(result.events).toContainEqual({ type: "tool", name: "view_group_order" });
+    expect(result.answer).toContain("Review and approve");
+    expect(JSON.stringify(result)).not.toContain(group.invite);
+  } finally {
+    await close();
+  }
+}, 20000);
 test("routes contextual requests through MCP and keeps current limits", async () => {
   const { send, close } = await chat();
   try {

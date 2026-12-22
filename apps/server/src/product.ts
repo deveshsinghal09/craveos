@@ -5,7 +5,7 @@ import type { Pool } from "pg";
 import type { FastifyInstance } from "fastify";
 import { actor, digest, secret } from "./modules/authentication/session.js";
 import { authenticateRequest } from "./modules/mcp/tokens.js";
-import { manageInvitation, viewGroup } from "./modules/groups/service.js";
+import { myGroups, manageInvitation, viewGroup } from "./modules/groups/service.js";
 import { sandbox } from "./modules/policies/sandbox.js";
 import type { Settings } from "./modules/policies/commerce.js";
 export function product(app: FastifyInstance, pool: Pool, secure: boolean, settings: Settings) {
@@ -51,15 +51,7 @@ export function product(app: FastifyInstance, pool: Pool, secure: boolean, setti
       settings,
     ),
   );
-  app.get("/api/groups", async (req) => {
-    const id = await actor(pool, req, secure);
-    return (
-      await pool.query<{ id: string; name: string }>(
-        "SELECT g.id,g.name FROM group_orders g JOIN group_members m ON m.group_id=g.id JOIN restaurants r ON r.id=g.restaurant_id WHERE m.user_id=$1 ORDER BY g.created_at DESC LIMIT 50",
-        [id],
-      )
-    ).rows;
-  });
+  app.get("/api/groups", async (req) => myGroups(pool, await actor(pool, req, secure)));
   app.get("/api/groups/:id", async (req) =>
     viewGroup(
       pool,

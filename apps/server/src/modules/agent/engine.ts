@@ -103,6 +103,36 @@ export async function run(
       "I cleared your taste and timing preferences. Your cart, budget and safety restrictions stay in place.",
     );
   }
+  if (plan.action === "group") {
+    phase("TRACKING");
+    const groupId = (await call("list_my_groups", {}, z.object({ items: z.array(z.uuid()) })))
+      .items[0];
+    if (!groupId) return completed("No shared meals yet. Create or join one in Crave Together.");
+    const view = await call(
+      "view_group_order",
+      { groupId },
+      z.object({
+        owner: z.boolean(),
+        blocked: z.boolean(),
+        memberCount: z.int(),
+        totalPaise: z.int(),
+        status: status.nullable(),
+      }),
+    );
+    return completed(
+      view.status
+        ? "Latest simulated group delivery · " + view.status.replaceAll("_", " ")
+        : "Latest shared cart · " +
+            view.memberCount +
+            " diners · " +
+            money(view.totalPaise) +
+            (view.blocked
+              ? " · Review restrictions in Crave Together."
+              : view.owner
+                ? " · Review and approve in Crave Together."
+                : " · Only the host can approve."),
+    );
+  }
   const oldVersion = s.cart?.version;
   const cart = (s.cart = await call("view_cart", {}, cartView));
   const expectedVersion = cart.version;

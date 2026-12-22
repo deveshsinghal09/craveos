@@ -255,3 +255,12 @@ export function manageInvitation(
     return { invite };
   });
 }
+
+export async function myGroups(pool: Pool, user: string) {
+  return (
+    await pool.query<{ id: string; name: string }>(
+      "SELECT g.id,g.name FROM group_orders g JOIN group_members m ON m.group_id=g.id WHERE m.user_id=$1 ORDER BY g.created_at DESC,g.id DESC LIMIT 50",
+      [user],
+    )
+  ).rows;
+}

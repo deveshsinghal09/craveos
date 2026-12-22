@@ -15,6 +15,7 @@ export const intent = z.strictObject({
     "usual",
     "similar",
     "context",
+    "group",
     "regular",
     "cart",
     "preview",
@@ -139,42 +140,44 @@ export function parseLocal(raw: string): Intent {
       : /spicy|hot spice/.test(s)
         ? "spicy"
         : undefined;
-  const action = /where is|track|order status/.test(s)
-    ? "track"
-    : /suggest.*(now|today|breakfast|rain|weather|tonight)|what should i eat|recommend.*(now|today|weather)|breakfast recommendation|hot snacks|cooling drinks|late.night|aaj kya|आज क्या/.test(
-          s,
-        )
-      ? "context"
-      : /similar.*last order/.test(s)
-        ? "similar"
-        : /normally order|usually order/.test(s)
-          ? "regular"
-          : /usual|reorder/.test(s)
-            ? "usual"
-            : /^(?:please )?(?:replace|swap)\b/.test(s)
-              ? "replace"
-              : /^(?:please )?(?:remove|delete)\b/.test(s)
-                ? "remove"
-                : /^(?:please )?(?:make (it|that)|(?:set |change )?(?:the )?quantity)\b/.test(s)
-                  ? "quantity"
-                  : /preview|checkout|check out|review order|final cart/.test(s)
-                    ? "preview"
-                    : /cart|basket/.test(s)
-                      ? "cart"
-                      : /^(?:please )?(add|take|i'll take|i will take|choose)\b/.test(s)
-                        ? "add"
-                        : budget && /^(keep|set|change|budget|raise|lower)/.test(s)
-                          ? "budget"
-                          : food.length ||
-                              cuisine ||
-                              budget ||
-                              spice ||
-                              restaurant ||
-                              preference ||
-                              minutes ||
-                              allergens.length
-                            ? "search"
-                            : "clarify";
+  const action = /^(show|track|view) (my )?(latest )?group( order| cart)?$/.test(s)
+    ? "group"
+    : /where is|track|order status/.test(s)
+      ? "track"
+      : /suggest.*(now|today|breakfast|rain|weather|tonight)|what should i eat|recommend.*(now|today|weather)|breakfast recommendation|hot snacks|cooling drinks|late.night|aaj kya|आज क्या/.test(
+            s,
+          )
+        ? "context"
+        : /similar.*last order/.test(s)
+          ? "similar"
+          : /normally order|usually order/.test(s)
+            ? "regular"
+            : /usual|reorder/.test(s)
+              ? "usual"
+              : /^(?:please )?(?:replace|swap)\b/.test(s)
+                ? "replace"
+                : /^(?:please )?(?:remove|delete)\b/.test(s)
+                  ? "remove"
+                  : /^(?:please )?(?:make (it|that)|(?:set |change )?(?:the )?quantity)\b/.test(s)
+                    ? "quantity"
+                    : /preview|checkout|check out|review order|final cart/.test(s)
+                      ? "preview"
+                      : /cart|basket/.test(s)
+                        ? "cart"
+                        : /^(?:please )?(add|take|i'll take|i will take|choose)\b/.test(s)
+                          ? "add"
+                          : budget && /^(keep|set|change|budget|raise|lower)/.test(s)
+                            ? "budget"
+                            : food.length ||
+                                cuisine ||
+                                budget ||
+                                spice ||
+                                restaurant ||
+                                preference ||
+                                minutes ||
+                                allergens.length
+                              ? "search"
+                              : "clarify";
   const reference = ["replace", "remove", "quantity"].includes(action)
     ? (food[0] ?? s.match(/(?:remove|replace|swap) (?:the )?(.+?)(?: with| for|$)/)?.[1])
     : undefined;
@@ -241,7 +244,7 @@ export async function understand(
       plan: { action: "clarify", allergens: local.allergens, diet: local.diet },
       usage: { mode: "rules" },
     };
-  if (["context", "similar", "regular", "usual"].includes(local.action) || !config.model)
+  if (["group", "context", "similar", "regular", "usual"].includes(local.action) || !config.model)
     return { plan: local, usage: { mode: "rules" } };
   const usage: Usage = { mode: "fallback", model: config.id };
   try {

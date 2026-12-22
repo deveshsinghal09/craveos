@@ -1,3 +1,4 @@
+import { myGroups } from "../groups/service.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { recall } from "../profiles/memory.js";
@@ -50,6 +51,20 @@ export function createTools(
           };
           return data;
         }),
+    );
+  if (genie)
+    server.registerTool(
+      "list_my_groups",
+      {
+        description: "List my group IDs in most recent creation order.",
+        inputSchema: z.strictObject({}),
+        outputSchema: z.object({ items: z.array(z.uuid()) }),
+        annotations: { readOnlyHint: true },
+      },
+      () =>
+        audited(pool, userId, async () => ({
+          items: (await myGroups(pool, userId)).map((g) => g.id),
+        })),
     );
   if (genie)
     server.registerTool(

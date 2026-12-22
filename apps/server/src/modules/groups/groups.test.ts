@@ -32,6 +32,10 @@ it.runIf(process.env.TEST_DATABASE_URL && process.env.TEST_DATASET)(
         (await request("POST", path + "/preview", { addressId })).json().confirmationId;
       const place = (confirmationId: string) =>
         request("POST", "/api/orders", { confirm: true, confirmationId });
+      const obsolete = await quote();
+      expect((await add(0)).statusCode).toBe(200);
+      expect((await add(1)).statusCode).toBe(200);
+      expect((await place(obsolete)).statusCode).toBe(409);
       const first = await quote();
       await request("PATCH", "/api/profile", { diet: "jain" }, member);
       expect((await place(first)).statusCode).toBe(409);

@@ -38,6 +38,7 @@ const suggestions = [
   "Something spicy and vegetarian under ₹300",
   "Suggest something for right now",
   "Order my usual",
+  "Show my group order",
   "Where is my food?",
 ];
 export default function Genie() {
