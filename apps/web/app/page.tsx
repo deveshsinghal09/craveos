@@ -1,150 +1,163 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { Check, Copy, Utensils, RotateCcw } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
-import { Button } from "@craveos/ui";
-import { Bowl } from "./bowl";
-
-const groups = [
-  ["Diet", "Any", "Vegetarian", "Vegan", "Jain"],
-  ["Spice", "Mild", "Medium", "Hot"],
-  ["Budget", "₹200", "₹350", "₹500", "No limit"],
+import {
+  ArrowUpRight,
+  ArrowRight,
+  Sparkles,
+  ShieldCheck,
+  Mic,
+  Users,
+  Unplug,
+  Compass,
+} from "lucide-react";
+import { motion, useMotionValue, useSpring, useReducedMotion } from "motion/react";
+import Draft from "./draft";
+import "./home.css";
+const features = [
+  [
+    ShieldCheck,
+    "Crave Shield",
+    "Check diet, listed allergens and the full cart total before ordering. You approve the final price.",
+    "/shield",
+  ],
+  [
+    Mic,
+    "Speak your order",
+    "Dictate a craving in a supported browser. Review the transcript before you send it.",
+    "/genie",
+  ],
+  [
+    Users,
+    "Crave Together",
+    "Invite friends to one basket. Every member’s saved restrictions apply to the shared meal.",
+    "/together",
+  ],
+  [
+    Unplug,
+    "Bring your assistant",
+    "Model Context Protocol lets compatible assistants search menus and order with the same safeguards.",
+    "/connect",
+  ],
 ] as const;
-const initial = ["Any", "Medium", "₹350"];
 export default function Home() {
-  const [choices, setChoices] = useState(initial);
-  const [dish, setDish] = useState("");
-  const [feedback, setFeedback] = useState("");
-  const reduced = useReducedMotion();
-  const [diet, spice, budget] = choices;
-  const request = [
-    "Find me " + (dish.trim() || "a meal") + ".",
-    diet === "Any" ? "" : "It must be " + diet + ".",
-    "Spice level: " + spice + ".",
-    budget === "No limit" ? "" : "Keep the total within " + budget + ", including fees.",
-    "Ask me before placing any order.",
-  ]
-    .filter(Boolean)
-    .join(" ");
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(request);
-      setFeedback("Copied");
-    } catch {
-      setFeedback("Select the request above to copy it manually.");
-    }
-  }
+  const x = useMotionValue(0),
+    y = useMotionValue(0),
+    rx = useSpring(x),
+    ry = useSpring(y),
+    reduce = useReducedMotion();
   return (
-    <div className="mx-auto max-w-6xl px-5 sm:px-10">
-      <header className="flex items-center justify-between border-b border-ink/15 py-6">
-        <div className="flex items-center gap-2">
-          <span className="rounded-full bg-papaya p-2">
-            <Utensils size={21} />
-          </span>
-          <strong className="text-2xl tracking-tight">CraveOS</strong>
-          <span className="text-sm">by Twiggy</span>
-        </div>
-        <Link
-          href="/genie"
-          className="ml-auto mr-3 text-sm font-bold text-sea underline underline-offset-4"
-        >
-          Genie
-        </Link>
-        <Link href="/account" className="text-sm font-bold underline underline-offset-4">
-          My account
-        </Link>
-      </header>
-      <main className="grid items-center gap-10 py-10 lg:grid-cols-2 lg:gap-20 lg:py-16">
-        <section>
-          <h1 className="font-display text-5xl font-semibold leading-[1.02] tracking-tight sm:text-7xl">
-            What are you
-            <br /> craving<span className="text-sea">?</span>
-          </h1>
-          <p className="mt-4 mb-7">Build a meal request to paste into your assistant.</p>
-          <label className="font-bold" htmlFor="dish">
-            Dish or cuisine
-          </label>
-          <input
-            id="dish"
-            value={dish}
-            maxLength={120}
-            onChange={(e) => {
-              setDish(e.target.value);
-              setFeedback("");
-            }}
-            className="mb-1 mt-2 w-full rounded-xl border border-ink/30 bg-white px-4 py-3"
-            placeholder="Try masala dosa or Thai curry"
-          />
-          {groups.map(([title, ...options], i) => (
-            <fieldset className="mt-5" key={title}>
-              <legend className="mb-2 font-bold">{title}</legend>
-              <div className="flex flex-wrap gap-2">
-                {options.map((option) => (
-                  <Button
-                    key={option}
-                    variant="choice"
-                    aria-pressed={choices[i] === option}
-                    onClick={() => {
-                      setChoices(choices.map((v, j) => (i === j ? option : v)));
-                      setFeedback("");
-                    }}
-                  >
-                    {option}
-                  </Button>
-                ))}
-              </div>
-            </fieldset>
-          ))}
-        </section>
-        <section className="rounded-[2rem] bg-mint p-6 sm:p-10">
-          <Bowl />
-          <div className="mt-5 flex items-center justify-between">
-            <h2 className="font-bold">Your request</h2>
-            <button
-              onClick={() => {
-                setChoices(initial);
-                setDish("");
-                setFeedback("");
-              }}
-              className="flex cursor-pointer items-center gap-1 text-sm underline"
-            >
-              <RotateCcw size={14} />
-              Reset
-            </button>
+    <main className="home">
+      <section className="hero">
+        <div className="intro">
+          <div className="row eyebrow">
+            <Sparkles size={17} />
+            Conversational food ordering
           </div>
-          <motion.p
-            key={choices.join()}
-            initial={reduced ? false : { opacity: 0.6, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="my-5 font-display text-2xl leading-snug wrap-anywhere"
-            aria-live="polite"
-          >
-            {request}
-          </motion.p>
-          <Button onClick={copy} className="w-full">
-            {feedback === "Copied" ? (
-              <>
-                <Check />
-                Copied
-              </>
-            ) : (
-              <>
-                <Copy size={18} />
-                Copy request
-              </>
-            )}
-          </Button>
-          <p className="mt-3 text-center text-sm" role="status">
-            {feedback && feedback !== "Copied"
-              ? feedback
-              : "Draft only. Genie and ordering are unavailable."}
+          <h1>
+            Your cravings.
+            <br />
+            Your rules.
+            <br />
+            <em>Any assistant.</em>
+          </h1>
+          <p>
+            Tell Genie what you feel like eating. Find food that fits your diet, budget and
+            schedule, then approve every order yourself.
           </p>
-        </section>
-      </main>
-      <footer className="border-t border-ink/15 py-5 text-sm">
-        Your cravings. Your rules. Any assistant.
+          <div className="row">
+            <Link href="/genie" className="btn solid">
+              Open Genie <ArrowUpRight size={20} />
+            </Link>
+            <Link href="/explore" className="btn">
+              <Compass size={19} /> Try live demo
+            </Link>
+          </div>
+          <small className="hint">Live menus from the Twiggy dataset · Simulated delivery</small>
+        </div>
+        <div
+          className="stage"
+          onPointerMove={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            x.set(12 * (0.5 - (e.clientY - r.y) / r.height));
+            y.set(15 * ((e.clientX - r.x) / r.width - 0.5));
+          }}
+          onPointerLeave={() => {
+            x.set(0);
+            y.set(0);
+          }}
+        >
+          <div className="disc" />
+          <div className="orbit" />
+          <div className="orbit second" />
+          <motion.div className="levitate" style={reduce ? {} : { rotateX: rx, rotateY: ry }}>
+            <Image
+              priority
+              unoptimized
+              src="/food/hero.png"
+              alt="Illustration of a floating bowl of paneer tikka with lime and chilli"
+              width={1024}
+              height={1024}
+            />
+          </motion.div>
+          <Link href="/shield" className="seal">
+            <ShieldCheck size={31} />
+            Crave Shield<small>Explore checks ↗</small>
+          </Link>
+          <Link href="/genie" className="sample">
+            <span>
+              <Sparkles size={20} />
+            </span>
+            <span>
+              <small>TRY ASKING GENIE</small>“Spicy, veg, under ₹300”
+            </span>
+            <ArrowUpRight size={19} />
+          </Link>
+        </div>
+      </section>
+      <section className="strip" id="how">
+        <div>
+          <h2>
+            From craving
+            <br />
+            to checkout.
+          </h2>
+          {["Describe your meal", "Compare real menu options", "Review & confirm"].map((s, i) => (
+            <div key={s}>
+              <b>0{i + 1}</b>
+              <h3>{s}</h3>
+              <p>
+                {
+                  [
+                    "Type or speak. Set a budget and tell us what to avoid.",
+                    "See prices, spice levels and estimated delivery times.",
+                    "Check your cart and address. Nothing is placed until you approve.",
+                  ][i]
+                }
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+      <div className="featureGrid">
+        {features.map(([Icon, title, body, url]) => (
+          <Link href={url} key={url}>
+            <Icon size={30} />
+            <h2>
+              {title} <ArrowRight />
+            </h2>
+            <p>{body}</p>
+          </Link>
+        ))}
+      </div>
+      <Draft />
+      <footer className="between">
+        <span>CraveOS · Powered by Twiggy</span>
+        <a href="https://github.com/deveshsinghal09/craveos">GitHub ↗</a>
+        <Link href="/connect">MCP documentation</Link>
+        <Link href="/evaluations">Evaluations</Link>
+        <span>Illustrative imagery</span>
       </footer>
-    </div>
+    </main>
   );
 }

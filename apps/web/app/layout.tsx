@@ -1,3 +1,4 @@
+import Shell from "./shell";
 import type { ReactNode } from "react";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/plus-jakarta-sans";
@@ -16,7 +17,7 @@ export default function Layout({ children }: { children: ReactNode }) {
               "try{document.documentElement.dataset.theme=localStorage.getItem('crave-theme')||'light'}catch{}",
           }}
         />
-        {children}
+        <Shell>{children}</Shell>
       </body>
     </html>
   );

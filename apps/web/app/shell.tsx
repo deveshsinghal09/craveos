@@ -1,0 +1,196 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  Sparkles,
+  Compass,
+  ShoppingBag,
+  ReceiptText,
+  Users,
+  ShieldCheck,
+  Unplug,
+  ChartNoAxesCombined,
+  Settings,
+  Menu,
+  Moon,
+  Sun,
+  UserRound,
+} from "lucide-react";
+import { Modal } from "./kit";
+import "./shell.css";
+const items = [
+  ["/genie", "Genie", Sparkles],
+  ["/explore", "Explore", Compass],
+  ["/cart", "Cart", ShoppingBag],
+  ["/orders", "Orders", ReceiptText],
+  ["/together", "Crave Together", Users],
+  ["/shield", "Crave Shield", ShieldCheck],
+  ["/connect", "MCP Connect", Unplug],
+  ["/evaluations", "Evaluations", ChartNoAxesCombined],
+  ["/settings", "Settings", Settings],
+  ["/account", "My account", UserRound],
+] as const;
+export function Brand() {
+  return (
+    <Link className="wordmark" href="/">
+      <svg width="39" height="39" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="13" fill="#d9fa78" />
+        <path
+          d="M7 18h26a13 13 0 0 1-26 0M18 16C18 9 24 6 30 7c0 6-5 9-12 9M16 16c-4 0-7-3-7-7 5 0 7 3 7 7"
+          fill="#111713"
+        />
+        <path
+          d="M14 22q5 8 12 0"
+          fill="none"
+          stroke="#d9fa78"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+      </svg>
+      <span>
+        CraveOS<small>Powered by Twiggy</small>
+      </span>
+    </Link>
+  );
+}
+export function Theme() {
+  const [dark, set] = useState(false);
+  useEffect(() => set(document.documentElement.dataset.theme === "dark"), []);
+  return (
+    <button
+      className="icon"
+      aria-label={dark ? "Light theme" : "Dark theme"}
+      onClick={() => {
+        const theme = dark ? "light" : "dark";
+        document.documentElement.dataset.theme = theme;
+        set(!dark);
+        try {
+          localStorage.setItem("crave-theme", theme);
+        } catch {
+          /* Private browsing may disable storage. */
+        }
+      }}
+    >
+      {dark ? <Sun size={19} /> : <Moon size={19} />}
+    </button>
+  );
+}
+export default function Shell({ children }: { children: ReactNode }) {
+  const path = usePathname(),
+    [opened, open] = useState(false),
+    [toast, show] = useState("");
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const on = (e: Event) => {
+      show((e as CustomEvent<string>).detail);
+      clearTimeout(timer);
+      timer = setTimeout(() => show(""), 4200);
+    };
+    window.addEventListener("crave-message", on);
+    return () => {
+      window.removeEventListener("crave-message", on);
+      clearTimeout(timer);
+    };
+  }, []);
+  const nav = (
+    <nav aria-label="Main" className="links">
+      {items.map(([href, label, Icon]) => (
+        <Link
+          key={href}
+          href={href}
+          onClick={() => open(false)}
+          aria-current={path === href || path.startsWith(href + "/") ? "page" : undefined}
+        >
+          <Icon size={18} />
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+  const menu = (
+    <button className="icon compact" aria-label="Open navigation" onClick={() => open(true)}>
+      <Menu size={20} />
+    </button>
+  );
+  return (
+    <>
+      <a href="#content" className="skip">
+        Skip to content
+      </a>
+      {path === "/" ? (
+        <>
+          <header className="topline">
+            <Brand />
+            <nav>
+              <Link href="/explore">Explore</Link>
+              <a href="#how">How it works</a>
+              <Link href="/shield">Crave Shield</Link>
+              <Link href="/connect">MCP Connect</Link>
+            </nav>
+            <div className="row">
+              <Theme />
+              <Link className="btn solid" href="/account">
+                Sign in
+              </Link>
+              {menu}
+            </div>
+          </header>
+          <div id="content" tabIndex={-1}>
+            {children}
+          </div>
+        </>
+      ) : (
+        <div className="workspace">
+          <aside className="rail">
+            <Brand />
+            {nav}
+            <div className="row mt-auto">
+              <Theme />
+              <span className="hint">Appearance</span>
+            </div>
+          </aside>
+          <header className="mobilebar">
+            <Brand />
+            <div className="row">
+              <Theme />
+              {menu}
+            </div>
+          </header>
+          <div id="content" tabIndex={-1} className={path === "/genie" ? "chatspace" : "canvas"}>
+            {children}
+          </div>
+        </div>
+      )}
+      {opened && (
+        <Modal title="Navigation" close={() => open(false)}>
+          {nav}
+        </Modal>
+      )}
+      {toast && (
+        <div role="status" className="toast">
+          {toast}
+        </div>
+      )}
+    </>
+  );
+}
+export function Title({
+  title,
+  tag,
+  children,
+}: {
+  title: string;
+  tag: string;
+  children?: ReactNode;
+}) {
+  return (
+    <header className="between title">
+      <div>
+        <span className="eyebrow">{tag}</span>
+        <h1>{title}</h1>
+      </div>
+      {children}
+    </header>
+  );
+}
