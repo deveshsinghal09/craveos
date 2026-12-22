@@ -47,6 +47,12 @@ test("edits a real cart across turns, rejects stale approval and requires a fres
     ).toBe("R001");
     const edited = await send("Make it two");
     expect(edited.state.cart?.items[0]?.quantity).toBe(2);
+    expect(
+      edited.events
+        .filter((e) => e.type === "activity" && e.name === "add_to_cart")
+        .map((e) => "status" in e && e.status),
+    ).toEqual(["tool_started", "tool_completed", "cart_updated"]);
+    expect(edited.events.filter((e) => e.type === "text").length).toBeGreaterThan(1);
     expect(edited.events).toContainEqual({ type: "tool", name: "add_to_cart" });
     expect((await send("Show me the final cart")).state.pending).toBeTruthy();
     expect((await send("Actually, do not place the order.")).state.pending).toBeUndefined();
@@ -61,6 +67,15 @@ test("edits a real cart across turns, rejects stale approval and requires a fres
     await send("Keep everything under ₹400");
     expect((await send("review order")).state.pending?.effectiveBudgetPaise).toBe(40000);
     const approved = await send("Yes, confirm this order.");
+    expect(approved.events).toContainEqual(
+      expect.objectContaining({ status: "order_placed", args: {} }),
+    );
+    expect(before.events).toContainEqual(
+      expect.objectContaining({ status: "confirmation_required" }),
+    );
+    expect(JSON.stringify(before.events.filter((e) => e.type === "activity"))).not.toContain(
+      before.state.pending!.confirmationId,
+    );
     expect(approved.state.latest).toBeTruthy();
     expect((await send("Where is my food?")).answer).toContain("placed");
     expect((await send("Order my usual")).state.choice?.id).toBe(

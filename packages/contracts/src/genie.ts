@@ -50,7 +50,26 @@ export const transcript = z.object({
   state: conversation,
   messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string() })),
 });
+export const activityEvent = z.object({
+  type: z.literal("activity"),
+  call: z.int().nonnegative(),
+  name: z.string(),
+  status: z.enum([
+    "tool_started",
+    "tool_completed",
+    "tool_failed",
+    "policy_rejected",
+    "cart_updated",
+    "confirmation_required",
+    "order_placed",
+  ]),
+  args: z.record(z.string(), z.number()),
+  durationMs: z.int().nonnegative(),
+  summary: z.string(),
+});
+export type ActivityEvent = z.infer<typeof activityEvent>;
 export const streamEvent = z.discriminatedUnion("type", [
+  activityEvent,
   z.object({ type: z.literal("tool"), name: z.string() }),
   z.object({ type: z.literal("phase"), phase }),
   z.object({ type: z.literal("text"), delta: z.string() }),

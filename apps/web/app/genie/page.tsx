@@ -2,7 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUp, Check, ChefHat, MapPin, ShieldCheck, Square, ShoppingBag } from "lucide-react";
-import { savedAddress, streamEvent, transcript, type Address } from "@craveos/contracts";
+import {
+  type ActivityEvent,
+  savedAddress,
+  streamEvent,
+  transcript,
+  type Address,
+} from "@craveos/contracts";
 import Voice from "./voice";
 import { Basket } from "../basket";
 import { DishCard, Venue } from "../catalog";
@@ -34,7 +40,7 @@ const suggestions = [
 export default function Genie() {
   const [mobile, isMobile] = useState(false),
     [drawer, setDrawer] = useState(false),
-    [tools, setTools] = useState<string[]>([]);
+    [tools, setTools] = useState<ActivityEvent[]>([]);
   useEffect(() => {
     if (new URLSearchParams(location.search).get("sample") === "spicy") setDraft(suggestions[0]!);
     const media = matchMedia("(max-width:1000px)");
@@ -126,7 +132,9 @@ export default function Genie() {
           const event = streamEvent.parse(JSON.parse(line));
           if (event.type === "tool") {
             setActivity(event.name.replaceAll("_", " "));
-            setTools((list) => [...list, event.name]);
+          }
+          if (event.type === "activity") {
+            setTools((list) => [...list, event]);
           }
           if (event.type === "phase") setActivity(event.phase.toLowerCase().replaceAll("_", " "));
           if (event.type === "mode" && event.mode !== "command")
@@ -366,7 +374,16 @@ export default function Genie() {
                 <ol>
                   {tools.map((t, i) => (
                     <li key={i}>
-                      {i + 1}. {t.replaceAll("_", " ")}
+                      <details className="py-1">
+                        <summary className="cursor-pointer">
+                          {t.name.replaceAll("_", " ")} · {t.status.replaceAll("_", " ")}{" "}
+                          {t.status !== "tool_started" && t.durationMs + " ms"}
+                          <p>{t.summary.replaceAll("_", " ")}</p>
+                        </summary>
+                        <code>
+                          {t.name} #{t.call} {JSON.stringify(t.args)}
+                        </code>
+                      </details>
                     </li>
                   ))}
                 </ol>

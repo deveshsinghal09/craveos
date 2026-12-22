@@ -13,7 +13,7 @@ import {
 } from "@craveos/contracts";
 import { actor } from "../authentication/session.js";
 import { reject, type Settings } from "../policies/commerce.js";
-import { connectGenie } from "./connection.js";
+import { policyCode, connectGenie } from "./connection.js";
 import { authority, run } from "./engine.js";
 import { command, understand, type ModelConfig, type Usage, type Intent } from "./intent.js";
 
@@ -94,6 +94,8 @@ async function respond({
   signal,
   send,
 }: Turn) {
+  const start = performance.now();
+  let reported = false;
   const state = conversation.parse(row.state);
   let usage: Usage = { mode: "command" },
     answer: string;
@@ -115,6 +117,10 @@ async function respond({
       authority(state, input, plan),
       signal,
       (name) => send({ type: "tool", name }),
+      (e) => {
+        if (e.status === "policy_rejected") reported = true;
+        send(e);
+      },
     );
     try {
       if (bridge.user !== user) reject("SESSION_CHANGED");
@@ -131,14 +137,27 @@ async function respond({
     state.phase = "FAILED";
     delete state.choice;
     delete state.pending;
+    if (!reported && policyCode(code))
+      send({
+        type: "activity",
+        call: 0,
+        name: "Crave Shield",
+        status: "policy_rejected",
+        summary: code,
+        args: {},
+        durationMs: Math.round(performance.now() - start),
+      });
     send({ type: "error", code });
     answer =
       feedback[code] ??
       "I couldn’t finish that request. Check your cart or latest order before trying again.";
   }
   const revision = await save(pool, user, lease, input, state, answer, usage);
-  for (const delta of answer.match(/.{1,48}(?:\s|$)|\S+\s*/gu) ?? [answer])
+  for (const delta of answer.match(/.{1,18}(?:\s|$)|\S+\s*/gu) ?? [answer]) {
+    if (signal.aborted) break;
     send({ type: "text", delta });
+    await new Promise((resolve) => setTimeout(resolve, 22));
+  }
   send({ type: "done", state, revision });
 }
 export function genieRoutes(
