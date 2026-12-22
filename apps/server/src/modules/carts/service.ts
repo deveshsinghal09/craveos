@@ -234,3 +234,88 @@ function blockReason(items: Selection[], p: Profile, cap: number | null, city: s
     return code;
   }
 }
+
+export async function refill(
+  c: PoolClient,
+  row: CartRow,
+  lines: { dish_id: string; quantity: number }[],
+  profiles: Profile[],
+  settings: Settings,
+) {
+  const r = await venue(c, row.restaurant_id);
+  const foods = (
+    await c.query<Food>(
+      "SELECT " + dishFields + " FROM dishes d WHERE d.restaurant_id=$1 AND d.id=ANY($2) FOR SHARE",
+      [row.restaurant_id, lines.map((i) => i.dish_id)],
+    )
+  ).rows;
+  const items = lines.map((i) => {
+    const food = foods.find((f) => f.id === i.dish_id) ?? reject("DISH_NOT_FOUND", 404);
+    return { ...food, quantity: i.quantity, unitPaise: food.pricePaise };
+  });
+  if (items.length && !available(r, settings.now())) reject("RESTAURANT_CLOSED");
+  for (const p of profiles) {
+    if (p.city !== r.city) reject("CITY_MISMATCH");
+    enforce(items, p, row.budget_paise);
+  }
+  await c.query("DELETE FROM cart_items WHERE cart_id=$1", [row.id]);
+  await c.query("UPDATE carts SET restaurant_id=$2,version=version+1,budget_paise=$3 WHERE id=$1", [
+    row.id,
+    row.restaurant_id,
+    row.budget_paise,
+  ]);
+  row.version++;
+  for (const item of items)
+    await c.query(
+      "INSERT INTO cart_items(cart_id,restaurant_id,dish_id,quantity,unit_paise) VALUES($1,$2,$3,$4,$5)",
+      [row.id, r.id, item.id, item.quantity, item.unitPaise],
+    );
+  return { version: row.version, totalPaise: total(items) };
+}
+export function reorder(
+  pool: Pool,
+  user: string,
+  settings: Settings,
+  id: string,
+  input: {
+    replaceCart?: boolean | undefined;
+    expectedVersion?: number | undefined;
+    budgetPaise?: number | undefined;
+  },
+) {
+  return withCart(pool, user, async (c, p, row) => {
+    const order =
+      (
+        await c.query<{ restaurant_id: string }>(
+          "SELECT restaurant_id FROM orders WHERE id=$1 AND user_id=$2",
+          [id, user],
+        )
+      ).rows[0] ?? reject("ORDER_NOT_FOUND", 404);
+    if (input.expectedVersion !== undefined && input.expectedVersion !== (row?.version ?? 0))
+      reject("STALE_CART");
+    if (
+      row &&
+      (await selections(c, row.id)).length &&
+      (!input.replaceCart || input.expectedVersion !== row.version)
+    )
+      reject("CONFIRM_CART_REPLACEMENT");
+    const budget = initialBudget(row, input.budgetPaise);
+    const lines = (
+      await c.query<{ dish_id: string; quantity: number }>(
+        "SELECT dish_id,quantity FROM order_items WHERE order_id=$1",
+        [id],
+      )
+    ).rows;
+    if (!lines.length) reject("EMPTY_CART");
+    row ??= (
+      await c.query<CartRow>("INSERT INTO carts(user_id,restaurant_id) VALUES($1,$2) RETURNING *", [
+        user,
+        order.restaurant_id,
+      ])
+    ).rows[0]!;
+    row.restaurant_id = order.restaurant_id;
+    row.budget_paise = budget;
+    await refill(c, row, lines, [p], settings);
+    return view(c, row, settings, p);
+  });
+}

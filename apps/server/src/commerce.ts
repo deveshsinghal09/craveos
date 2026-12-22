@@ -8,6 +8,7 @@ import { actor, cookieName } from "./modules/authentication/session.js";
 import { search } from "./modules/catalogue/search.js";
 
 import { approvalRoutes } from "./modules/agent/approval.js";
+import { groupRoutes } from "./modules/groups/routes.js";
 import { orderRoutes } from "./modules/orders/routes.js";
 import { cartRoutes } from "./modules/carts/routes.js";
 export type Route = {
@@ -112,6 +113,7 @@ export function commerceRoutes(
       run: (req) => discover(req, undefined, true),
     },
     ...cartRoutes(pool, secure, settings),
+    ...groupRoutes(pool, secure, settings),
     ...orderRoutes(pool, secure, settings),
     ...approvalRoutes(pool, secure, settings),
     {

@@ -3,7 +3,8 @@ import { transaction } from "@craveos/database";
 import { isDeepStrictEqual } from "node:util";
 import type { Profile, Quote, PreviewInput, PlaceInput } from "@craveos/contracts";
 import { enforce, ceiling, checkQuantity } from "../policies/shield.js";
-import { type CartRow, initialBudget, withCart, selections, venue } from "../carts/service.js";
+import { checkout } from "../groups/service.js";
+import { type CartRow, initialBudget, selections, venue } from "../carts/service.js";
 import { available, distance, travel, reject, type Settings } from "../policies/commerce.js";
 import { centers } from "../catalogue/locations.js";
 import { loadOrder, timeline } from "../simulator/lifecycle.js";
@@ -80,8 +81,9 @@ export function preview(
   settings: Settings,
   input: PreviewInput,
   approval: Approval = { channel: "session" },
+  groupId?: string,
 ) {
-  return withCart(pool, user, async (c, p, row) => {
+  return checkout(pool, user, groupId, undefined, async (c, p, row) => {
     if (!row) reject("EMPTY_CART");
     if (input.expectedVersion !== undefined && input.expectedVersion !== row.version)
       reject("STALE_CART");
@@ -125,7 +127,7 @@ export function place(
   input: PlaceInput,
   approval: Approval = { channel: "session" },
 ) {
-  return withCart(pool, user, async (c, p, row) => {
+  return checkout(pool, user, undefined, input.confirmationId, async (c, p, row) => {
     if (input.confirm !== true) reject("APPROVAL_REQUIRED");
     const token = input.confirmationId;
     const f = (
@@ -197,6 +199,10 @@ export function place(
       user,
       "placed." + approval.channel,
       id,
+    ]);
+    await c.query("UPDATE group_orders SET completed_at=$1,invite_digest=NULL WHERE cart_id=$2", [
+      now,
+      row.id,
     ]);
     await c.query("DELETE FROM cart_items WHERE cart_id=$1", [row.id]);
     await c.query("UPDATE carts SET version=version+1,budget_paise=NULL WHERE id=$1", [row.id]);
