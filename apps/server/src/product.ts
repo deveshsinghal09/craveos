@@ -1,3 +1,4 @@
+import { memoryRoutes } from "./modules/profiles/memory.js";
 import { z } from "zod";
 import type { Pool } from "pg";
 import type { FastifyInstance } from "fastify";
@@ -7,6 +8,7 @@ import { viewGroup } from "./modules/groups/service.js";
 import { sandbox } from "./modules/policies/sandbox.js";
 import type { Settings } from "./modules/policies/commerce.js";
 export function product(app: FastifyInstance, pool: Pool, secure: boolean, settings: Settings) {
+  memoryRoutes(app, pool, secure);
   app.post("/api/eval/revoke", async (req, reply) => {
     const { id, hash } = await authenticateRequest(pool, req.headers.authorization);
     await pool.query("UPDATE mcp_tokens SET revoked_at=now() WHERE user_id=$1 AND digest=$2", [

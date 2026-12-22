@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { city, diet, allergen } from "@craveos/contracts";
+import { recall } from "../profiles/memory.js";
+import { tasteMemory, city, diet, allergen } from "@craveos/contracts";
 import type { Pool } from "pg";
 
 import { readProfile } from "../profiles/service.js";
@@ -49,6 +50,17 @@ export function createTools(
           };
           return data;
         }),
+    );
+  if (genie)
+    server.registerTool(
+      "recall_preferences",
+      {
+        description: "Read soft ordering preferences for this signed-in diner.",
+        inputSchema: z.strictObject({}),
+        outputSchema: tasteMemory,
+        annotations: { readOnlyHint: true },
+      },
+      () => audited(pool, userId, async () => recall(pool, userId)),
     );
   registerCommerceTools(server, pool, userId, settings, bearerHash, genie);
   return server;

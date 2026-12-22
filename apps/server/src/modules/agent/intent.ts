@@ -13,6 +13,8 @@ export const intent = z.strictObject({
     "remove",
     "budget",
     "usual",
+    "similar",
+    "regular",
     "cart",
     "preview",
     "track",
@@ -101,7 +103,9 @@ export function parseLocal(raw: string): Intent {
   const cuisine = s.match(
     /\b(south indian|north indian|street food|seafood|chinese|healthy|desserts)\b/,
   )?.[1];
-  const restaurant = s.match(/\bfrom (?:the )?([a-z\d ]+?)(?:,| under| within| with |$)/)?.[1];
+  const restaurant = s
+    .replace(/[?!.]+$/, "")
+    .match(/\bfrom (?:the )?([a-z\d ]+?)(?:,| under| within| with |$)/)?.[1];
   const food =
     s.match(
       /\b(?:mysore masala dosa|masala dosa|paneer biryani|chicken biryani|egg fried rice|idli sambar|paneer|dosa|idli|biryani|chicken|prawn|pizza|noodles|burger|drink|coffee|tea|lemon rice|salad|upma|vada|soup|pasta|samosa|dessert|rice|fish|egg|dal|roti|thali)\b/g,
@@ -136,32 +140,36 @@ export function parseLocal(raw: string): Intent {
         : undefined;
   const action = /where is|track|order status/.test(s)
     ? "track"
-    : /usual|reorder/.test(s)
-      ? "usual"
-      : /^(?:please )?(?:replace|swap)\b/.test(s)
-        ? "replace"
-        : /^(?:please )?(?:remove|delete)\b/.test(s)
-          ? "remove"
-          : /^(?:please )?(?:make (it|that)|(?:set |change )?(?:the )?quantity)\b/.test(s)
-            ? "quantity"
-            : /preview|checkout|check out|review order|final cart/.test(s)
-              ? "preview"
-              : /cart|basket/.test(s)
-                ? "cart"
-                : /^(?:please )?(add|take|i'll take|i will take|choose)\b/.test(s)
-                  ? "add"
-                  : budget && /^(keep|set|change|budget|raise|lower)/.test(s)
-                    ? "budget"
-                    : food.length ||
-                        cuisine ||
-                        budget ||
-                        spice ||
-                        restaurant ||
-                        preference ||
-                        minutes ||
-                        allergens.length
-                      ? "search"
-                      : "clarify";
+    : /similar.*last order/.test(s)
+      ? "similar"
+      : /normally order|usually order/.test(s)
+        ? "regular"
+        : /usual|reorder/.test(s)
+          ? "usual"
+          : /^(?:please )?(?:replace|swap)\b/.test(s)
+            ? "replace"
+            : /^(?:please )?(?:remove|delete)\b/.test(s)
+              ? "remove"
+              : /^(?:please )?(?:make (it|that)|(?:set |change )?(?:the )?quantity)\b/.test(s)
+                ? "quantity"
+                : /preview|checkout|check out|review order|final cart/.test(s)
+                  ? "preview"
+                  : /cart|basket/.test(s)
+                    ? "cart"
+                    : /^(?:please )?(add|take|i'll take|i will take|choose)\b/.test(s)
+                      ? "add"
+                      : budget && /^(keep|set|change|budget|raise|lower)/.test(s)
+                        ? "budget"
+                        : food.length ||
+                            cuisine ||
+                            budget ||
+                            spice ||
+                            restaurant ||
+                            preference ||
+                            minutes ||
+                            allergens.length
+                          ? "search"
+                          : "clarify";
   const reference = ["replace", "remove", "quantity"].includes(action)
     ? (food[0] ?? s.match(/(?:remove|replace|swap) (?:the )?(.+?)(?: with| for|$)/)?.[1])
     : undefined;
@@ -228,7 +236,8 @@ export async function understand(
       plan: { action: "clarify", allergens: local.allergens, diet: local.diet },
       usage: { mode: "rules" },
     };
-  if (!config.model) return { plan: local, usage: { mode: "rules" } };
+  if (["similar", "regular", "usual"].includes(local.action) || !config.model)
+    return { plan: local, usage: { mode: "rules" } };
   const usage: Usage = { mode: "fallback", model: config.id };
   try {
     const response = await generateText({

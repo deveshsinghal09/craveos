@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  tasteMemory,
   cartView,
   conversation,
   orderPage,
@@ -154,7 +155,8 @@ export async function run(
   }
   if (plan.minutes) limits.maxEtaMinutes = plan.minutes;
   if (plan.cuisine) limits.cuisine = plan.cuisine;
-  if (plan.restaurant) limits.restaurantName = plan.restaurant;
+  if (plan.restaurant && plan.restaurant !== "this restaurant")
+    limits.restaurantName = plan.restaurant;
   if (plan.spice === "spicy") {
     limits.minSpice = 4;
     delete limits.maxSpice;
@@ -297,20 +299,30 @@ export async function run(
   const keep = cart.items.filter((i) => !replacement || i !== target);
   await verify(keep.map((i) => i.dishId));
   const spent = keep.reduce((sum, i) => sum + i.totalPaise, 0);
-  const priorOrders = (await history()).filter((o) => o.status !== "CANCELLED");
-  const previous = new Set(
-    priorOrders.flatMap((o) => o.snapshot?.items.map((i) => i.dishId) ?? []),
+  const memory = await call("recall_preferences", {}, tasteMemory);
+  const regular = plan.action === "regular";
+  const similar = plan.action === "similar";
+  const usual = plan.action === "usual" || regular;
+  const venue = cart.restaurantId ?? selected?.restaurantId;
+  if (regular && !limits.restaurantName && !venue) return ask("Which restaurant do you mean?");
+  const candidates = memory.dishes.filter(
+    (d) =>
+      (!limits.restaurantName ||
+        d.restaurant.toLowerCase().includes(limits.restaurantName.toLowerCase())) &&
+      (!(cart.restaurantId || (regular && !limits.restaurantName)) || d.restaurantId === venue),
   );
-  const usual = plan.action === "usual";
-  const favorite = priorOrders[0]?.snapshot?.items;
-  if (usual && favorite?.length !== 1)
-    return ask("I couldn’t identify one usual dish. Which dish would you like?");
+  const first = candidates.find((d) => d.id === memory.choices.dishId) ?? candidates[0];
+
+  const last = memory.dishes.find((d) => d.id === memory.last[0]);
+  if (similar && !last) return ask("I have no remembered order. Which cuisine should I look for?");
+  if (usual && !first) delete s.choice;
+  if (usual && !first) return ask("I couldn’t identify one usual dish. Which dish would you like?");
   const useChoice = (plan.action === "add" || plan.action === "quantity") && !plan.dish;
   if (useChoice && !selected) return ask("Which dish would you like to add?");
   if (plan.action === "quantity" && !plan.quantity) return ask("How many would you like?");
   const qty =
     plan.quantity ??
-    (useChoice ? s.quantity : replacement ? target!.quantity : usual ? favorite![0]!.quantity : 1);
+    (useChoice ? s.quantity : replacement ? target!.quantity : usual ? first!.quantity : 1);
   const maxPricePaise = Math.floor((budget - spent) / qty);
   if (maxPricePaise <= 0) reject("BUDGET_EXCEEDED");
   let maxSpice = limits.maxSpice;
@@ -321,7 +333,7 @@ export async function run(
     maxSpice = original.spiceLevel - 1;
   }
   phase("SEARCHING");
-  const desired = useChoice ? selected!.id : usual ? favorite![0]!.dishId : undefined;
+  const desired = useChoice ? selected!.id : usual ? first!.id : undefined;
   const q = desired ? undefined : plan.dish;
   if (plan.spice === "less" && !replacement && !selected)
     return ask("Which dish should be less spicy?");
@@ -343,11 +355,13 @@ export async function run(
     options.filter(
       (d) =>
         (!cart.restaurantId || cart.restaurantId === d.restaurantId) &&
+        (!similar || !memory.last.includes(d.id)) &&
         (!replacement || target?.dishId !== d.id) &&
         (!q || d.name.toLowerCase().includes(q.toLowerCase())),
     ),
-    q ?? s.taste,
-    previous,
+    similar ? undefined : (q ?? s.taste),
+    memory,
+    similar ? last : undefined,
   );
   const best = ranked[0];
   if (!best) {
@@ -370,5 +384,13 @@ export async function run(
     return edit("add_to_cart", { dishId: best.id, quantity: qty, budgetPaise });
   }
   s.choice = best;
-  return ask(explain(best, qty) + " Add this to your cart?");
+  return ask(
+    (regular && first
+      ? "You ordered this in " + first.count + " remembered order(s). "
+      : similar && last
+        ? "Compared with your last order (spice " + last.spice + "/5). "
+        : "") +
+      explain(best, qty) +
+      " Add this to your cart?",
+  );
 }

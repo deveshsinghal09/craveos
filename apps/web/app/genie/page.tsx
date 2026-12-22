@@ -12,7 +12,7 @@ import {
 import Voice from "./voice";
 import { Basket } from "../basket";
 import { DishCard, Venue } from "../catalog";
-import { restaurantsPage } from "@craveos/contracts";
+import { tasteMemory, restaurantsPage } from "@craveos/contracts";
 import { Modal, useData } from "../kit";
 import "./genie.css";
 
@@ -50,6 +50,7 @@ export default function Genie() {
     return () => media.removeEventListener("change", update);
   }, []);
   const [chat, setChat] = useState<Chat>();
+  const { value: preferences } = useData("memory", tasteMemory.parse);
   const [locations, setLocations] = useState<Address[]>([]);
   const [address, setAddress] = useState("");
   const [draft, setDraft] = useState("");
@@ -200,6 +201,9 @@ export default function Genie() {
                 {locations.map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.label} · {a.city}
+                    {a.id === (preferences?.choices.addressId ?? preferences?.addresses[0]?.id)
+                      ? " (preferred)"
+                      : ""}
                   </option>
                 ))}
               </select>

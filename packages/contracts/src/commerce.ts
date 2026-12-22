@@ -200,6 +200,7 @@ export type Status = z.output<typeof status>;
 export type PreviewInput = z.output<typeof previewInput>;
 export type PlaceInput = z.output<typeof placeInput>;
 export const foundDish = dishView.extend({
+  cuisine: z.string().optional(),
   restaurantId: z.string(),
   restaurantName: z.string(),
   city,

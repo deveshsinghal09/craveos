@@ -81,6 +81,22 @@ test("edits a real cart across turns, rejects stale approval and requires a fres
     expect((await send("Order my usual")).state.choice?.id).toBe(
       before.state.cart!.items[0]!.dishId,
     );
+    const mem = "/api/memory";
+    const remembered = (await request("GET", mem)).json();
+    expect(remembered.orders).toBe(1);
+    expect(remembered.addresses[0].name).toBe("Home");
+    expect((await send("What do I normally order from this restaurant?")).answer).toContain(
+      "remembered",
+    );
+    const similar = await send("Recommend something similar to my last order");
+    expect(similar.state.choice).toBeTruthy();
+    expect(similar.state.choice?.id).not.toBe(remembered.last[0]);
+    expect((await send("Order my usual under ₹1")).state.choice).toBeUndefined();
+    expect((await request("POST", mem, { spice: 0 })).statusCode).toBe(200);
+    expect((await request("GET", mem)).json().choices.spice).toBe(0);
+    expect((await request("GET", mem, undefined, await signup())).json().orders).toBe(0);
+    expect((await request("DELETE", mem)).json().orders).toBe(0);
+    expect((await send("Order my usual")).answer).toContain("identify");
     expect((await send("Cancel my latest order.")).answer).toContain("cancelled");
     expect((await request("GET", path, undefined, await signup())).json().messages).toHaveLength(0);
     expect((await request("POST", path, { revision: 0, text: "confirm" })).statusCode).toBe(409);

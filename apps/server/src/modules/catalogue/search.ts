@@ -122,6 +122,7 @@ export async function search(
           ...d,
           restaurantId: r.id,
           restaurantName: r.name,
+          cuisine: r.cuisine,
           city: r.city,
           available: open,
           distanceKm: +km.toFixed(3),
