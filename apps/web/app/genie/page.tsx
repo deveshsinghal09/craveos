@@ -57,6 +57,7 @@ export default function Genie() {
   const { value: preferences } = useData("memory", tasteMemory.parse);
   const [locations, setLocations] = useState<Address[]>([]);
   const [address, setAddress] = useState("");
+  const [spoken, dictated] = useState(false);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -99,7 +100,7 @@ export default function Genie() {
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [chat, answer, request, activity]);
-  async function send(text: string) {
+  async function send(text: string, voice = false) {
     if (!chat || busy || cancel.current || !text.trim()) return;
     const c = new AbortController();
     cancel.current = c;
@@ -108,6 +109,7 @@ export default function Genie() {
     setRequest(text);
     setNotice("");
     setDraft("");
+    dictated(false);
     setAnswer("");
     setActivity("Reading your request");
     try {
@@ -119,7 +121,8 @@ export default function Genie() {
           revision: chat.revision,
           text,
           addressId: address || undefined,
-          previewId: quote?.confirmationId,
+          previewId: voice ? undefined : quote?.confirmationId,
+          voice,
         }),
       });
       if (!r.ok || !r.body) throw Error();
@@ -420,10 +423,23 @@ export default function Genie() {
               )}
             </div>
           )}
+          <Voice
+            answer={chat?.messages.filter((m) => m.role === "assistant").at(-1)?.content ?? ""}
+            write={(s) => {
+              setDraft(s);
+              dictated(true);
+            }}
+            disabled={busy || !chat}
+          />
+          {spoken && (
+            <small>
+              Review your transcript before sending. Use the checkout button to approve.
+            </small>
+          )}
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (!busy) void send(draft);
+              if (!busy) void send(draft, spoken);
             }}
           >
             <input
@@ -435,7 +451,7 @@ export default function Genie() {
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
             />
-            <Voice write={setDraft} disabled={busy || !chat} />
+
             {busy ? (
               <button
                 type="button"

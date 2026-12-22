@@ -20,6 +20,7 @@ import { money, rank, explain } from "./ranking.js";
 import { reject } from "../policies/commerce.js";
 
 export function authority(s: Conversation, m: Message, plan: Intent): Access {
+  if (m.voice && ["approve", "high", "cancel"].includes(command(m.text) ?? "")) return {};
   const cmd = command(m.text);
   if (cmd === "cancel") return { cancel: "latest" };
   if (
@@ -69,6 +70,8 @@ export async function run(
     access = authority(s, m, plan),
     pending = s.pending,
     prior = s.phase;
+  if (m.voice && ["approve", "high", "cancel"].includes(cmd ?? ""))
+    return "Voice cannot confirm or cancel an order. Review the exact order and use the on-screen controls.";
   delete s.pending;
   function phase(value: Phase) {
     s.phase = value;

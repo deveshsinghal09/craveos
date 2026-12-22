@@ -67,3 +67,7 @@ Open [CraveOS](http://localhost:3000) after local setup. Try the live catalogue 
 - /evaluations lists recorded run times. An empty database shows a pending state.
 
 Browser speech recognition depends on device support and permission. Your browser may send audio to its recognition provider. Dictation fills a draft. Review it before sending. See [image credits](docs/imagery.md) for illustrative food photos. The hero uses layered CSS perspective and pointer motion with a reduced-motion fallback.
+
+### Voice ordering
+
+In /genie, select English (India) or Hindi and press Dictate message. Allow the microphone, edit the transcript and send it through the same Genie chat. Cancel recording discards the current recording. Read reply and Stop playback use the browser's speech synthesizer. Recognition and installed voices vary by device. Use localhost or HTTPS and allow permissions only if you accept the browser provider's audio processing. Typed input remains available. A dictated approval cannot place an order. Review the receipt and approve on screen.

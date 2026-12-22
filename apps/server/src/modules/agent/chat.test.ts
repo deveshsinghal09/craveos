@@ -16,11 +16,12 @@ async function chat(model: ModelConfig = {}) {
     lng: 77,
   });
   const read = async () => transcript.parse((await s.request("GET", path)).json());
-  const send = async (text: string, approve = true) => {
+  const send = async (text: string, approve = true, voice = false) => {
     const { revision, state } = await read();
     const response = await s.request("POST", path, {
       text,
       revision,
+      voice,
       ...(approve && state.pending ? { previewId: state.pending.confirmationId } : {}),
     });
     expect(response.statusCode).toBe(200);
@@ -66,6 +67,8 @@ test("edits a real cart across turns, rejects stale approval and requires a fres
     expect((await request("GET", "/api/orders")).json().total).toBe(0);
     await send("Keep everything under ₹400");
     expect((await send("review order")).state.pending?.effectiveBudgetPaise).toBe(40000);
+    expect((await send("Yes, confirm this order.", true, true)).state.pending).toBeTruthy();
+    expect((await request("GET", "/api/orders")).json().total).toBe(0);
     const approved = await send("Yes, confirm this order.");
     expect(approved.events).toContainEqual(
       expect.objectContaining({ status: "order_placed", args: {} }),

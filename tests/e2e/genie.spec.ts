@@ -45,6 +45,23 @@ test("Genie streams recommendations, persists edits and requires preview consent
       lat: 28,
       lng: 77,
     });
+    await page.addInitScript((mobile) => {
+      // Browser API fixture only. Requests still pass through the real application.
+      class SpeechFixture {
+        onresult?: (e: unknown) => void;
+        start() {
+          setTimeout(() => this.onresult?.({ results: [[{ transcript: "Show my cart" }]] }), 100);
+        }
+        abort() {}
+      }
+      Object.defineProperty(window, "SpeechRecognition", {
+        value: mobile ? undefined : SpeechFixture,
+      });
+      Object.defineProperty(window, "webkitSpeechRecognition", { value: undefined });
+      Object.defineProperty(window, "speechSynthesis", {
+        value: mobile ? undefined : { speak() {}, cancel() {} },
+      });
+    }, info.project.name === "mobile");
     await page.goto("/genie");
     const input = page.getByLabel("Message Genie");
     const send = async (text: string) => {
@@ -52,7 +69,15 @@ test("Genie streams recommendations, persists edits and requires preview consent
       await page.getByRole("button", { name: "Send message" }).click();
       await expect(input).toBeEnabled({ timeout: 15000 });
     };
+    if (info.project.name === "mobile")
+      await expect(page.getByText(/Dictation unavailable/)).toBeVisible();
     if (info.project.name === "desktop") {
+      page.once("dialog", (d) => d.accept());
+      await page.getByRole("button", { name: "Dictate message" }).click();
+      await expect(input).toHaveValue("Show my cart");
+      await send("Show my cart please");
+      await page.getByRole("button", { name: "Read reply" }).click();
+      await page.getByRole("button", { name: "Stop playback" }).click();
       const external = await page.context().newPage();
       await external.goto("/connect");
       await external.getByText("Use my signed-in cart").click();

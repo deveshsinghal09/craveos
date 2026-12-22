@@ -39,6 +39,7 @@ export const conversation = z.strictObject({
 });
 export type Conversation = z.output<typeof conversation>;
 export const message = z.strictObject({
+  voice: z.boolean().optional(),
   text: z.string().trim().min(1).max(1000),
   revision: z.int().nonnegative(),
   addressId: z.uuid().optional(),
