@@ -56,3 +56,14 @@ Use `pnpm format` to apply formatting. Playwright can use installed Chrome inste
 See [architecture and deployment](ARCHITECTURE.md), [status](PROJECT_STATUS.md), [requirements](REQUIREMENTS.md), [context](PROJECT_CONTEXT.md) and [engineering rules](AGENTS.md).
 
 [MIT](LICENSE) © 2026 Devesh Singhal. See [third-party notices](THIRD_PARTY_LICENSES.md). Organizer data is excluded.
+
+## Using the storefront
+
+Open [CraveOS](http://localhost:3000) after local setup. Try the live catalogue at /explore. The hero sample opens an editable Genie draft. Create an account, choose a city, save an address and open /genie to order. On phones, use the bag icon for the cart. Review prices and delivery details before approving a simulated order. Tracking and shared carts refresh every five seconds.
+
+- /shield runs read-only examples against server rules with a seeded database.
+- /together lets a host copy a private invite for a second signed-in diner. Keep the invite private.
+- /connect creates an isolated evaluation identity. Copy a token only to a trusted client and revoke it before leaving. The sample configuration references an environment variable.
+- /evaluations lists recorded run times. An empty database shows a pending state.
+
+Browser speech recognition depends on device support and permission. Your browser may send audio to its recognition provider. Dictation fills a draft. Review it before sending. See [image credits](docs/imagery.md) for illustrative food photos. The hero uses layered CSS perspective and pointer motion with a reduced-motion fallback.

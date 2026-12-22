@@ -35,3 +35,9 @@ Keep commits local until the owner explicitly requests a push. The SDK registry 
 ## Phase 6 handoff
 
 Keep all commits local. Migration 009_genie.sql adds one active Genie thread per account. Read docs/genie.md before editing the controller. Preserve the distinction between model proposals, deterministic commands and session-scoped MCP capabilities. The browser uses /genie and /api/genie/chat. The earlier /genie/checkout flow still exists. No live Gemini credential was configured. Guided mode, fixture AI SDK calls, PostgreSQL-backed in-process MCP and desktop/mobile flows were exercised. Live provider evaluation, public deployment and real-time group updates remain open.
+
+## Phase 7 handoff
+
+Keep all commits local. The storefront uses apps/web/app/shell.tsx for responsive navigation, kit.tsx for same-origin requests and dialogs, and globals.css for theme tokens. The Next rewrite proxies /mcp. Connect holds a single evaluation bearer in memory and intentionally omits it from the configuration template. Revoke before leaving. Keep the ordering UI separate from this test identity.
+
+Group views and tracking poll every five seconds. Basket refreshes every ten seconds and after edits. Server policies remain authoritative. The read-only sandbox uses seeded examples, so load the official catalogue for demos. Speech recognition requires a supporting browser. Verify microphone behavior, live model performance and public HTTPS separately. Preserve the distinction between illustrative imagery and actual menu data.
