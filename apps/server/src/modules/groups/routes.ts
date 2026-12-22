@@ -14,10 +14,15 @@ const repeat = z.strictObject({
   expectedVersion: z.int().nonnegative().optional(),
   replaceCart: z.boolean().optional(),
 });
-const create = z.strictObject({ restaurantId: z.string().max(64), budgetPaise });
+const create = z.strictObject({
+  name: z.string().trim().min(1).max(60).optional(),
+  restaurantId: z.string().max(64),
+  budgetPaise,
+});
 const join = z.strictObject({ invite: z.string().length(43) });
 const item = z.strictObject({
   dishId: z.string().min(1).max(64),
+  expectedVersion: z.int().nonnegative().optional(),
   quantity: z.int().min(0).max(99),
 });
 const state = z.object({ version: z.int(), totalPaise: z.int() });
@@ -53,6 +58,7 @@ export function groupRoutes(pool: Pool, secure: boolean, settings: Settings): Ro
           settings,
           q.restaurantId,
           q.budgetPaise,
+          q.name,
         );
       },
     },

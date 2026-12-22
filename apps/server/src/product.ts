@@ -5,7 +5,7 @@ import type { Pool } from "pg";
 import type { FastifyInstance } from "fastify";
 import { actor, digest, secret } from "./modules/authentication/session.js";
 import { authenticateRequest } from "./modules/mcp/tokens.js";
-import { viewGroup } from "./modules/groups/service.js";
+import { manageInvitation, viewGroup } from "./modules/groups/service.js";
 import { sandbox } from "./modules/policies/sandbox.js";
 import type { Settings } from "./modules/policies/commerce.js";
 export function product(app: FastifyInstance, pool: Pool, secure: boolean, settings: Settings) {
@@ -42,11 +42,20 @@ export function product(app: FastifyInstance, pool: Pool, secure: boolean, setti
     return reply.code(204).send();
   });
   app.post("/api/shield/check", async (req) => sandbox(pool, settings, req.body));
+  app.post("/api/groups/:id/invitation", async (req) =>
+    manageInvitation(
+      pool,
+      await actor(pool, req, secure),
+      z.object({ id: z.uuid() }).parse(req.params).id,
+      z.strictObject({ renew: z.boolean() }).parse(req.body).renew,
+      settings,
+    ),
+  );
   app.get("/api/groups", async (req) => {
     const id = await actor(pool, req, secure);
     return (
       await pool.query<{ id: string; name: string }>(
-        "SELECT g.id,r.name FROM group_orders g JOIN group_members m ON m.group_id=g.id JOIN restaurants r ON r.id=g.restaurant_id WHERE m.user_id=$1 AND g.completed_at IS NULL ORDER BY g.created_at DESC",
+        "SELECT g.id,g.name FROM group_orders g JOIN group_members m ON m.group_id=g.id JOIN restaurants r ON r.id=g.restaurant_id WHERE m.user_id=$1 ORDER BY g.created_at DESC LIMIT 50",
         [id],
       )
     ).rows;

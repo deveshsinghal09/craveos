@@ -24,6 +24,20 @@ const quantity = addItem.shape.quantity.unwrap();
 const item = z.strictObject({ dishId, expectedVersion });
 const group = z.strictObject({ groupId: z.uuid() });
 const groupView = group.extend({
+  name: z.string(),
+  blocked: z.boolean(),
+  inviteUntil: z.string().nullable(),
+  status: z.string().nullable(),
+  contributions: z.array(
+    z.object({
+      member: z.string(),
+      mine: z.boolean(),
+      dishId: z.string(),
+      name: z.string(),
+      quantity: z.int(),
+    }),
+  ),
+  feed: z.array(z.object({ member: z.string(), action: z.string(), at: z.string() })),
   restaurantId: z.string(),
   owner: z.boolean(),
   memberCount: z.int(),
@@ -151,7 +165,11 @@ export function registerExtras(
       {
         description:
           "Start a group basket for one restaurant. Share the private invite only with intended members.",
-        inputSchema: z.strictObject({ restaurantId: z.string().regex(/^R\d{3}$/), budgetPaise }),
+        inputSchema: z.strictObject({
+          name: z.string().trim().min(1).max(60).optional(),
+          restaurantId: z.string().regex(/^R\d{3}$/),
+          budgetPaise,
+        }),
         outputSchema: group.extend({ invite: z.string() }),
         annotations: { destructiveHint: false, idempotentHint: false, openWorldHint: false },
       },
@@ -163,6 +181,7 @@ export function registerExtras(
             settings,
             q.restaurantId,
             q.budgetPaise,
+            q.name,
           );
           return { groupId: id, invite };
         }),

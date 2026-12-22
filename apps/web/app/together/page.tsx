@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useLive } from "../live";
+import { useState, useEffect } from "react";
 import {
   menuPage,
   restaurantsPage,
@@ -12,6 +13,19 @@ import { useRouter } from "next/navigation";
 import { Title } from "../shell";
 import { api, notify, problem, Wait, useData, money } from "../kit";
 type Group = {
+  name: string;
+  status: string | null;
+  blocked: boolean;
+  budgetPaise: number | null;
+  inviteUntil: string | null;
+  contributions: {
+    member: string;
+    mine: boolean;
+    dishId: string;
+    name: string;
+    quantity: number;
+  }[];
+  feed: { member: string; action: string; at: string }[];
   owner: boolean;
   restaurantId: string;
   version: number;
@@ -20,13 +34,53 @@ type Group = {
   totalPaise: number;
   items: Cart["items"];
 };
-function Shared({ id }: { id: string }) {
-  const { value: g, error, reload } = useData("groups/" + id, (v) => v as Group, 5000);
+function Shared({ id, save }: { id: string; save: (s: string) => void }) {
+  const revision = useLive()?.groups[id];
+  const {
+    value: g,
+    error,
+    reload,
+  } = useData("groups/" + id, (v) => v as Group, revision ? 30000 : 5000);
+  useEffect(() => {
+    if (revision) reload();
+  }, [revision]);
   if (!g || error) return <Wait error={error} />;
   return g.completed ? (
-    <p>This group order has been submitted.</p>
+    <section className="panel stack" aria-live="polite">
+      <h2>{g.name}</h2>
+      <p>Simulated group delivery · {g.status?.replaceAll("_", " ") ?? "Submitted"}</p>
+    </section>
   ) : (
-    <Editor key={id} id={id} group={g} reload={reload} />
+    <>
+      {g.owner && (
+        <div className="row">
+          <small>
+            {g.inviteUntil
+              ? "Invite expires " + new Date(g.inviteUntil).toLocaleString()
+              : "Invitation inactive"}
+          </small>
+          {[true, false].map((renew) => (
+            <button
+              key={String(renew)}
+              className="chip"
+              onClick={async () => {
+                try {
+                  const result = await api("groups/" + id + "/invitation", "POST", { renew });
+                  save(result.invite ? id + "." + result.invite : "");
+                  reload();
+                  notify(renew ? "New invitation ready" : "Invitation revoked");
+                } catch (e) {
+                  notify(problem(e));
+                }
+              }}
+            >
+              {renew ? "Renew invite" : "Revoke invite"}
+            </button>
+          ))}
+        </div>
+      )}
+      <Editor key={id} id={id} group={g} reload={reload} />
+    </>
   );
 }
 function Editor({ id, group: g, reload }: { id: string; group: Group; reload: () => void }) {
@@ -40,7 +94,7 @@ function Editor({ id, group: g, reload }: { id: string; group: Group; reload: ()
     wait(true);
     try {
       if (action === "items") {
-        await api("groups/" + id + "/items", "POST", payload);
+        await api("groups/" + id + "/items", "POST", { ...payload, expectedVersion: g.version });
         reload();
         notify("Contribution updated");
       }
@@ -74,7 +128,43 @@ function Editor({ id, group: g, reload }: { id: string; group: Group; reload: ()
   return (
     <section className="panel stack">
       <h2>{g.memberCount} in this group</h2>
-      <p className="hint">Group ID {id} · Updated every five seconds</p>
+      <h3>
+        {g.name} · {g.owner ? "Host" : "Participant"}
+      </h3>
+      <p className="hint">
+        Shared budget {g.budgetPaise ? money(g.budgetPaise) : "unset"} · Your profile budget limits
+        your own items.
+      </p>
+      {g.blocked && (
+        <p role="alert">
+          Menu or member restrictions changed. Review contributions before checkout.
+        </p>
+      )}
+      {g.contributions.map((i) => (
+        <div className="between" key={i.member + i.dishId}>
+          <span>
+            {i.member} · {i.quantity} × {i.name}
+          </span>
+          {i.mine && !quote && (
+            <button
+              className="chip"
+              disabled={busy}
+              onClick={() => run("items", { dishId: i.dishId, quantity: 0 })}
+            >
+              Remove {i.name}
+            </button>
+          )}
+        </div>
+      ))}
+      <details>
+        <summary>Activity</summary>
+        {g.feed.map((a, i) => (
+          <p key={i}>
+            {a.member} · {a.action} · {new Date(a.at).toLocaleTimeString()}
+          </p>
+        ))}
+      </details>
+      <h3>Combined basket</h3>
       {g.items.map((i) => (
         <p key={i.dishId} className="between">
           {i.quantity} × {i.name}
@@ -186,6 +276,11 @@ function Editor({ id, group: g, reload }: { id: string; group: Group; reload: ()
 export default function Together() {
   const groups = useData("groups", (v) => v as { id: string; name: string }[]);
   const restaurants = useData("restaurants?limit=50", restaurantsPage.parse);
+  const [incoming, setIncoming] = useState("");
+  useEffect(() => {
+    const value = location.hash.slice(1);
+    if (/^[-a-f0-9]{36}\.[a-zA-Z0-9_-]{43}$/.test(value)) setIncoming(value);
+  }, []);
   const [id, select] = useState(""),
     [invite, save] = useState(""),
     [busy, wait] = useState(false);
@@ -197,11 +292,17 @@ export default function Together() {
         const [group, key] = String(d.get("invite")).trim().split(".");
         if (!group || !key || !/^[-a-f0-9]{36}$/.test(group)) throw Error("Check the invitation.");
         await api("groups/" + group + "/join", "POST", { invite: key });
+        setIncoming("");
+        history.replaceState(null, "", location.pathname);
         select(group);
         save("");
         form.reset();
       } else {
-        const g = await api("groups", "POST", { restaurantId: d.get("restaurant") });
+        const g = await api("groups", "POST", {
+          restaurantId: d.get("restaurant"),
+          name: d.get("name"),
+          ...(d.get("budget") ? { budgetPaise: Math.round(Number(d.get("budget")) * 100) } : {}),
+        });
         select(g.id);
         save(g.id + "." + g.invite);
       }
@@ -216,9 +317,15 @@ export default function Together() {
     <main className="stack">
       <Title title="Crave Together" tag="Shared ordering" />
       <p>
-        One restaurant, one delivery address. Every member’s profile limits apply to the full order.
-        Only the host can confirm.
+        One restaurant, one delivery address. Every member’s dietary and allergen limits apply to
+        the full order. Only the host can confirm.
       </p>
+      {incoming && (
+        <p>
+          Private invitation ready. Sign in first if needed, then open the link and select Join
+          group.
+        </p>
+      )}
       {groups.error ? (
         <Wait error={groups.error} />
       ) : (
@@ -232,6 +339,20 @@ export default function Together() {
               }}
             >
               <h2>Host a meal</h2>
+              <label>
+                Group name
+                <input
+                  className="field"
+                  name="name"
+                  required
+                  maxLength={60}
+                  defaultValue="Shared meal"
+                />
+              </label>
+              <label>
+                Shared budget in ₹ (optional)
+                <input type="number" min="1" max="21474836" className="field" name="budget" />
+              </label>
               {!restaurants.value ? (
                 <Wait error={restaurants.error} />
               ) : restaurants.value.items.length ? (
@@ -268,6 +389,8 @@ export default function Together() {
                   className="field"
                   type="password"
                   name="invite"
+                  value={incoming}
+                  onChange={(e) => setIncoming(e.target.value.split("#").at(-1) ?? "")}
                   autoComplete="off"
                   required
                 />
@@ -282,15 +405,15 @@ export default function Together() {
               <button
                 className="btn"
                 onClick={() =>
-                  navigator.clipboard.writeText(invite).then(
+                  navigator.clipboard.writeText(location.origin + "/together#" + invite).then(
                     () => notify("Private invite copied"),
                     () => notify("Clipboard access denied"),
                   )
                 }
               >
-                Copy private invite
+                Copy invitation link
               </button>
-              Copy now. This invitation is shown once.
+              Private link · Expires after 30 minutes.
             </div>
           )}
           <div className="row">
@@ -308,7 +431,7 @@ export default function Together() {
               </button>
             ))}
           </div>
-          {id && <Shared key={id} id={id} />}
+          {id && <Shared save={save} key={id} id={id} />}
         </>
       )}
     </main>

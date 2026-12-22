@@ -75,3 +75,9 @@ In /genie, select English (India) or Hindi and press Dictate message. Allow the 
 ### Multilingual ordering
 
 Try “Bhai kuch spicy veg order karo, 300 ke andar, peanut nahi hona chahiye aur 30 minute mein aa jaye.” Then try “Budget 400 kar do”, “इसको दो कर दो”, “अंतिम कार्ट दिखाओ”, “Order abhi mat karo” or “Mera order kahan hai?”. For a paneer cart try “Paneer ki jagah kuch kam spicy”. A typed “ऑर्डर की पुष्टि करो” requires a matching preview. Guided mode covers common food vocabulary and commands. Some replies, catalogue names and error messages remain in English. Save critical restrictions in the profile.
+
+### Crave Together
+
+In /together host a named meal at one open restaurant. Set a shared cap in rupees and copy the 30-minute invitation link to a trusted diner. A signed-in diner opens it and chooses Join group. The host can revoke or renew links. Existing members retain membership. Set your own profile budget in /account. Each person's contribution must fit their own budget. All dishes must also satisfy every member's dietary and allergen restrictions for a shared meal.
+
+Set a dish quantity, change it or remove the contribution. Other tabs refresh from authenticated SSE with a polling fallback. Activity uses group aliases. Only the host can review the shared total, choose the address and approve a simulated order. Members can reopen the group for delivery status without access to host order details. No payments are processed.

@@ -1,4 +1,5 @@
 import type { Pool, PoolClient } from "pg";
+import { activity, details, limits } from "./details.js";
 import { transaction } from "@craveos/database";
 import type { Profile } from "@craveos/contracts";
 import { digest, secret } from "../authentication/session.js";
@@ -13,6 +14,7 @@ export function createGroup(
   settings: Settings,
   restaurant: string,
   budget?: number,
+  name = "Shared meal",
 ) {
   return transaction(pool, async (c) => {
     await c.query("SELECT user_id FROM profiles WHERE user_id=$1 FOR SHARE", [user]);
@@ -28,15 +30,29 @@ export function createGroup(
     ).rows[0]!;
     const id = (
       await c.query<{ id: string }>(
-        "INSERT INTO group_orders(owner_id,restaurant_id,cart_id,invite_digest) VALUES($1,$2,$3,$4) RETURNING id",
-        [user, restaurant, cart.id, digest(invite)],
+        "INSERT INTO group_orders(owner_id,restaurant_id,cart_id,invite_digest,name,invite_until) VALUES($1,$2,$3,$4,$5,$6) RETURNING id",
+        [
+          user,
+          restaurant,
+          cart.id,
+          digest(invite),
+          name,
+          new Date(settings.now().getTime() + 1800000),
+        ],
       )
     ).rows[0]!.id;
     await c.query("INSERT INTO group_members(group_id,user_id) VALUES($1,$2)", [id, user]);
+    await activity(c, id, user, "created the group");
     return { id, invite };
   });
 }
-type Group = { owner_id: string; cart_id: string; completed_at: Date | null };
+type Group = {
+  name: string;
+  invite_until: Date | null;
+  owner_id: string;
+  cart_id: string;
+  completed_at: Date | null;
+};
 async function lock(c: PoolClient, id: string) {
   return (
     (await c.query<Group>("SELECT * FROM group_orders WHERE id=$1 FOR UPDATE", [id])).rows[0] ??
@@ -66,7 +82,8 @@ export function mutate(
   user: string,
   settings: Settings,
   id: string,
-  op: { invite: string } | { dishId: string; quantity: number },
+  op:
+    { invite: string } | { dishId: string; quantity: number; expectedVersion?: number | undefined },
 ) {
   return transaction(pool, async (c) => {
     const g = await lock(c, id);
@@ -74,10 +91,10 @@ export function mutate(
     if ("invite" in op) {
       if (
         !(
-          await c.query("SELECT 1 FROM group_orders WHERE id=$1 AND invite_digest=$2", [
-            id,
-            digest(op.invite),
-          ])
+          await c.query(
+            "SELECT 1 FROM group_orders WHERE id=$1 AND invite_digest=$2 AND invite_until>$3",
+            [id, digest(op.invite), settings.now()],
+          )
         ).rowCount
       )
         reject("GROUP_NOT_FOUND", 404);
@@ -88,6 +105,8 @@ export function mutate(
     }
     const { profiles, row } = await members(c, id, g);
     if (!profiles.has(user)) reject("GROUP_NOT_FOUND", 404);
+    if ("dishId" in op && op.expectedVersion !== undefined && op.expectedVersion !== row.version)
+      reject("STALE_CART");
     const lines = (
       await c.query<{ dish_id: string; quantity: number }>(
         "SELECT dish_id,sum(quantity)::int AS quantity FROM group_cart_items WHERE group_id=$1 AND NOT(user_id=$2 AND dish_id=$3) GROUP BY dish_id",
@@ -99,7 +118,13 @@ export function mutate(
       if (line) line.quantity += op.quantity;
       else lines.push({ dish_id: op.dishId, quantity: op.quantity });
     }
-    const state = await refill(c, row, lines, [...profiles.values()], settings);
+    const state = await refill(
+      c,
+      row,
+      lines,
+      [...profiles.values()].map((p) => ({ ...p, budget: null })),
+      settings,
+    );
     if ("dishId" in op) {
       await c.query(
         "DELETE FROM group_cart_items WHERE group_id=$1 AND user_id=$2 AND dish_id=$3",
@@ -111,6 +136,13 @@ export function mutate(
           [id, user, op.dishId, row.restaurant_id, op.quantity],
         );
     }
+    await limits(c, id, profiles);
+    await activity(
+      c,
+      id,
+      user,
+      "invite" in op ? "joined" : op.quantity ? "updated a dish" : "removed a dish",
+    );
     return state;
   });
 }
@@ -135,14 +167,19 @@ export async function checkout<T>(
     if (g.owner_id !== user || (!token && g.completed_at)) reject("GROUP_NOT_FOUND", 404);
     const { profiles, row } = await members(c, id, g);
     if (!g.completed_at) {
+      await limits(c, id, profiles);
       const items = await selections(c, row.id);
       const r = await venue(c, row.restaurant_id);
       for (const p of profiles.values()) {
         if (r.city !== p.city) reject("CITY_MISMATCH");
-        enforce(items, p, row.budget_paise);
+        enforce(items, { ...p, budget: null }, row.budget_paise);
       }
     }
-    return work(c, profiles.get(user) ?? reject("GROUP_NOT_FOUND", 404), row);
+    return work(
+      c,
+      { ...(profiles.get(user) ?? reject("GROUP_NOT_FOUND", 404)), budget: null },
+      row,
+    );
   });
 }
 
@@ -157,13 +194,28 @@ export function viewGroup(pool: Pool, user: string, id: string, settings: Settin
     const { profiles, row } = await members(c, id, g);
     const r = await venue(c, row.restaurant_id);
     const lines = await selections(c, row.id);
-    let totalPaise = 0;
-    for (const p of profiles.values()) {
-      if (!g.completed_at && p.city !== r.city) reject("CITY_MISMATCH");
-      totalPaise = enforce(lines, p, row.budget_paise);
+
+    let blocked = false;
+    const totalPaise = lines.reduce((n, l) => n + l.quantity * l.unitPaise, 0);
+    try {
+      if (!g.completed_at) {
+        await limits(c, id, profiles);
+        for (const p of profiles.values()) {
+          if (p.city !== r.city) reject("CITY_MISMATCH");
+          enforce(lines, { ...p, budget: null }, row.budget_paise);
+        }
+      }
+    } catch (error) {
+      if (!(error as { publicCode?: string }).publicCode) throw error;
+      blocked = true;
     }
+
     return {
       groupId: id,
+      name: g.name,
+      blocked,
+      inviteUntil: g.invite_until?.toISOString() ?? null,
+      ...(await details(c, id, user)),
       restaurantId: r.id,
       owner: user === g.owner_id,
       memberCount: profiles.size,
@@ -180,5 +232,26 @@ export function viewGroup(pool: Pool, user: string, id: string, settings: Settin
         totalPaise: i.unitPaise * i.quantity,
       })),
     };
+  });
+}
+
+export function manageInvitation(
+  pool: Pool,
+  user: string,
+  id: string,
+  renew: boolean,
+  settings: Settings,
+) {
+  return transaction(pool, async (c) => {
+    const g = await lock(c, id);
+    if (g.owner_id !== user || g.completed_at) reject("GROUP_NOT_FOUND", 404);
+    const invite = renew ? secret() : null;
+    await c.query("UPDATE group_orders SET invite_digest=$1,invite_until=$2 WHERE id=$3", [
+      invite ? digest(invite) : null,
+      invite ? new Date(settings.now().getTime() + 1800000) : null,
+      id,
+    ]);
+    await activity(c, id, user, renew ? "renewed the invitation" : "revoked the invitation");
+    return { invite };
   });
 }

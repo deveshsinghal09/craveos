@@ -58,6 +58,8 @@ timelines AS (
 SELECT o.*,jsonb_agg(jsonb_build_object('status',e.status,'occurredAt',to_char(e.occurred_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),'simulated',true) ORDER BY e.id) events
 FROM owned o JOIN order_status_events e ON e.order_id=o.id GROUP BY o.id,o.simulation_rate,o.created_at)
 SELECT coalesce(jsonb_agg(jsonb_build_object('orderId',id,'simulationRate',simulation_rate,'simulated',true,'events',events) ORDER BY created_at DESC,id DESC),'[]') orders,
+(SELECT coalesce(jsonb_object_agg(g.id::text,concat_ws(':',c.version,(SELECT max(a.id) FROM group_activity a WHERE a.group_id=g.id),(SELECT max(e.id) FROM order_confirmations f JOIN orders o ON o.confirmation_id=f.id JOIN order_status_events e ON e.order_id=o.id WHERE f.cart_id=g.cart_id))),'{}')
+FROM group_orders g JOIN group_members m ON m.group_id=g.id JOIN carts c ON c.id=g.cart_id WHERE m.user_id=$1 AND (g.completed_at IS NULL OR g.completed_at>now()-interval '1 day')) groups,
 (SELECT id::text||':'||version FROM carts WHERE user_id=$1 AND archived_at IS NULL) cart FROM timelines`,
             [user, orderId ?? null],
           );

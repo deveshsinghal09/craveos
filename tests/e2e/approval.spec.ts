@@ -84,13 +84,14 @@ test("Genie requires a separate high-value check and explicit browser placement"
         );
         await page.getByRole("button", { name: "Create group" }).click();
         const group = await (await created).json();
-        await guest.goto("/together");
-        await guest.getByLabel("Private invite").fill(group.id + "." + group.invite);
+        await guest.goto("/together#" + group.id + "." + group.invite);
+        await expect(guest.getByLabel("Private invite")).not.toHaveValue("");
         await guest.getByRole("button", { name: "Join group" }).click();
         await guest.getByRole("button", { name: "Set my quantity" }).click();
         await expect(guest.getByText("2 in this group")).toBeVisible();
         await page.getByRole("button", { name: "Review group order" }).click({ timeout: 12000 });
         await page.getByRole("button", { name: "Place simulated order" }).click();
+        await expect(guest.getByText(/Simulated group delivery/)).toBeVisible({ timeout: 8500 });
         await expect(page.getByRole("link", { name: /← Order history/ })).toBeVisible();
       } finally {
         await guest.close();

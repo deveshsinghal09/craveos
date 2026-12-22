@@ -55,3 +55,67 @@ it.runIf(process.env.TEST_DATABASE_URL && process.env.TEST_DATASET)(
   },
   30000,
 );
+
+it.runIf(process.env.TEST_DATABASE_URL && process.env.TEST_DATASET)(
+  "scopes expiring invitations and serializes contributions with personal and shared caps",
+  async () => {
+    const { request, signup, setTime, settings, close } = await shopper();
+    try {
+      const member = await signup(),
+        stranger = await signup();
+      const create = async () =>
+        (
+          await request("POST", "/api/groups", {
+            name: "Team lunch",
+            restaurantId: "R001",
+            budgetPaise: 70000,
+          })
+        ).json();
+      const a = await create(),
+        b = await create(),
+        path = "/api/groups/" + a.id;
+      const join = async (invite: string, who = member) =>
+        request("POST", path + "/join", { invite }, who);
+      expect((await join(b.invite)).statusCode).toBe(404);
+      expect(
+        (await request("POST", path + "/invitation", { renew: true }, member)).statusCode,
+      ).toBe(404);
+      await request("POST", path + "/invitation", { renew: false });
+      expect((await join(a.invite)).statusCode).toBe(404);
+      const renew = async () =>
+        (await request("POST", path + "/invitation", { renew: true })).json().invite;
+      const expired = await renew();
+      setTime(new Date(settings.now().getTime() + 1801000));
+      expect((await join(expired)).statusCode).toBe(404);
+      const key = await renew();
+      const version = (await join(key)).json().version;
+      const edit = (quantity: number, expectedVersion?: number) =>
+        request("POST", path + "/items", { dishId: "D0001", quantity, expectedVersion }, member);
+      await request("PATCH", "/api/profile", { budget: 400 }, member);
+      expect((await edit(2)).statusCode).toBe(409);
+      const results = await Promise.all([edit(1, version), edit(1, version)]);
+      expect(results.map((r) => r.statusCode).sort()).toEqual([200, 409]);
+      const host = (quantity: number) =>
+        request("POST", path + "/items", { dishId: "D0001", quantity });
+      expect((await host(1)).statusCode).toBe(200);
+      expect((await host(2)).statusCode).toBe(409);
+      expect((await request("GET", path, undefined, stranger)).statusCode).toBe(404);
+      expect((await request("GET", path)).json().contributions).toHaveLength(2);
+      expect((await edit(0)).json().totalPaise).toBe(34300);
+      await request(
+        "PATCH",
+        "/api/profile",
+        { allergens: ["dairy", "peanut", "gluten", "soy", "tree_nut"] },
+        member,
+      );
+      expect((await request("GET", path)).json().feed.length).toBeGreaterThan(1);
+      expect(
+        (await request("POST", path + "/items", { dishId: "D0010", quantity: 1 }, member)).json()
+          .error.code,
+      ).toBe("DIET_OR_ALLERGEN_CONFLICT");
+    } finally {
+      await close();
+    }
+  },
+  30000,
+);
