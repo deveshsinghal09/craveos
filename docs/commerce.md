@@ -58,4 +58,4 @@ Set SIMULATION_RATE=60 before startup to represent one simulated minute per seco
 
 ## MCP scope
 
-The authenticated Streamable HTTP endpoint shares services with REST for search_restaurants, search_dishes, get_menu, get_cart, add_to_cart and preview_order. Use restaurantId for get_menu. get_profile remains available. External clients can call place_order. Read [Crave Shield](shield.md) for confirmation, cart budgets, group checkout and reorders. Cancellation uses the session API.
+The authenticated Streamable HTTP endpoint shares services with REST for search_restaurants, search_dishes, get_menu, get_cart, add_to_cart and preview_order. Use restaurantId for get_menu. get_profile remains available. External clients can call place_order. Read [Crave Shield](shield.md) for confirmation, cart budgets, group checkout and reorders. Cancellation is available over REST and MCP. See [all tool contracts](MCP_SETUP.md).

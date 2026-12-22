@@ -34,3 +34,7 @@ Set DATABASE_URL only on the backend. For Neon use the pooled PostgreSQL hostnam
 ## Crave Shield
 
 Read [the approval protocol](docs/shield.md). Discovery, carts, group aggregation, reorders and placement share the policy functions under apps/server/src/modules/policies. The database transaction owns the decision to place an order. Browser-only approval keys never enter the model tool registry. The MCP transport keeps only negotiated form sessions in memory. Restarting it can interrupt a prompt while PostgreSQL retains confirmation and order state.
+
+## MCP transport
+
+Fastify authenticates requests and passes them to the SDK WebStandardStreamableHTTPServerTransport. Stateless JSON clients receive per-request servers. Form-capable clients retain a bounded, expiring transport keyed by random session ID, actor and credential digest. Approval prompts travel on the initiating POST response. A disconnect or restart never grants consent. PostgreSQL retains cart, confirmation and order state. See [client setup](docs/MCP_SETUP.md).

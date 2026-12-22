@@ -27,3 +27,7 @@ Phase 3 added catalogue search, guarded cart mutations, confirmation-bound REST 
 ## Phase 4 handoff
 
 Read docs/shield.md. Apply migrations 006–008 and reseed declarations. The first-party tool registry excludes checkout. Keep browser consent separate from model output. External place_order supports SDK form elicitation and stateless callers. Keep relatedRequestId when sending form requests. Group carts use separate archived rows and a member-wide policy check. Next steps include streaming Genie, live collaboration, hosted verification and adversarial agent evaluations.
+
+## Phase 5 handoff
+
+Keep commits local until the owner explicitly requests a push. The SDK registry has 17 requested tools plus two compatibility aliases. The full external registry requires a verified bearer digest. Preserve the restricted first-party registry. Use docs/MCP_SETUP.md to reproduce Inspector and MCPorter checks. Never share a negotiated transport across bearer credentials. Real HTTPS deployment remains unverified.

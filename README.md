@@ -6,6 +6,8 @@ Safety-first conversational food commerce platform with universal MCP connectivi
 
 Use the [commerce API](docs/commerce.md) to find eligible dishes, manage a cart, confirm simulated orders and track delivery. The [account and evaluation API](docs/phase-2.md) handles sign-in, preferences, addresses and MCP credentials. The web draft editor remains independent. Use [Crave Shield](docs/shield.md) for approval rules, group carts and reorders. [Genie checkout](http://localhost:3000/genie/checkout) reviews an existing cart. Streaming chat and live group updates remain planned.
 
+See [MCP setup and client verification](docs/MCP_SETUP.md) for the authenticated Streamable HTTP endpoint, tool schemas and reproducible Inspector checks.
+
 ## Run locally
 
 Use Node.js 22.14 or a later 22.x release, pnpm 11.16.0 and Docker with Compose v2. Install the pinned package manager with `npm install --global pnpm@11.16.0` if needed. From a fresh checkout, create the ignored root environment file once.
