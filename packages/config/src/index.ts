@@ -35,6 +35,8 @@ const env = (render: boolean) =>
     REDIS_URL: z.url({ protocol: /^rediss?$/ }).optional(),
     BETTER_AUTH_SECRET: z.string().min(32).optional(),
     GOOGLE_GENERATIVE_AI_API_KEY: z.string().min(1).optional(),
+    GENIE_INPUT_USD_PER_MILLION: z.coerce.number().nonnegative().optional(),
+    GENIE_OUTPUT_USD_PER_MILLION: z.coerce.number().nonnegative().optional(),
     GEMINI_MODEL: z.string().trim().min(1).optional(),
   });
 export function readConfig(source: Record<string, string | undefined>) {
