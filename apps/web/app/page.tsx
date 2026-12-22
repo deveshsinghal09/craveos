@@ -104,7 +104,7 @@ export default function Home() {
             <ShieldCheck size={31} />
             Crave Shield<small>Explore checks ↗</small>
           </Link>
-          <Link href="/genie" className="sample">
+          <Link href="/genie?sample=spicy" className="sample">
             <span>
               <Sparkles size={20} />
             </span>

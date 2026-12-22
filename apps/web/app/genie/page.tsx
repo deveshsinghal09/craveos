@@ -5,10 +5,24 @@ import { ArrowUp, Check, ChefHat, MapPin, ShieldCheck, Square, ShoppingBag } fro
 import { savedAddress, streamEvent, transcript, type Address } from "@craveos/contracts";
 import Voice from "./voice";
 import { Basket } from "../basket";
-import { DishCard } from "../catalog";
-import { Modal } from "../kit";
+import { DishCard, Venue } from "../catalog";
+import { restaurantsPage } from "@craveos/contracts";
+import { Modal, useData } from "../kit";
 import "./genie.css";
 
+function RestaurantOption({ id, city }: { id: string; city: string }) {
+  const { value } = useData(
+    "restaurants?" + new URLSearchParams({ venueId: id, city, availability: "all" }),
+    restaurantsPage.parse,
+  );
+  const restaurant = value?.items.find((r) => r.id === id);
+  return restaurant ? (
+    <details>
+      <summary className="cursor-pointer">About {restaurant.name}</summary>
+      <Venue r={restaurant} />
+    </details>
+  ) : null;
+}
 type Chat = ReturnType<typeof transcript.parse>;
 const price = (amount: number) => "₹" + (amount / 100).toFixed(2);
 const endpoint = "/api/genie/chat";
@@ -22,6 +36,7 @@ export default function Genie() {
     [drawer, setDrawer] = useState(false),
     [tools, setTools] = useState<string[]>([]);
   useEffect(() => {
+    if (new URLSearchParams(location.search).get("sample") === "spicy") setDraft(suggestions[0]!);
     const media = matchMedia("(max-width:1000px)");
     const update = () => isMobile(media.matches);
     update();
@@ -328,6 +343,7 @@ export default function Genie() {
                   </Link>
                   <small className="hint">Illustrative photo</small>
                 </DishCard>
+                <RestaurantOption id={state.choice.restaurantId} city={state.choice.city} />
               </div>
             )}
             {!chat && !notice && (

@@ -56,7 +56,12 @@ export function Brand() {
 }
 export function Theme() {
   const [dark, set] = useState(false);
-  useEffect(() => set(document.documentElement.dataset.theme === "dark"), []);
+  useEffect(() => {
+    const sync = () => set(document.documentElement.dataset.theme === "dark");
+    sync();
+    window.addEventListener("theme-change", sync);
+    return () => window.removeEventListener("theme-change", sync);
+  }, []);
   return (
     <button
       className="icon"
@@ -64,7 +69,7 @@ export function Theme() {
       onClick={() => {
         const theme = dark ? "light" : "dark";
         document.documentElement.dataset.theme = theme;
-        set(!dark);
+        window.dispatchEvent(new Event("theme-change"));
         try {
           localStorage.setItem("crave-theme", theme);
         } catch {
