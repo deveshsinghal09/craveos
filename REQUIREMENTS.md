@@ -53,3 +53,16 @@ All HTTP operations and their schemas are listed in [commerce contracts](docs/co
 | Persistent simulated events, cancellation limits, owner checks and restart recovery | simulator/lifecycle.ts, apps/server/src/app.ts, migrations 004–005                      | orders/orders.test.ts, authentication/isolation.test.ts                                                  |
 | Authenticated shared MCP operations                                                 | mcp/commerce.ts, mcp/server.ts                                                          | mcp/mcp.test.ts with official SDK client                                                                 |
 | OpenAPI, ownership, structured errors, typed payloads                               | apps/server/src/commerce.ts, apps/server/src/api.ts, packages/contracts/src/commerce.ts | catalogue/search.test.ts, carts/cart.test.ts, orders/orders.test.ts and production-mode HTTP smoke check |
+
+## Phase 4 verification
+
+Paths below use apps/server/src/modules unless otherwise stated.
+
+| Requirement                                                                             | Implementation                                                                             | Tests                                                                     |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| Diet, aliases, uncertain evidence and safe search                                       | policies/shield.ts, catalogue/search.ts, catalogue/seed.ts, packages/contracts/src/base.ts | policies/shield.test.ts, policies/rest.test.ts                            |
+| Persistent budgets, quantity, replacement and profile revalidation                      | carts/service.ts, profiles/routes.ts, packages/database/migrations/006_shield.sql          | policies/rest.test.ts, carts/cart.test.ts                                 |
+| Expiry, changed prices, closure, replay, concurrency, ownership and additional approval | orders/service.ts, agent/approval.ts, migrations 006–007                                   | orders/orders.test.ts, agent/approval.test.ts, tests/e2e/approval.spec.ts |
+| External approval forms, stateless placement and tool isolation                         | mcp/commerce.ts, mcp/routes.ts, mcp/server.ts                                              | mcp/mcp.test.ts                                                           |
+| Reorders and group mutation, membership and checkout                                    | groups/service.ts, groups/routes.ts, carts/service.ts, migration 008                       | groups/groups.test.ts                                                     |
+| Unsafe catalogue text, origin, body limits, SQL parameters and audits                   | catalogue/search.ts, apps/server/src/api.ts, apps/server/src/app.ts                        | policies/rest.test.ts, tests/e2e/approval.spec.ts                         |

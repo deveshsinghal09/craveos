@@ -93,3 +93,26 @@ test("restricts origins, caps input, parameterizes identifiers and records only 
     await close();
   }
 }, 20000);
+
+test("search cannot relax stored diet and placement cannot omit the preview", async () => {
+  const { request, close } = await shopper();
+  try {
+    const menu = async () =>
+      (
+        await request(
+          "GET",
+          "/api/restaurants/R003/menu?city=Delhi&availability=all&diet=nonveg&limit=50",
+        )
+      ).body;
+    expect(await menu()).not.toContain("D0056");
+    expect(
+      (await request("PATCH", "/api/profile", { diet: "eggetarian", city: "Delhi" })).statusCode,
+    ).toBe(200);
+    expect(await menu()).toContain("D0056");
+    await request("PATCH", "/api/profile", { allergens: ["egg"] });
+    expect(await menu()).not.toContain("D0056");
+    expect((await request("POST", "/api/orders", { confirm: true })).statusCode).toBe(400);
+  } finally {
+    await close();
+  }
+}, 20000);

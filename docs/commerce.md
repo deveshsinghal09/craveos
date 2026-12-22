@@ -1,6 +1,6 @@
 # Phase 3 commerce API
 
-Start with the root README. If the development database already contains the official catalogue, run `pnpm db:migrate` before `pnpm dev`. Otherwise run `pnpm db:seed --download`. View the generated [OpenAPI 3.1 document](http://127.0.0.1:4000/openapi.json). Zod schemas in packages/contracts drive input validation, result validation and the specification.
+Start with the root README. If the development database already contains the official catalogue, run `pnpm db:seed` before `pnpm dev`. Otherwise run `pnpm db:seed --download`. View the generated [OpenAPI 3.1 document](http://127.0.0.1:4000/openapi.json). Zod schemas in packages/contracts drive input validation, result validation and the specification.
 
 ## Discovery
 
@@ -58,4 +58,4 @@ Set SIMULATION_RATE=60 before startup to represent one simulated minute per seco
 
 ## MCP scope
 
-The authenticated Streamable HTTP endpoint shares services with REST for search_restaurants, search_dishes, get_menu, get_cart, add_to_cart and preview_order. Use restaurantId for get_menu. get_profile remains available. Only the session REST API exposes placement and cancellation in this phase.
+The authenticated Streamable HTTP endpoint shares services with REST for search_restaurants, search_dishes, get_menu, get_cart, add_to_cart and preview_order. Use restaurantId for get_menu. get_profile remains available. External clients can call place_order. Read [Crave Shield](shield.md) for confirmation, cart budgets, group checkout and reorders. Cancellation uses the session API.

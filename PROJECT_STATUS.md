@@ -31,3 +31,11 @@ Local verification passed 28 Vitest tests across 14 files and four Playwright br
 Failures addressed during implementation included database contention between parallel seed tests, missing initial events for non-API inserts, a search test assuming one result for three real variants, and shared module imports that failed in the Next.js build. Serial test files preserve concurrent transaction checks within each scenario. The database now creates the initial event. Shared contracts use bundler-compatible imports.
 
 The fixed v1 catalogue is filtered in memory after bounded city or menu reads. Move ranking and pagination into indexed SQL before significantly expanding the catalogue. Remaining work includes assistant checkout authorization, Genie, group orders, streaming tracking, intent evaluations and public deployment.
+
+## Phase 4 | Crave Shield
+
+Implemented shared restrictions, persistent cart limits, reordering, group checkout, session-bound Genie review, MCP placement, request hardening and security audits. See [decisions and limits](docs/shield.md).
+
+Verified local lint, strict TypeScript, formatting, production build, 42 Vitest tests across 18 files with PostgreSQL and the official dataset, plus six desktop/mobile Playwright cases. Development reseed validated 120 restaurants, 3,000 dishes and 40 intents. These are engineering checks. Agent evaluation scores remain unmeasured.
+
+Walkthrough failure: the SDK form integration timed out because the elicitation lacked the initiating request ID. Passing extra.requestId as relatedRequestId routed the form to the right response stream. The real client now exercises refusal and both high-value approvals. Unresolved work includes hosted HTTPS, streaming conversation, live group events and distributed rate limits.

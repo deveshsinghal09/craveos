@@ -4,7 +4,7 @@
 
 Safety-first conversational food commerce platform with universal MCP connectivity, deterministic ordering guardrails and real-time collaboration.
 
-Use the [commerce API](docs/commerce.md) to find eligible dishes, manage a cart, confirm simulated orders and track delivery. The [account and evaluation API](docs/phase-2.md) handles sign-in, preferences, addresses and MCP credentials. The web draft editor remains independent. Genie and group collaboration are planned.
+Use the [commerce API](docs/commerce.md) to find eligible dishes, manage a cart, confirm simulated orders and track delivery. The [account and evaluation API](docs/phase-2.md) handles sign-in, preferences, addresses and MCP credentials. The web draft editor remains independent. Use [Crave Shield](docs/shield.md) for approval rules, group carts and reorders. [Genie checkout](http://localhost:3000/genie/checkout) reviews an existing cart. Streaming chat and live group updates remain planned.
 
 ## Run locally
 

@@ -30,3 +30,7 @@ The [modular monolith decision](docs/adr/001-shared-commerce.md) keeps one backe
 Use the repository lockfile and Node 22. On Vercel set the project root to apps/web and allow workspace imports from outside that directory. Use the Next.js preset. On Railway or Render run `pnpm install --frozen-lockfile` from the repository root and start `pnpm --filter @craveos/server start`. The runtime dependency tsx runs TypeScript directly. Set HOST to 0.0.0.0, accept the platform PORT, and use /ready for traffic and /health for liveness. Provide HTTPS and support long-lived connections before enabling streaming routes.
 
 Set DATABASE_URL only on the backend. For Neon use the pooled PostgreSQL hostname with `?sslmode=verify-full` and trusted certificates. Size the pool across replicas. Keep server secrets in deployment secret storage. Do not deploy Compose defaults. Hosting and remote TLS have not been exercised.
+
+## Crave Shield
+
+Read [the approval protocol](docs/shield.md). Discovery, carts, group aggregation, reorders and placement share the policy functions under apps/server/src/modules/policies. The database transaction owns the decision to place an order. Browser-only approval keys never enter the model tool registry. The MCP transport keeps only negotiated form sessions in memory. Restarting it can interrupt a prompt while PostgreSQL retains confirmation and order state.
