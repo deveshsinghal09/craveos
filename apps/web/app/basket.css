@@ -1,0 +1,55 @@
+.basket {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.basketline {
+  display: grid;
+  grid-template-columns: 54px 1fr auto;
+  align-items: start;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.basketline .food {
+  aspect-ratio: 1;
+  width: 54px;
+  height: 54px;
+  border-radius: 9px;
+}
+.stepper {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.stepper button {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+.stepper button:hover {
+  background: var(--soft);
+}
+.basket progress {
+  width: 100%;
+  height: 9px;
+  accent-color: var(--emerald);
+}
+.checks {
+  padding: 16px;
+  background: var(--soft);
+  border-radius: 12px;
+  line-height: 1.6;
+}
+.checks small {
+  font-size: 12px;
+}
+.checks a {
+  margin-bottom: 5px;
+  color: var(--green);
+}
