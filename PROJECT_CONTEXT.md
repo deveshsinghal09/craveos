@@ -41,3 +41,9 @@ Keep all commits local. Migration 009_genie.sql adds one active Genie thread per
 Keep all commits local. The storefront uses apps/web/app/shell.tsx for responsive navigation, kit.tsx for same-origin requests and dialogs, and globals.css for theme tokens. The Next rewrite proxies /mcp. Connect holds a single evaluation bearer in memory and intentionally omits it from the configuration template. Revoke before leaving. Keep the ordering UI separate from this test identity.
 
 Group views and tracking poll every five seconds. Basket refreshes every ten seconds and after edits. Server policies remain authoritative. The read-only sandbox uses seeded examples, so load the official catalogue for demos. Speech recognition requires a supporting browser. Verify microphone behavior, live model performance and public HTTPS separately. Preserve the distinction between illustrative imagery and actual menu data.
+
+## Phase 8 handoff
+
+Local changes only. Apply migration 010_memory.sql before using Genie or Settings. See docs/genie.md for the trace and taste-memory semantics. Keep recall_preferences private to the signed-in Genie bridge. The model cannot edit preferences or act on a remembered purchase without fresh eligibility checks.
+
+The signed-in web shell subscribes to /api/live. Full snapshots supersede the Phase 7 tracking poll, which remains as a disconnected fallback. Cart version changes invalidate the basket view. Groups still poll. Use the explicit same-account mode in MCP Connect for a shared cart. Evaluation tokens always create separate identities. Personal tokens last 15 minutes, independent of sign-out. Revoke them after demos. See docs/MCP_SETUP.md. The new tests exercise the actual local browser SDK client, without a hosted endpoint or external model credential.
