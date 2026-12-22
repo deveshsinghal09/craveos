@@ -74,6 +74,8 @@ export async function search(
   for (const r of venues) {
     open = available(r, now);
     if (q.availability !== "all" && (q.availability === "open") !== open) continue;
+    if (q.restaurantName && !r.name.toLowerCase().includes(q.restaurantName.toLowerCase()))
+      continue;
     if (q.cuisine && q.cuisine.toLowerCase() !== r.cuisine.toLowerCase()) continue;
     if (r.rating < (q.minRating ?? 0)) continue;
     const [lat, lng] = centers[r.city];
@@ -96,6 +98,8 @@ export async function search(
         d.rating < (q.minDishRating ?? 0)
       )
         continue;
+      if (q.dishIds && !q.dishIds.includes(d.id)) continue;
+      if (d.spiceLevel < (q.minSpice ?? 0) || d.spiceLevel > (q.maxSpice ?? 5)) continue;
       if (q.spiceLevel !== undefined && q.spiceLevel !== d.spiceLevel) continue;
       const estimatedEtaMinutes = minutes + d.prepMinutes;
       if (estimatedEtaMinutes <= (q.maxEtaMinutes ?? Infinity))

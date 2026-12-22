@@ -5,10 +5,16 @@ import type { Pool } from "pg";
 
 import { readProfile } from "../profiles/service.js";
 
-import { audited, registerCommerceTools } from "./commerce.js";
+import { audited, registerCommerceTools, type GenieAuthority } from "./commerce.js";
 import type { Settings } from "../policies/commerce.js";
 import { centers } from "../catalogue/locations.js";
-export function createTools(pool: Pool, userId: string, settings: Settings, bearerHash?: Buffer) {
+export function createTools(
+  pool: Pool,
+  userId: string,
+  settings: Settings,
+  bearerHash?: Buffer,
+  genie?: GenieAuthority,
+) {
   const server = new McpServer({ name: "craveos", version: "0.3.0" });
   for (const name of ["get_user_preferences", "get_profile"])
     server.registerTool(
@@ -44,6 +50,6 @@ export function createTools(pool: Pool, userId: string, settings: Settings, bear
           return data;
         }),
     );
-  registerCommerceTools(server, pool, userId, settings, bearerHash);
+  registerCommerceTools(server, pool, userId, settings, bearerHash, genie);
   return server;
 }

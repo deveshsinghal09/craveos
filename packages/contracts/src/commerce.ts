@@ -9,6 +9,14 @@ const money = z.int().nonnegative().max(2147483647);
 const price = z.coerce.number().int().nonnegative().max(2147483647);
 export const searchQuery = paging
   .extend({
+    dishIds: z
+      .array(z.string().regex(/^D\d{4}$/))
+      .min(1)
+      .max(50)
+      .optional(),
+    restaurantName: z.string().trim().min(1).max(100).optional(),
+    minSpice: z.int().min(0).max(5).optional(),
+    maxSpice: z.int().min(0).max(5).optional(),
     q: z.string().trim().min(1).max(100).optional(),
     city: cityInput.optional(),
     cuisine: z.string().trim().min(1).max(60).optional(),
