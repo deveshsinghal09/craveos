@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { previewView, orderView } from "@craveos/contracts";
 import { expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -198,4 +199,116 @@ it.runIf(process.env.TEST_DATABASE_URL && process.env.TEST_DATASET)(
     }
   },
   20000,
+);
+
+it.runIf(process.env.TEST_DATABASE_URL && process.env.TEST_DATASET)(
+  "isolates transport sessions, groups, confirmations and timelines across authenticated clients",
+  async () => {
+    const { app, pool } = await fixture({ now: () => new Date("2026-01-01T12:00:00+05:30") });
+    const base = await app.listen({ host: "127.0.0.1", port: 0 });
+    const clients: Client[] = [],
+      digests: Buffer[] = [];
+    async function connect(form = false) {
+      const token = (
+        await app.inject({
+          url: "/api/eval/token",
+          method: "POST",
+          payload: { ...payload, budget: 1000 },
+        })
+      ).json().token;
+      digests.push(digest(token));
+      const headers = { Authorization: "Bearer " + token };
+      const transport = new StreamableHTTPClientTransport(new URL(base + "/mcp"), {
+        requestInit: { headers },
+      });
+      const client = new Client(
+        { name: "isolation", version: "1" },
+        { capabilities: form ? { elicitation: { form: {} } } : {} },
+      );
+      clients.push(client);
+      await client.connect(transport);
+      await client.listTools();
+      return {
+        headers,
+        transport,
+        call: (name: string, args = {}) => client.callTool({ name, arguments: args }),
+      };
+    }
+    try {
+      await seed(pool, await loadDataset());
+      const a = await connect(),
+        b = await connect(true);
+      const sid = b.transport.sessionId;
+      expect(typeof sid).toBe("string");
+      for (const method of ["GET", "POST", "DELETE"] as const) {
+        const response = await app.inject({
+          method,
+          url: "/mcp",
+          headers: { ...a.headers, "mcp-session-id": sid! },
+        });
+        expect(response.statusCode).toBe(404);
+      }
+      expect((await b.call("get_user_preferences")).structuredContent).toMatchObject({
+        budget: 1000,
+      });
+      const { groupId } = z
+        .object({ groupId: z.uuid() })
+        .parse((await a.call("create_group_order", { restaurantId: "R001" })).structuredContent);
+      expect((await a.call("view_group_order", { groupId })).structuredContent).toMatchObject({
+        owner: true,
+        memberCount: 1,
+      });
+      expect((await b.call("view_group_order", { groupId })).isError).toBe(true);
+      const dishId = "D0001";
+      expect((await a.call("add_to_cart", { dish_id: dishId })).structuredContent).toMatchObject({
+        version: 1,
+      });
+      expect(
+        (await a.call("update_cart_item", { dishId, quantity: 2 })).structuredContent,
+      ).toMatchObject({ totalPaise: 68600 });
+      expect((await a.call("replace_cart_item", { dishId, newDishId: "D0002" })).isError).toBe(
+        true,
+      );
+      expect(
+        (await a.call("replace_cart_item", { dishId, newDishId: "D0005" })).structuredContent,
+      ).toMatchObject({ totalPaise: 57200 });
+      expect((await a.call("get_contextual_suggestions")).structuredContent).toMatchObject({
+        items: expect.arrayContaining([expect.objectContaining({ restaurantId: "R001" })]),
+      });
+      expect(
+        (await a.call("remove_from_cart", { dishId: "D0005" })).structuredContent,
+      ).toMatchObject({ totalPaise: 0 });
+      await a.call("add_to_cart", { dishId });
+      const confirmationId = previewView.parse(
+        (await a.call("preview_order")).structuredContent,
+      ).confirmationId;
+      expect((await b.call("place_order", { confirmationId })).isError).toBe(true);
+      const orderId = orderView.parse(
+        (await a.call("place_order", { confirmationId })).structuredContent,
+      ).id;
+      for (const name of ["track_order", "cancel_order"])
+        expect((await b.call(name, { orderId })).isError).toBe(true);
+      expect((await b.call("get_order_history")).structuredContent).toMatchObject({ total: 0 });
+      expect((await a.call("get_order_history")).structuredContent).toMatchObject({ total: 1 });
+      await b.transport.terminateSession();
+      expect(
+        (
+          await app.inject({
+            method: "GET",
+            url: "/mcp",
+            headers: { ...b.headers, "mcp-session-id": sid! },
+          })
+        ).statusCode,
+      ).toBe(404);
+    } finally {
+      await Promise.all(clients.map((client) => client.close()));
+      for (const hash of digests)
+        await pool.query(
+          "DELETE FROM users WHERE id IN (SELECT user_id FROM mcp_tokens WHERE digest=$1)",
+          [hash],
+        );
+      await app.close();
+    }
+  },
+  30000,
 );

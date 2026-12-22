@@ -145,3 +145,40 @@ export async function checkout<T>(
     return work(c, profiles.get(user) ?? reject("GROUP_NOT_FOUND", 404), row);
   });
 }
+
+export function viewGroup(pool: Pool, user: string, id: string, settings: Settings) {
+  return transaction(pool, async (c) => {
+    const g = await lock(c, id);
+    if (
+      !(await c.query("SELECT 1 FROM group_members WHERE group_id=$1 AND user_id=$2", [id, user]))
+        .rowCount
+    )
+      reject("GROUP_NOT_FOUND", 404);
+    const { profiles, row } = await members(c, id, g);
+    const r = await venue(c, row.restaurant_id);
+    const lines = await selections(c, row.id);
+    let totalPaise = 0;
+    for (const p of profiles.values()) {
+      if (!g.completed_at && p.city !== r.city) reject("CITY_MISMATCH");
+      totalPaise = enforce(lines, p, row.budget_paise);
+    }
+    return {
+      groupId: id,
+      restaurantId: r.id,
+      owner: user === g.owner_id,
+      memberCount: profiles.size,
+      completed: !!g.completed_at,
+      available: !g.completed_at && available(r, settings.now()),
+      version: row.version,
+      totalPaise,
+      budgetPaise: row.budget_paise,
+      items: lines.map((i) => ({
+        dishId: i.id,
+        name: i.name,
+        quantity: i.quantity,
+        unitPaise: i.unitPaise,
+        totalPaise: i.unitPaise * i.quantity,
+      })),
+    };
+  });
+}

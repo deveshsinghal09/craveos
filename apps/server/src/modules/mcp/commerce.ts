@@ -15,6 +15,7 @@ import {
   type Search,
 } from "@craveos/contracts";
 
+import { registerExtras } from "./extras.js";
 import { search } from "../catalogue/search.js";
 import { cart } from "../carts/service.js";
 import { orderDetail, place, preview } from "../orders/service.js";
@@ -59,6 +60,7 @@ export function registerCommerceTools(
   external: boolean,
 ) {
   const result = (work: () => Promise<Record<string, unknown>>) => audited(pool, user, work);
+  registerExtras(server, pool, user, settings, result, external);
   const browse = async (q: Search, id?: string, dishes = false) =>
     search(pool, q, settings, id, user, dishes);
   const read = { readOnlyHint: true, openWorldHint: false };
