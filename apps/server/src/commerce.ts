@@ -1,0 +1,131 @@
+import type { FastifyInstance, FastifyRequest } from "fastify";
+import type { Pool } from "pg";
+import { z } from "zod";
+import { searchQuery, menuPage, restaurantsPage } from "@craveos/contracts";
+import type { Settings } from "./modules/policies/commerce.js";
+import { search } from "./modules/catalogue/search.js";
+
+type Route = {
+  method: "GET" | "POST" | "DELETE" | "PATCH";
+  path: string;
+  summary: string;
+  response: z.ZodType;
+  query?: z.ZodObject;
+  body?: z.ZodType;
+  params?: z.ZodObject;
+  public?: boolean;
+  run: (req: FastifyRequest) => Promise<unknown>;
+};
+function schema(s: z.ZodType, input = false) {
+  const json = z.toJSONSchema(s, { io: input ? "input" : "output", unrepresentable: "any" });
+  delete json.$schema;
+  return json;
+}
+function document(routes: Route[], secure: boolean) {
+  const paths: Record<string, Record<string, unknown>> = {};
+  for (const r of routes) {
+    const path = r.path.replace(/:(\w+)/g, "{$1}");
+    const parameters = [];
+    for (const [source, obj] of [
+      ["query", r.query],
+      ["path", r.params],
+    ] as const) {
+      if (obj)
+        for (const [name, s] of Object.entries(obj.shape as Record<string, z.ZodType>))
+          parameters.push({
+            name,
+            in: source,
+            required: source === "path" || !s.safeParse(undefined).success,
+            schema: schema(s, true),
+          });
+    }
+    if (r.method !== "GET")
+      for (const [name, value] of [
+        ["Origin", z.url()],
+        ["X-CraveOS", z.literal("1")],
+      ] as const)
+        parameters.push({ name, in: "header", required: true, schema: schema(value) });
+    const methods = (paths[path] ??= {});
+    methods[r.method.toLowerCase()] = {
+      summary: r.summary,
+      parameters,
+      security: r.public ? [] : [{ session: [] }],
+      ...(r.body
+        ? {
+            requestBody: {
+              required: true,
+              content: { "application/json": { schema: schema(r.body, true) } },
+            },
+          }
+        : {}),
+      responses: {
+        200: {
+          description: "Success",
+          content: { "application/json": { schema: schema(r.response) } },
+        },
+        default: {
+          description: "Request failed",
+          content: {
+            "application/json": {
+              schema: schema(z.object({ error: z.object({ code: z.string(), status: z.int() }) })),
+            },
+          },
+        },
+      },
+    };
+  }
+  return {
+    openapi: "3.1.0",
+    info: { title: "CraveOS Commerce", version: "0.3.0" },
+    components: {
+      securitySchemes: {
+        session: { type: "apiKey", in: "cookie", name: secure ? "__Host-craveos" : "craveos" },
+      },
+    },
+    paths,
+  };
+}
+const restaurantParams = z.strictObject({ id: z.string().max(100) });
+export function commerceRoutes(
+  app: FastifyInstance,
+  pool: Pool,
+  secure: boolean,
+  settings: Settings,
+) {
+  const routes: Route[] = [
+    {
+      method: "GET",
+      path: "/api/restaurants",
+      summary: "Find restaurants and eligible dishes",
+      public: true,
+      query: searchQuery,
+      response: restaurantsPage,
+      run: (req) => search(pool, searchQuery.parse(req.query), settings),
+    },
+    {
+      method: "GET",
+      path: "/api/restaurants/:id/menu",
+      summary: "Filter a restaurant menu",
+      public: true,
+      query: searchQuery,
+      params: restaurantParams,
+      response: menuPage,
+      run: (req) =>
+        search(pool, searchQuery.parse(req.query), settings, restaurantParams.parse(req.params).id),
+    },
+  ];
+  const spec = document(routes, secure);
+  app.get("/openapi.json", async () => spec);
+  for (const r of routes)
+    app.route({
+      method: r.method,
+      url: r.path,
+      config: { rateLimit: { max: 240, timeWindow: 60000 } },
+      handler: async (req) => {
+        const value = await r.run(req);
+        const parsed = r.response.safeParse(value);
+        if (!parsed.success) throw Error("Invalid commerce response");
+        return parsed.data;
+      },
+    });
+}

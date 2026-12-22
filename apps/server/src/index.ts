@@ -8,7 +8,11 @@ import { createApp } from "./app.js";
 config({ path: fileURLToPath(new URL("../../../.env", import.meta.url)), quiet: true });
 const env = readConfig(process.env);
 const database = connectDatabase(env.DATABASE_URL, () => app.log.error("PostgreSQL pool error"));
-const app = createApp(database, env.LOG_LEVEL, env.WEB_ORIGIN);
+const app = createApp(database, env.LOG_LEVEL, env.WEB_ORIGIN, {
+  speedKmh: env.DELIVERY_SPEED_KMH,
+  roadFactor: env.ROAD_FACTOR,
+  simulationRate: env.SIMULATION_RATE,
+});
 const sweep = setInterval(() => {
   void cleanup(database.pool).catch(() => app.log.error("Session cleanup failed"));
 }, 900000);

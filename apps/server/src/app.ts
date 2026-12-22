@@ -1,3 +1,4 @@
+import { defaults, type Settings } from "./modules/policies/commerce.js";
 import { registerApi } from "./api.js";
 import type { Pool } from "pg";
 import Fastify from "fastify";
@@ -11,6 +12,7 @@ export function createApp(
   database: Dependencies,
   level = "info",
   origin = "http://localhost:3000",
+  options: Partial<Settings> = {},
 ) {
   const app = Fastify({
     logController: new Fastify.LogController({ disableRequestLogging: true }),
@@ -21,6 +23,6 @@ export function createApp(
   });
   app.addHook("onClose", async () => database.close());
   registerProbes(app, database.probe);
-  if (database.pool) registerApi(app, database.pool, origin);
+  if (database.pool) registerApi(app, database.pool, origin, { ...defaults, ...options });
   return app;
 }

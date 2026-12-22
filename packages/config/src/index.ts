@@ -26,6 +26,9 @@ const env = (render: boolean) =>
         return s === u.origin && (u.protocol === "https:" || s === "http://localhost:3000");
       })
       .default("http://localhost:3000"),
+    DELIVERY_SPEED_KMH: z.coerce.number().min(1).max(150).default(24),
+    ROAD_FACTOR: z.coerce.number().min(1).max(5).default(1.25),
+    SIMULATION_RATE: z.coerce.number().min(1).max(600).default(1),
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
     HOST: z.string().trim().min(1).default("127.0.0.1"),
     LOG_LEVEL: z.enum(["error", "warn", "info", "debug", "silent"]).default("info"),

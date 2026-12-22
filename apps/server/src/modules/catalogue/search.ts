@@ -1,0 +1,121 @@
+import type { Pool } from "pg";
+import type { Dish, Restaurant, Search, Profile } from "@craveos/contracts";
+import {
+  available,
+  distance,
+  travel,
+  compatible,
+  page,
+  reject,
+  type Settings,
+} from "../policies/commerce.js";
+import { centers } from "./locations.js";
+
+export const restaurantFields =
+  "r.id,r.name,r.city,r.cuisine,r.lat,r.lng,r.rating::float8 AS rating,r.opens,r.closes,r.is_open AS enabled";
+export const dishFields = `d.id,d.name,d.rating::float8 AS rating,d.veg_type AS "vegType",d.jain_friendly AS "jainFriendly",d.spice_level AS "spiceLevel",d.prep_minutes AS "prepMinutes",d.price_paise AS "pricePaise",ARRAY(SELECT allergen FROM dish_allergens WHERE dish_id=d.id ORDER BY allergen) AS allergens`;
+export type Venue = Pick<
+  Restaurant,
+  "id" | "name" | "city" | "cuisine" | "rating" | "lat" | "lng" | "opens" | "closes"
+> & { enabled: boolean };
+export type Food = Omit<Dish, "estimatedEtaMinutes"> & { restaurantId: string };
+const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+export async function search(
+  pool: Pool,
+  q: Search,
+  settings: Settings,
+  id?: string,
+  owner?: Profile,
+) {
+  const now = settings.now();
+  const venues = (
+    await pool.query<Venue>(
+      "SELECT " +
+        restaurantFields +
+        " FROM restaurants r WHERE ($1::text IS NULL OR r.id=$1) AND ($2::city IS NULL OR r.city=$2)",
+      [id ?? null, q.city ?? owner?.city ?? null],
+    )
+  ).rows;
+  if (id && !venues.length) reject("RESTAURANT_NOT_FOUND", 404);
+  const foods = (
+    await pool.query<Food>(
+      "SELECT " +
+        dishFields +
+        ', d.restaurant_id AS "restaurantId" FROM dishes d WHERE d.restaurant_id=ANY($1)',
+      [venues.map((v) => v.id)],
+    )
+  ).rows;
+  const grouped = new Map<string, Food[]>();
+  for (const d of foods) {
+    const list = grouped.get(d.restaurantId) ?? [];
+    list.push(d);
+    grouped.set(d.restaurantId, list);
+  }
+  const results: Restaurant[] = [];
+  const term = q.q?.toLowerCase() ?? "";
+  let menu: Dish[] = [],
+    open = false;
+  for (const r of venues) {
+    open = available(r, now);
+    if (q.availability !== "all" && (q.availability === "open") !== open) continue;
+    if (q.cuisine && q.cuisine.toLowerCase() !== r.cuisine.toLowerCase()) continue;
+    if (r.rating < (q.minRating ?? 0)) continue;
+    const [lat, lng] = centers[r.city];
+    const km = distance(r, { lat: q.lat ?? lat, lng: q.lng ?? lng });
+    if (km > (q.maxDistanceKm ?? Infinity)) continue;
+    const minutes = travel(km, settings);
+    const matches: Dish[] = [];
+    for (const d of grouped.get(r.id) ?? []) {
+      if (!r.name.toLowerCase().includes(term) && !d.name.toLowerCase().includes(term)) continue;
+      if (
+        !compatible(d, q.diet, q.allergens) ||
+        (owner && !compatible(d, owner.diet, owner.allergens))
+      )
+        continue;
+      if (
+        d.pricePaise < (q.minPricePaise ?? 0) ||
+        d.pricePaise > (q.maxPricePaise ?? Infinity) ||
+        d.rating < (q.minDishRating ?? 0)
+      )
+        continue;
+      if (q.spiceLevel !== undefined && q.spiceLevel !== d.spiceLevel) continue;
+      const estimatedEtaMinutes = minutes + d.prepMinutes;
+      if (estimatedEtaMinutes <= (q.maxEtaMinutes ?? Infinity))
+        matches.push({ ...d, estimatedEtaMinutes });
+    }
+    matches.sort(
+      (a, b) =>
+        (q.sort === "price"
+          ? a.pricePaise - b.pricePaise
+          : q.sort === "eta"
+            ? a.estimatedEtaMinutes - b.estimatedEtaMinutes
+            : q.sort === "name"
+              ? compare(a.name, b.name)
+              : b.rating - a.rating) || compare(a.id, b.id),
+    );
+    if (id) menu = matches;
+    if (matches.length)
+      results.push({
+        ...r,
+        available: open,
+        distanceKm: +km.toFixed(3),
+        minPricePaise: Math.min(...matches.map((d) => d.pricePaise)),
+        estimatedEtaMinutes: Math.min(...matches.map((d) => d.estimatedEtaMinutes)),
+        eligibleDishCount: matches.length,
+        matches: matches.slice(0, 3),
+      });
+  }
+  results.sort(
+    (a, b) =>
+      (q.sort === "price"
+        ? a.minPricePaise - b.minPricePaise
+        : q.sort === "eta"
+          ? a.estimatedEtaMinutes - b.estimatedEtaMinutes
+          : q.sort === "distance"
+            ? a.distanceKm - b.distanceKm
+            : q.sort === "name"
+              ? compare(a.name, b.name)
+              : b.rating - a.rating) || compare(a.id, b.id),
+  );
+  return id ? { restaurantId: id, available: open, ...page(menu, q) } : page(results, q);
+}
