@@ -24,3 +24,11 @@ it("allows a grounded model discovery without granting write access", () => {
   expect(plan("get me rajma", { action: "search", dish: "rajma" }).dish).toBe("rajma");
   expect(plan("get me rajma", { action: "add", dish: "rajma" }).action).toBe("clarify");
 });
+it.each(["under 150", "within 30 minutes", "₹300"])(
+  "keeps the numeric limit %s out of dish names",
+  (limit) => {
+    const p = plan("a dessert " + limit, { action: "search", dish: limit });
+    expect(p.dish).toBeUndefined();
+    expect(p.cuisine).toBe("desserts");
+  },
+);

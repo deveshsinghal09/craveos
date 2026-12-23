@@ -307,6 +307,7 @@ export function groundIntent(text: string, local: Intent, parsed: Intent): Inten
     (parsed.dish === "dosa" && /\bcr[eê]pes?\b/.test(source) ? parsed.dish : undefined);
   const specific =
     dish &&
+    !/\d|₹|\b(?:under|within|below|minutes?|rupees?|budget)\b/i.test(dish) &&
     !/^(?:none|unknown|something|something nice|food|meal|lunch|dinner|breakfast|desserts?|spicy|vegetarian|veg|jain|light|chinese|nice)$/i.test(
       dish,
     )
