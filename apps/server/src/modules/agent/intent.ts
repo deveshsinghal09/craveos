@@ -108,7 +108,7 @@ export function parseLocal(raw: string): Intent {
   const restaurant = s
     .replace(/[?!.]+$/, "")
     .match(/\bfrom (?:the )?([a-z\d ]+?)(?:,| under| within| with |$)/)?.[1];
-  const food =
+  const food: string[] =
     s.match(
       /\b(?:mysore masala dosa|masala dosa|paneer biryani|chicken biryani|egg fried rice|idli sambar|paneer|dosa|idli|biryani|chicken|prawn|pizza|noodles|burger|drink|coffee|tea|lemon rice|salad|upma|vada|soup|pasta|samosa|dessert|rice|fish|egg|dal|roti|thali)\b/g,
     ) ?? [];
@@ -189,9 +189,9 @@ export function parseLocal(raw: string): Intent {
       action === "replace"
         ? food[1]
         : action === "context" || action === "search" || action === "add"
-          ? food.find((f) => !avoid.includes(f) || !allergy)
+          ? food.find((f) => f !== "dessert" && (!avoid.includes(f) || !allergy))
           : undefined,
-    cuisine,
+    cuisine: cuisine ?? (food.includes("dessert") ? "desserts" : undefined),
     restaurant,
     diet: preference,
     allergens,
@@ -288,30 +288,47 @@ export async function understand(
         : null;
     if (response.toolCalls.length !== 1) throw Error();
     const parsed = intent.parse(response.toolCalls[0]!.input);
-    // A model may refine discovery but it cannot invent a write command.
-    const plan = intent.parse({
-      ...parsed,
-      ...Object.fromEntries(
-        Object.entries(local).filter(([k, v]) => v !== undefined && k !== "action"),
-      ),
-      action:
-        local.action === "clarify" && ["search", "track", "cart", "usual"].includes(parsed.action)
-          ? parsed.action
-          : local.action,
-      // Only user-grounded references and counts can cause a cart write.
-      ...(["add", "remove", "replace", "quantity", "budget"].includes(local.action)
-        ? {
-            dish: local.dish,
-            reference: local.reference,
-            quantity: local.quantity,
-            budget: local.budget,
-          }
-        : {}),
-      allergens: [...new Set([...(local.allergens ?? []), ...(parsed.allergens ?? [])])],
-    });
+    const plan = groundIntent(text, local, parsed);
     return { plan, usage: { ...usage, mode: "model" } };
   } catch {
     signal.throwIfAborted();
     return { plan: local, usage };
   }
+}
+
+// Permit extractive discovery refinements. Numeric limits and write authority
+// require independent parsing. Preserve additional safety restrictions.
+export function groundIntent(text: string, local: Intent, parsed: Intent): Intent {
+  const source = text.toLowerCase();
+  const literal = (value?: string) =>
+    value && source.includes(value.toLowerCase()) ? value : undefined;
+  const dish =
+    literal(parsed.dish) ??
+    (parsed.dish === "dosa" && /\bcr[eê]pes?\b/.test(source) ? parsed.dish : undefined);
+  const specific =
+    dish &&
+    !/^(?:none|unknown|something|something nice|food|meal|lunch|dinner|breakfast|desserts?|spicy|vegetarian|veg|jain|light|chinese|nice)$/i.test(
+      dish,
+    )
+      ? dish
+      : undefined;
+  const cuisine = literal(parsed.cuisine);
+  const discovery = ["search", "clarify"].includes(local.action) && parsed.action === "search";
+  return intent.parse({
+    ...local,
+    action: local.action === "clarify" && discovery && specific ? "search" : local.action,
+    dish: local.dish ?? (discovery ? specific : undefined),
+    cuisine:
+      local.cuisine ??
+      (discovery &&
+      cuisine &&
+      /^(biryani|chinese|desserts|healthy|north indian|seafood|south indian|street food)$/i.test(
+        cuisine,
+      ) &&
+      !local.dish
+        ? cuisine
+        : undefined),
+    diet: local.diet ?? (literal(parsed.diet) ? parsed.diet : undefined),
+    allergens: [...new Set([...(local.allergens ?? []), ...(parsed.allergens ?? [])])],
+  });
 }
