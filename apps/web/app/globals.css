@@ -501,3 +501,148 @@ dialog::backdrop {
     gap: 6px;
   }
 }
+.orb {
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 74px;
+  margin: 0 auto 24px;
+  background: radial-gradient(circle at 32% 25%, #fffcd0, #d9fa78 36%, #278c68 92%);
+  color: #101611;
+  border-radius: 50%;
+  animation: bob 5s ease-in-out infinite;
+  box-shadow: 0 14px 25px #278c682a;
+}
+.orb svg {
+  width: 35px;
+  height: 35px;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-6px) rotate(-8deg);
+  }
+}
+@keyframes enterTick {
+  from {
+    opacity: 0.45;
+    transform: translateY(5px);
+  }
+}
+.tick,
+.basketline,
+.genie .filters > a,
+.genie .assistant,
+.memberLine,
+.historyRow {
+  animation: enterTick 0.2s ease-out;
+}
+.historyRow {
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.genie .filters {
+  flex-shrink: 0;
+}
+.genie .filters > a {
+  background: var(--soft);
+  color: var(--green);
+}
+.genie form:focus-within {
+  box-shadow: 0 0 0 2px var(--green);
+}
+.genie form textarea:focus {
+  outline: none;
+}
+.listening:before {
+  content: "";
+  display: inline-block;
+  width: 22px;
+  height: 12px;
+  margin-right: 8px;
+  background: repeating-linear-gradient(90deg, var(--green) 0 3px, transparent 3px 5px);
+  animation: signal 0.6s infinite alternate;
+}
+@keyframes signal {
+  to {
+    transform: scaleY(0.3);
+  }
+}
+progress {
+  accent-color: var(--emerald);
+}
+.genie .receipt {
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
+.personal,
+.labChart > div {
+  padding: 18px;
+  background: var(--soft);
+  border-radius: 14px;
+  display: grid;
+  gap: 5px;
+}
+.personal strong,
+.labChart strong {
+  font: 700 24px var(--mono);
+}
+.memberAvatar {
+  border: 2px solid var(--card);
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #101611;
+  font-weight: 700;
+}
+.memberLine {
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.deliveryArt {
+  background: #132d25;
+  border-radius: 18px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.deliveryArt .visual {
+  margin: -10% auto;
+  width: min(100%, 490px);
+}
+.caseChart {
+  display: flex;
+  align-items: end;
+  gap: clamp(2px, 0.3vw, 7px);
+  height: 128px;
+  border-bottom: 1px solid var(--line);
+}
+.caseChart span {
+  flex: 1;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+}
+.caseRow {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+  font: 14px/1.7 var(--mono);
+}
+.labChart {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+}
+.labChart progress {
+  width: 100%;
+}
+pre,
+code,
+.eyebrow {
+  font-family: var(--mono);
+}

@@ -3,6 +3,7 @@ import { useLive } from "../live";
 import { useState, useEffect } from "react";
 import {
   menuPage,
+  profile,
   restaurantsPage,
   savedAddress,
   previewView,
@@ -85,6 +86,17 @@ function Shared({ id, save }: { id: string; save: (s: string) => void }) {
 }
 function Editor({ id, group: g, reload }: { id: string; group: Group; reload: () => void }) {
   const router = useRouter();
+  const me = useData("profile", profile.parse).value;
+  const people = [
+    ...new Set([...g.contributions.map((i) => i.member), ...g.feed.map((i) => i.member)]),
+  ];
+  const mine = g.contributions.filter((i) => i.mine);
+  const personal = mine.every((i) => g.items.some((row) => row.dishId === i.dishId))
+    ? mine.reduce(
+        (sum, i) => sum + i.quantity * g.items.find((row) => row.dishId === i.dishId)!.unitPaise,
+        0,
+      )
+    : null;
   const menu = useData("restaurants/" + g.restaurantId + "/menu?limit=50", menuPage.parse);
   const addresses = useData("addresses", (v) => savedAddress.array().parse(v));
   const [quote, set] = useState<ReturnType<typeof previewView.parse>>(),
@@ -127,7 +139,25 @@ function Editor({ id, group: g, reload }: { id: string; group: Group; reload: ()
   }
   return (
     <section className="panel stack">
-      <h2>{g.memberCount} in this group</h2>
+      <div className="between">
+        <h2>{g.memberCount} in this group</h2>
+        <div className="row">
+          {people.map((name, i) => (
+            <span
+              className="memberAvatar"
+              style={{ background: ["#d9fa78", "#ffd59c", "#a6ded1", "#f9b7a0"][i % 4] }}
+              title={name}
+              key={name}
+            >
+              {name
+                .split(" ")
+                .map((part) => part.slice(0, 1))
+                .join("")
+                .slice(-3)}
+            </span>
+          ))}
+        </div>
+      </div>
       <h3>
         {g.name} · {g.owner ? "Host" : "Participant"}
       </h3>
@@ -135,15 +165,28 @@ function Editor({ id, group: g, reload }: { id: string; group: Group; reload: ()
         Shared budget {g.budgetPaise ? money(g.budgetPaise) : "unset"} · Your profile budget limits
         your own items.
       </p>
+      <div className="personal">
+        <span>Your share</span>
+        <strong>{personal === null ? "Review required" : money(personal)}</strong>
+        {me?.budget && <small>Personal cap {money(me.budget * 100)}</small>}
+      </div>
+      {g.budgetPaise && (
+        <progress
+          className="w-full"
+          aria-label="Shared budget used"
+          value={g.totalPaise}
+          max={g.budgetPaise}
+        />
+      )}
       {g.blocked && (
         <p role="alert">
           Menu or member restrictions changed. Review contributions before checkout.
         </p>
       )}
       {g.contributions.map((i) => (
-        <div className="between" key={i.member + i.dishId}>
+        <div className="between memberLine" key={i.member + i.dishId + i.quantity}>
           <span>
-            {i.member} · {i.quantity} × {i.name}
+            {i.member} {i.mine ? "(you)" : ""} · {i.quantity} × {i.name}
           </span>
           {i.mine && !quote && (
             <button

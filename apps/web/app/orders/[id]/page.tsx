@@ -5,6 +5,7 @@ import { useLive } from "../../live";
 import { useState } from "react";
 import { eventsView, orderView, cartView } from "@craveos/contracts";
 import { useData, Wait, money, api, notify, problem } from "../../kit";
+import { Visual } from "../../visual";
 import { Title } from "../../shell";
 export default function Track() {
   const path = "orders/" + encodeURIComponent(useParams<{ id: string }>().id);
@@ -53,7 +54,34 @@ export default function Track() {
         title={state.replaceAll("_", " ").toLowerCase()}
       />
       <section className="panel stack" aria-live="polite">
-        <h2>Order timeline</h2>
+        <div className="between">
+          <h2>Order timeline</h2>
+          <span className="hint">
+            #{o.id.slice(0, 8)} · {o.restaurantId}
+          </span>
+        </div>
+        {state !== "CANCELLED" && (
+          <>
+            <div className="deliveryArt">
+              <Visual
+                kind="city"
+                step={["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"].indexOf(
+                  state,
+                )}
+              />
+            </div>
+            <p className="hint">
+              Simulated milestones · no GPS{" "}
+              {o.snapshot &&
+                state !== "DELIVERED" &&
+                " · Estimated arrival " +
+                  new Date(
+                    Date.parse(o.createdAt) +
+                      (o.snapshot.estimatedEtaMinutes * 60000) / t.simulationRate,
+                  ).toLocaleTimeString()}
+            </p>
+          </>
+        )}
         {t.events.map((e) => (
           <div key={e.status} className="between">
             <strong className="good">● {e.status.replaceAll("_", " ")}</strong>
