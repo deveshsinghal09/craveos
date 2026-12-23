@@ -85,3 +85,5 @@ Completed a live local Qwen3-0.6B run through the Genie and MCP stack. All 40 of
 ESLint, strict types and the production build passed. Vitest passed 121 tests. The overlapping adversarial subset passed 101. Two new browser checks initially exposed a dashboard schema error. After the schema fix, eight focused unit checks passed and Chrome passed 15 tests with one duplicate tablet check skipped. The dashboard requires the filesystem artifact. No public deployment, hosted inference or GitHub push in this phase.
 
 Follow-up at cad63c8 corrected plural biryani extraction and clarified unsuccessful searches. Lint, types and 27 targeted tests passed. All 40 Qwen cases ran again, with 35 passes and zero detected violations. Cases 5, 15, 20, 29 and 34 remain infeasible under the current catalogue and scorer.
+
+Hugging Face staging passed Python and Bash syntax checks and produced a 138-file upload folder. Publishing is blocked by read-only Hub access (403). Local Docker verification stopped when the Windows system drive filled. No Space was created.

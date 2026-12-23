@@ -132,3 +132,5 @@ Paths under agent and mcp are relative to apps/server/src/modules.
 Module paths above are relative to apps/server/src. Subset commands overlap and are excluded from the measured model success denominator.
 
 Catalogue feasibility and plural quantities are verified in apps/server/src/evaluation/feasibility.test.ts and modules/agent/ground.test.ts plus chat.test.ts. See docs/EVALUATION_RERUN.md.
+
+Hugging Face demo packaging lives in deploy/space. Verify the isolated staging directory, Docker startup, the direct HTTPS app, evaluation token and MCP discovery. Remote verification remains pending.
