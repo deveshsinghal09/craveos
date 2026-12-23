@@ -44,4 +44,13 @@ export const evaluationReport = z.object({
     )
     .max(40),
 });
-export const latestEvaluation = z.object({ report: evaluationReport.nullable() });
+export const regressionSummary = z.object({
+  numTotalTests: z.int().nonnegative(),
+  numPassedTests: z.int().nonnegative(),
+  numFailedTests: z.int().nonnegative(),
+  startTime: z.int().positive(),
+});
+export const latestEvaluation = z.object({
+  report: evaluationReport.nullable(),
+  regression: regressionSummary.nullish(),
+});

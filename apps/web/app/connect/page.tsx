@@ -4,6 +4,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 import { city, diet } from "@craveos/contracts";
+import { NetworkPanel } from "../network";
 import { Title } from "../shell";
 import { api, notify } from "../kit";
 import { Copy, KeyRound } from "lucide-react";
@@ -39,7 +40,8 @@ export default function Connect() {
     [error, fail] = useState(""),
     [name, choose] = useState("view_cart"),
     [args, edit] = useState("{}"),
-    [result, show] = useState("");
+    [result, show] = useState(""),
+    [duration, time] = useState<number>();
   useEffect(() => {
     setURL(location.origin + "/mcp");
     return () => {
@@ -137,7 +139,9 @@ export default function Connect() {
     try {
       const input = JSON.parse(args);
       if (!input || typeof input !== "object" || Array.isArray(input)) throw Error();
+      const start = performance.now();
       const r = await client.current!.callTool({ name, arguments: input });
+      time(Math.round(performance.now() - start));
       show(
         r.isError
           ? "Tool rejected this request. Check the schema, eligibility and current cart."
@@ -153,6 +157,7 @@ export default function Connect() {
   return (
     <main className="stack">
       <Title title="MCP Connect" tag="Developer centre" />
+      <NetworkPanel portal />
       <section className="panel stack">
         <div className="between">
           <h2>Streamable HTTP</h2>
@@ -338,6 +343,7 @@ export default function Connect() {
                 </button>
               </>
             )}
+            {result && duration != null && <p className="hint">Tool round trip · {duration} ms</p>}
             {result && (
               <pre role="status" className="overflow-auto max-h-96 text-sm">
                 {result}

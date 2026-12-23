@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { evaluationReport } from "@craveos/contracts";
+import { evaluationReport, regressionSummary } from "@craveos/contracts";
 import { liveRoutes } from "./modules/simulator/live.js";
 import { memoryRoutes } from "./modules/profiles/memory.js";
 import { z } from "zod";
@@ -14,11 +14,20 @@ export function product(app: FastifyInstance, pool: Pool, secure: boolean, setti
   memoryRoutes(app, pool, secure);
   app.get("/api/evaluations/latest", async (_, reply) => {
     reply.header("Cache-Control", "no-store");
+    const regression = await readFile(
+      new URL("../../../evals/reports/adversarial.json", import.meta.url),
+      "utf8",
+    )
+      .then((text) => regressionSummary.parse(JSON.parse(text)))
+      .catch(() => null);
     try {
       const file = new URL("../../../evals/reports/dashboard.json", import.meta.url);
-      return { report: evaluationReport.parse(JSON.parse(await readFile(file, "utf8"))) };
+      return {
+        regression,
+        report: evaluationReport.parse(JSON.parse(await readFile(file, "utf8"))),
+      };
     } catch (e) {
-      if ((e as NodeJS.ErrnoException).code === "ENOENT") return { report: null };
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") return { regression, report: null };
       throw e;
     }
   });
