@@ -1,8 +1,11 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   city,
+  allergen,
+  profile,
+  tasteMemory,
   diet,
   cartView,
   menuPage,
@@ -11,12 +14,18 @@ import {
   type Dish,
 } from "@craveos/contracts";
 import { Star, Clock, ArrowUpRight, Plus, ShoppingBag } from "lucide-react";
+import { Viewer } from "./visual";
 import { Title } from "./shell";
 import { api, notify, problem, Food, illustration, useData, Wait, money } from "./kit";
 export function Venue({ r }: { r: Restaurant }) {
   return (
     <Link href={"/menu/" + r.id + "?city=" + r.city} className="stack venue">
-      <Food name={r.cuisine} />
+      <div className="dishPhoto">
+        <Food name={r.cuisine} />
+        <small>
+          {r.eligibleDishCount} eligible · {r.available ? "Open" : "Closed"}
+        </small>
+      </div>
       <div>
         <div className="between">
           <h3>{r.name}</h3>
@@ -40,6 +49,22 @@ export function Venue({ r }: { r: Restaurant }) {
   );
 }
 export function Explore() {
+  const person = useData("profile", profile.parse).value;
+  const memory = useData("memory", tasteMemory.parse).value;
+  const [search, setSearch] = useState(""),
+    [filters, setFilters] = useState<Record<string, string>>({});
+  function filter(key: string, v: string) {
+    setFilters((prev) => ({ ...prev, [key]: v }));
+    go(1);
+  }
+  function find(term: string) {
+    setSearch(term);
+    query(term);
+    go(1);
+  }
+  useEffect(() => {
+    find(new URLSearchParams(window.location.search).get("q")?.slice(0, 100) ?? "");
+  }, []);
   const [town, setTown] = useState(""),
     [food, setFood] = useState(""),
     [q, query] = useState(""),
@@ -49,45 +74,158 @@ export function Explore() {
   const params = new URLSearchParams({
     page: String(page),
     limit: "12",
+    ...Object.fromEntries(Object.entries(filters).filter(([, v]) => !!v)),
     sort,
     availability: open ? "open" : "all",
     ...(town ? { city: town } : {}),
     ...(food ? { diet: food } : {}),
-    ...(q ? { q } : {}),
+    ...(q
+      ? [
+          "south indian",
+          "desserts",
+          "healthy",
+          "street food",
+          "chinese",
+          "north indian",
+          "seafood",
+          "biryani",
+        ].includes(q.toLowerCase())
+        ? { cuisine: q }
+        : { q }
+      : {}),
   });
   const { value, error } = useData("restaurants?" + params, restaurantsPage.parse);
   return (
-    <main className="stack">
-      <Title title="Explore restaurants" tag="The Twiggy catalogue">
+    <main className="stack market">
+      <Title
+        title="Explore restaurants"
+        tag={
+          person ? "Welcome, " + person.displayName + " · " + person.city : "The Twiggy catalogue"
+        }
+      >
         <Link className="btn solid" href="/cart">
           <ShoppingBag size={17} />
           Your cart
         </Link>
       </Title>
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          query(String(new FormData(e.currentTarget).get("q")).trim());
-          go(1);
-        }}
-      >
-        <input
-          className="field flex-1 min-w-48!"
-          type="search"
-          name="q"
-          maxLength={100}
-          placeholder="Search dishes or restaurants"
-          aria-label="Search menu"
-          onChange={(e) => {
-            if (!e.target.value) {
-              query("");
-              go(1);
-            }
+      <section className="searchBar">
+        <div className="kicker">Your next meal</div>
+        <form
+          className="row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            query(String(new FormData(e.currentTarget).get("q")).trim());
+            go(1);
           }}
-        />
-        <button className="btn primary">Search</button>
-      </form>
+        >
+          <input
+            className="field flex-1 min-w-48!"
+            type="search"
+            name="q"
+            value={search}
+            maxLength={100}
+            placeholder="Search dishes or restaurants"
+            aria-label="Search menu"
+            onChange={(e) => {
+              setSearch(e.target.value);
+              if (!e.target.value) {
+                query("");
+                go(1);
+              }
+            }}
+          />
+          <button className="btn primary">Search</button>
+        </form>
+        <div className="categoryRail">
+          {[
+            "Biryani",
+            "Paneer",
+            "South Indian",
+            "Chinese",
+            "Street Food",
+            "Desserts",
+            "Healthy",
+          ].map((term) => (
+            <button
+              key={term}
+              aria-pressed={q === term}
+              onClick={() => find(q === term ? "" : term)}
+            >
+              {term}
+            </button>
+          ))}
+        </div>
+      </section>
+      <div className="row">
+        <button
+          className="chip"
+          aria-pressed={!!filters.maxEtaMinutes}
+          onClick={() => filter("maxEtaMinutes", filters.maxEtaMinutes ? "" : "30")}
+        >
+          30 min or less
+        </button>
+        <button
+          className="chip"
+          aria-pressed={!!filters.maxPricePaise}
+          onClick={() => filter("maxPricePaise", filters.maxPricePaise ? "" : "30000")}
+        >
+          Up to ₹300
+        </button>
+        {(memory?.choices.cuisine || memory?.cuisines[0]) && (
+          <button
+            className="chip"
+            onClick={() => find(memory?.choices.cuisine ?? memory?.cuisines[0]?.name ?? "")}
+          >
+            Your favourite · {memory?.choices.cuisine ?? memory?.cuisines[0]?.name}
+          </button>
+        )}
+        <select
+          aria-label="Minimum rating"
+          value={filters.minRating ?? ""}
+          onChange={(e) => filter("minRating", e.target.value)}
+        >
+          <option value="">Any rating</option>
+          {[3.5, 4, 4.5].map((n) => (
+            <option key={n} value={n}>
+              {n}+ stars
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Spice level"
+          value={filters.spiceLevel ?? ""}
+          onChange={(e) => filter("spiceLevel", e.target.value)}
+        >
+          <option value="">Any spice</option>
+          {[0, 1, 2, 3, 4, 5].map((n) => (
+            <option key={n} value={n}>
+              Spice {n}/5
+            </option>
+          ))}
+        </select>
+      </div>
+      <details className="exclusions">
+        <summary>Exclude listed allergens {filters.allergens?.replaceAll(",", " · ")}</summary>
+        <div className="row">
+          {allergen.options.map((a) => {
+            const avoid = new Set(filters.allergens?.split(",").filter(Boolean));
+            return (
+              <button
+                key={a}
+                className="chip"
+                aria-pressed={avoid.has(a)}
+                onClick={() => {
+                  if (avoid.has(a)) avoid.delete(a);
+                  else avoid.add(a);
+                  filter("allergens", [...avoid].join(","));
+                }}
+              >
+                {a.replace("_", " ")}
+              </button>
+            );
+          })}
+        </div>
+      </details>
       <div className="row">
         <select
           aria-label="City"
@@ -97,7 +235,7 @@ export function Explore() {
             go(1);
           }}
         >
-          <option value="">Default location</option>
+          <option value="">{person?.city ?? "All cities"}</option>
           {city.options.map((c) => (
             <option key={c}>{c}</option>
           ))}
@@ -145,7 +283,7 @@ export function Explore() {
         <Wait error={error} />
       ) : (
         <>
-          <p role="status">
+          <p role="status" className="resultHeading">
             {value.total ? value.total + " matches" : "No matches. Try another search or city."}
           </p>
           <div className="tiles">
@@ -181,7 +319,7 @@ export function DishCard({
   children?: React.ReactNode;
 }) {
   return (
-    <article className="panel stack">
+    <article className="panel stack dishCard">
       <Food name={d.name} />
       <div className="between">
         <strong>{money(d.pricePaise)}</strong>
@@ -195,7 +333,7 @@ export function DishCard({
       </span>
       <span className="hint">
         {d.allergens.length ? "Contains " + d.allergens.join(", ") : "No allergens listed"} ·
-        Cross-contact unknown
+        {d.prepMinutes} min prep · Cross-contact unknown
       </span>
       {available ? children : <strong>Closed</strong>}
     </article>
@@ -215,6 +353,14 @@ export function Menu({ id, town }: { id: string; town: string }) {
     "restaurants?venueId=" + encodeURIComponent(id) + "&" + params,
     restaurantsPage.parse,
   ).value?.items[0];
+  const [term, search] = useState(""),
+    [category, select] = useState(""),
+    [counts, count] = useState<Record<string, number>>({});
+  const dishes = value?.items.filter(
+    (d) =>
+      (!category || d.vegType === category) &&
+      d.name.toLowerCase().includes(term.toLowerCase().trim()),
+  );
   const [busy, set] = useState(false),
     [failure, fail] = useState("");
   async function add(dishId: string) {
@@ -233,7 +379,12 @@ export function Menu({ id, town }: { id: string; town: string }) {
       )
         return;
       const cart = cartView.parse(
-        await api("cart/items", "POST", { dishId, expectedVersion: old.version, replaceCart }),
+        await api("cart/items", "POST", {
+          dishId,
+          quantity: counts[dishId] ?? 1,
+          expectedVersion: old.version,
+          replaceCart,
+        }),
       );
       notify("Added · Cart total " + money(cart.totalPaise));
     } catch (e) {
@@ -246,6 +397,11 @@ export function Menu({ id, town }: { id: string; town: string }) {
   return (
     <main className="stack">
       <Link href="/explore">← Restaurants</Link>
+      {r && (
+        <div className="venueHero">
+          <Food name={r.cuisine} />
+        </div>
+      )}
       <Title
         title={r?.name ?? "Menu"}
         tag={r ? r.cuisine + " / " + r.city + " · " + r.rating + " ★" : id}
@@ -254,6 +410,27 @@ export function Menu({ id, town }: { id: string; town: string }) {
           Cart <ArrowUpRight size={17} />
         </Link>
       </Title>
+      <div className="menuBar row">
+        <input
+          type="search"
+          aria-label="Search this menu"
+          placeholder="Search this menu"
+          className="field"
+          value={term}
+          onChange={(e) => search(e.target.value)}
+        />
+        <select
+          aria-label="Menu category"
+          value={category}
+          onChange={(e) => select(e.target.value)}
+        >
+          <option value="">All dishes</option>
+          {[...new Set(value?.items.map((d) => d.vegType))].map((t) => (
+            <option key={t}>{t}</option>
+          ))}
+        </select>
+        {value?.items.some((d) => /paneer/i.test(d.name)) && <Viewer />}
+      </div>
       {failure && <Wait error={failure} />}
       <p>
         {r && (
@@ -266,10 +443,22 @@ export function Menu({ id, town }: { id: string; town: string }) {
       </p>
       {!value ? (
         <Wait error={error} />
-      ) : value.items.length ? (
+      ) : dishes?.length ? (
         <div className="tiles">
-          {value.items.map((d) => (
+          {dishes.map((d) => (
             <DishCard key={d.id} d={d} available={value.available}>
+              <label>
+                Quantity
+                <select
+                  aria-label={"Quantity for " + d.name}
+                  value={counts[d.id] ?? 1}
+                  onChange={(e) => count({ ...counts, [d.id]: Number(e.target.value) })}
+                >
+                  {Array.from({ length: 10 }, (_, i) => (
+                    <option key={i}>{i + 1}</option>
+                  ))}
+                </select>
+              </label>
               <button disabled={busy} className="btn primary" onClick={() => void add(d.id)}>
                 <Plus size={17} /> Add to cart
               </button>
@@ -277,7 +466,7 @@ export function Menu({ id, town }: { id: string; town: string }) {
           ))}
         </div>
       ) : (
-        <p>No eligible dishes at this location.</p>
+        <p>No eligible dishes match. Try another search or category.</p>
       )}
     </main>
   );
