@@ -203,6 +203,14 @@
     padding: 12px 4vw;
   }
   .topline .signin {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 4px;
+    white-space: nowrap;
+    letter-spacing: 0.06em;
+  }
+  .topline:has(.kitchen) .row .btn {
     display: none;
   }
   .chapter {
@@ -288,6 +296,11 @@
   }
   .topline .btn {
     padding-inline: 12px;
+  }
+}
+@media (max-width: 365px) {
+  .topline .wordmark span {
+    display: none;
   }
 }
 @media (max-width: 420px) {

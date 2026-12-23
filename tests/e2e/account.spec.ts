@@ -17,3 +17,39 @@ test("registers, saves preferences and signs out", async ({ page }) => {
   await page.getByText("Sign out").click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 });
+
+test("homepage login rejects wrong passwords, restores a session and signs out", async ({
+  page,
+}) => {
+  test.skip(!process.env.TEST_DATABASE_URL);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const email = randomUUID() + "@example.org",
+    password = randomUUID();
+  await page.goto("/signup");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByLabel("Display name").fill("Test diner");
+  await page.getByRole("button", { name: "Create account" }).click();
+  const logout = page.getByRole("button", { name: "Sign out" });
+  await logout.click();
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await page.goto("/");
+  await page.getByRole("link", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(randomUUID());
+  const submit = page.getByRole("button", { name: "Sign in", exact: true });
+  await submit.click();
+  await expect(page.getByText(/Email or password is incorrect/)).toBeVisible();
+  expect((await page.request.get("/api/profile")).status()).toBe(401);
+  await page.getByLabel("Password").fill(password);
+  await submit.click();
+  await expect(page).toHaveURL(/\/genie$/);
+  await page.reload();
+  expect((await page.request.get("/api/profile")).status()).toBe(200);
+  await page.goto("/");
+  await page.getByRole("link", { name: "Account", exact: true }).click();
+  await logout.click();
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  expect((await page.request.get("/api/profile")).status()).toBe(401);
+});

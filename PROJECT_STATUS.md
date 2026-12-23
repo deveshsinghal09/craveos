@@ -109,3 +109,7 @@ Production build, ESLint and TypeScript passed. Chrome had 17 passing checks and
 The supplied MotionSites design is integrated into the Next.js homepage. Instead of loading third-party scripts in the browser, a local FFmpeg preparation step creates 295 frames for a bounded canvas cache with native scrolling. The film is pre-rendered. The original clips and derived media remain untracked pending redistribution permission. Menu links run real searches. Genie and authorization rules are unchanged.
 
 Reviewed Chrome captures at 1440 × 810, 768 × 1024 and 390 × 844. Moved the portrait title clear of the layers and separated the chicken label from the menu. Two Chrome assertions caught the middle dash stopping at 42 percent before the final label opacity settled. Changed its target to 47 percent. The rerun passed 21 checks with one duplicate tablet case skipped. Three timeline unit tests, lint, type checking and the production build passed. No physical phone or non-Chromium verification.
+
+## Homepage authentication
+
+Restored sign-in access on small screens and switched the homepage link to Account for validated sessions. Returning users signing in through /login enter Genie. Signup still opens preferences. Local production build, lint and TypeScript passed. All four Chrome account tests passed across desktop and mobile, including invalid credentials, session persistence and logout. No shared demo password or bypass was added.

@@ -157,3 +157,5 @@ Frontend paths are under apps/web/app. Browser test paths are under tests/e2e.
 
 - Intro, reversible scroll, layer callouts, cheese hold and six-burger landing — apps/web/app/ember.tsx, ember.css and film.ts. Verify the clip boundaries with tests/unit/film.test.ts and navigation with tests/e2e/story.spec.ts.
 - Asset preparation and original hero fallback — tools/ember.mjs, apps/web/next.config.mjs, apps/web/app/page.tsx and shell.tsx. Run the optional preparation step in README before the browser suite.
+
+- Homepage sign-in on desktop and mobile, session status, wrong-password handling, Genie redirect and logout — apps/web/app/shell.tsx, home.css and account/page.tsx. Browser coverage in tests/e2e/account.spec.ts checks the real profile endpoint before login, after reload and after sign-out.

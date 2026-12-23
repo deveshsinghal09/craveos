@@ -71,3 +71,7 @@ Local only. The local production preview was restarted on port 3000 with the API
 ## Local burger film
 
 When the optional Ember assets are present at build time, the homepage uses the supplied burger story in place of the paneer introduction. Keep the media ignored pending redistribution permission. Run node tools/ember.mjs before building to reproduce it. The diagram and restaurant viewer still use the original 3D renderer. The story is editorial content and never supplies policy or catalogue data.
+
+## Sign-in entry
+
+Use http://localhost:3000/login for email sign-in. New accounts start at /signup for profile setup. Successful login from /login opens Genie. The homepage uses a no-store profile request to reflect the server session and refreshes it when the window regains focus. No client storage of credentials.

@@ -82,6 +82,35 @@ export function Theme() {
     </button>
   );
 }
+function AccountLink() {
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    let request: AbortController | undefined;
+    const check = () => {
+      request?.abort();
+      const controller = new AbortController();
+      request = controller;
+      void fetch("/api/profile", { cache: "no-store", signal: controller.signal })
+        .then((res) => {
+          if (!controller.signal.aborted) setSignedIn(res.ok);
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setSignedIn(false);
+        });
+    };
+    check();
+    window.addEventListener("focus", check);
+    return () => {
+      request?.abort();
+      window.removeEventListener("focus", check);
+    };
+  }, []);
+  return (
+    <Link className="signin" href={signedIn ? "/account" : "/login"}>
+      {signedIn ? "Account" : "Sign in"}
+    </Link>
+  );
+}
 export default function Shell({ children }: { children: ReactNode }) {
   const path = usePathname(),
     [opened, open] = useState(false),
@@ -141,9 +170,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             </nav>
             <div className="row">
               <Theme />
-              <Link className="signin" href="/login">
-                Sign in
-              </Link>
+              <AccountLink />
               <Link className="btn primary" href="/genie">
                 Start ordering
               </Link>

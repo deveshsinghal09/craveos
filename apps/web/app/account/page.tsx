@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
 import "./account.css";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   city,
@@ -65,6 +65,7 @@ export default function Account() {
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [editing, setEditing] = useState<Address>();
   const path = usePathname();
+  const router = useRouter();
   const [signup, setSignup] = useState(path === "/signup");
   const [message, setMessage] = useState("");
   const [initializing, setInitializing] = useState(true);
@@ -91,7 +92,9 @@ export default function Account() {
       }
       setMessage(
         code === "401"
-          ? "Sign in again or check your credentials."
+          ? user
+            ? "Your session expired. Sign in again."
+            : "Email or password is incorrect. Try again or create an account."
           : code === "429"
             ? "Too many attempts. Try again in a minute."
             : code === "409"
@@ -188,6 +191,7 @@ export default function Account() {
                     Object.fromEntries(data),
                   );
                   await load();
+                  if (!signup && path === "/login") router.replace("/genie");
                 },
                 signup ? "Next, set your budget, allergens and delivery address." : "",
               );
