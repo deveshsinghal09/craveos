@@ -10,7 +10,16 @@ import type { SceneProps } from "./visual";
 
 function Burger({ story, step = 0, angle = 0, zoom = 1 }: SceneProps) {
   const { scene } = useLoader(GLTFLoader, "/food/paneer.glb");
-  const model = useMemo(() => scene.clone(), [scene]),
+  const model = useMemo(() => {
+      const copy = scene.clone();
+      copy.traverse((part) => {
+        if (part instanceof T.Mesh) {
+          part.castShadow = true;
+          part.receiveShadow = true;
+        }
+      });
+      return copy;
+    }, [scene]),
     progress = useRef(0),
     group = useRef<T.Group>(null),
     rim = useRef<T.DirectionalLight>(null);
@@ -56,10 +65,10 @@ function Burger({ story, step = 0, angle = 0, zoom = 1 }: SceneProps) {
       g.rotation.y,
       angle + (story || angle === 0 ? 0.24 * Math.sin(t * 0.38) : 0) + p * 2.2,
     );
-    g.rotation.z = damp(g.rotation.z, -0.205 + 0.31 * p + cursor.x * 0.09);
-    g.rotation.x = damp(g.rotation.x, 0.295 + cursor.y * 0.12 - 0.14 * split);
-    g.position.y = 0.046 * Math.sin(t * 1.2);
-    camera.position.z = damp(camera.position.z, (5.93 + split * 3.85) / zoom);
+    g.rotation.z = damp(g.rotation.z, -0.105 + 0.19 * p + cursor.x * 0.09);
+    g.rotation.x = damp(g.rotation.x, 0.235 + cursor.y * 0.12 - 0.14 * split);
+    g.position.y = 0.018 * Math.sin(t * 1.2);
+    camera.position.z = damp(camera.position.z, (6.55 + split * 3.4) / zoom);
     if (rim.current) rim.current.intensity = 2.5 + 2 * split;
   });
   return (
@@ -216,14 +225,17 @@ function Wheel({ step = 0 }: SceneProps) {
     ),
   );
   const g = useRef<T.Group>(null);
-  useFrame((_, dt) => {
-    if (g.current)
-      g.current.rotation.y = T.MathUtils.damp(
-        g.current.rotation.y,
-        (-step * 2 * Math.PI) / 7,
-        7,
-        dt,
-      );
+  useFrame(({ invalidate }, dt) => {
+    if (!g.current) return;
+    const ring = g.current;
+    const delta = (-step * 2 * Math.PI) / 7 - ring.rotation.y;
+    const distance = Math.atan2(Math.sin(delta), Math.cos(delta));
+    ring.rotation.y +=
+      Math.abs(distance) < 0.001 ? distance : distance * (1 - Math.exp(-8 * Math.min(dt, 0.08)));
+    ring.children.forEach((plate) => {
+      plate.visible = Math.cos(plate.rotation.y + ring.rotation.y) > 0;
+    });
+    if (Math.abs(distance) >= 0.001) invalidate();
   });
   return (
     <group ref={g}>
@@ -276,12 +288,25 @@ export default function Scene(props: SceneProps) {
     <div className="renderer" ref={box}>
       {on && (
         <Canvas
+          frameloop={props.kind === "wheel" ? "demand" : "always"}
+          shadows={props.kind === "burger" ? { type: T.PCFShadowMap } : false}
           camera={{ position: [0, 0, 5.65], fov: 35 }}
           dpr={[1, innerWidth < 760 || navigator.hardwareConcurrency < 6 ? 1 : 1.6]}
           gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
         >
           <hemisphereLight intensity={0.94} groundColor="#ffc8a8" />
-          <directionalLight position={[-4, 6, 4]} intensity={1.85} />
+          <directionalLight
+            castShadow={props.kind === "burger"}
+            shadow-mapSize={[512, 512]}
+            shadow-normalBias={0.012}
+            shadow-bias={-0.0003}
+            shadow-camera-left={-3}
+            shadow-camera-right={3}
+            shadow-camera-top={3}
+            shadow-camera-bottom={-3}
+            position={[-4, 6, 4]}
+            intensity={2.15}
+          />
           <Suspense fallback={null}>
             {props.kind === "burger" ? (
               <Burger {...props} />

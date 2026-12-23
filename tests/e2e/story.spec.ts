@@ -17,3 +17,20 @@ test("supports category discovery without WebGL and keeps menu search accessible
   await page.getByRole("searchbox", { name: "Search this menu" }).clear();
   await expect(page.locator(".dishCard").first()).toBeVisible();
 });
+
+test("keeps the sticky illustration inside the ingredient story", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const story = page.locator("#journey");
+  await expect(story).toHaveCSS("overflow", "clip");
+  await page
+    .locator("#journey + section")
+    .evaluate((node) =>
+      window.scrollTo({
+        top: Math.ceil(node.getBoundingClientRect().top + window.scrollY) + 1,
+        behavior: "instant",
+      }),
+    );
+  await expect(page.getByRole("button", { name: "Desserts", exact: true })).toBeInViewport();
+  await expect(page.locator(".plinth .visual")).not.toBeInViewport();
+});

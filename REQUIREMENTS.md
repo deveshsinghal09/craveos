@@ -147,3 +147,8 @@ Hugging Face demo packaging lives in deploy/space. Verify the isolated staging d
 | Real reports and case filters              | evaluations/page.tsx, apps/server/src/product.ts, packages/contracts/src/evaluation.ts | evaluations.spec.ts, needs final browser rerun |
 
 Frontend paths are under apps/web/app. Browser test paths are under tests/e2e.
+
+### Visual review
+
+- Hero, lighting, motion boundaries and idle carousel rendering — apps/web/app/page.tsx, home.css, scene.tsx, visual.tsx and icon.svg. Verify with tests/e2e/story.spec.ts and product.spec.ts plus a WebGL scroll review.
+- Menu hierarchy, touch controls and loading stability — apps/web/app/catalog.tsx, globals.css, basket.tsx, basket.css, account/page.tsx and settings/page.tsx. Verify with tests/e2e/account.spec.ts, approval.spec.ts and genie.spec.ts plus browser quantity edits and layout shift observations.

@@ -78,24 +78,25 @@ export default function Home() {
         <section className="chapter opening">
           <div className="copy">
             <div className="kicker">
-              <i /> CraveOS by Twiggy
+              <i /> Genie · Food ordering assistant
             </div>
             <h1>
-              CRAVINGS,
+              Cravings,
               <br />
-              MEET
+              meet
               <br />
-              <span>INTELLIGENCE.</span>
+              <span>intelligence.</span>
             </h1>
             <p>
-              Your favorite food. Your dietary rules. Your budget. One intelligent conversation.
+              Tell Genie what you crave. Compare dishes that fit your diet and budget, then review
+              every item before you order.
             </p>
             <div className="row">
               <Link className="btn primary" href="/genie">
                 Start ordering <ArrowUpRight size={19} />
               </Link>
               <a className="tour" href="#how">
-                Explore the experience <ArrowDown size={16} />
+                See how it works <ArrowDown size={16} />
               </a>
             </div>
           </div>
@@ -206,7 +207,7 @@ export default function Home() {
           <h2>
             GOOD FOOD.
             <br />
-            GREATER INTELLIGENCE.
+            GREATER intelligence.
           </h2>
           <p>Your cravings. Your rules. Any assistant.</p>
           <Link href="/genie" className="btn primary">

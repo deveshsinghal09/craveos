@@ -19,6 +19,7 @@
   padding: 10px;
 }
 #journey {
+  overflow: clip;
   position: relative;
 }
 .plinth {
@@ -41,32 +42,23 @@
 }
 .sunplate {
   position: absolute;
-  inset: 5%;
+  inset: 10%;
   border-radius: 50%;
-  background: #ff7940;
-  transform: rotate(-15deg);
-  box-shadow: inset -40px -45px 90px #ab390e35;
+  background: var(--soft);
 }
-.sunplate:before,
 .sunplate:after {
   content: "";
   position: absolute;
-  inset: -3%;
-  border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent);
   border-radius: 50%;
-}
-.sunplate:after {
-  inset: auto 19% 4%;
+  inset: auto 10% 2%;
   height: 7%;
-  background: #6e260a88;
+  background: #31200d66;
   filter: blur(15px);
-  transform: rotate(15deg);
 }
 .stageArt .visual {
   width: 106%;
   position: absolute;
   transform: translateY(-3%);
-  animation: arrival 0.85s ease-out;
 }
 .caption {
   position: absolute;
@@ -107,8 +99,8 @@
 .copy h1,
 .chapter h2 {
   font-size: clamp(45px, 7.45vw, 148px);
-  letter-spacing: -0.071em;
-  line-height: 0.99;
+  letter-spacing: -0.052em;
+  line-height: 1.05;
   word-spacing: 0;
   text-wrap: initial;
 }
@@ -116,9 +108,9 @@
   display: block;
   width: fit-content;
   line-height: 1.04;
-  font-size: 0.82em;
+  font-size: 0.95em;
   position: relative;
-  background: linear-gradient(transparent 80%, var(--lime) 80%);
+  color: var(--green);
   padding-right: 0.08em;
 }
 [data-theme="dark"] .copy h1 span {
@@ -127,7 +119,7 @@
 }
 .chapter h2 {
   font-size: clamp(38px, 5.15vw, 102px);
-  letter-spacing: -0.066em;
+  letter-spacing: -0.047em;
   max-width: 13ch;
 }
 .kicker,
@@ -158,19 +150,6 @@
   gap: 8px;
   align-items: center;
   padding-inline: 10px;
-}
-.opening h1,
-.opening .row {
-  animation: arrival 0.6s ease-out both;
-}
-.opening .row {
-  animation-delay: 0.2s;
-}
-@keyframes arrival {
-  from {
-    opacity: 0;
-    transform: translateY(22px);
-  }
 }
 .split {
   grid-template-columns: 1fr 1fr;
@@ -293,6 +272,9 @@
     min-height: calc(100svh - 68px);
     padding-top: 47svh;
     padding-bottom: 5svh;
+  }
+  .opening .kicker {
+    display: none;
   }
   .caption {
     font-size: 9px;
