@@ -1,6 +1,6 @@
 import { z } from "zod";
 const metric = z.number().nonnegative().nullable();
-const label = z.string().regex(/^[a-z_]{1,40}$/);
+const label = z.string().regex(/^[a-z0-9_]{1,40}$/);
 export const evaluationReport = z.object({
   meta: z.object({
     started: z.iso.datetime(),

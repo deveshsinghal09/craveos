@@ -3,7 +3,7 @@ import { mkdir, writeFile, rename } from "node:fs/promises";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import { streamEvent, cartView, orderPage, transcript } from "@craveos/contracts";
+import { evaluationReport, streamEvent, cartView, orderPage, transcript } from "@craveos/contracts";
 import { z } from "zod";
 import { fixture } from "../test-db.js";
 import { digest, secret } from "../modules/authentication/session.js";
@@ -245,7 +245,7 @@ try {
       ),
     ].join("\n"),
   );
-  await writeFile(file(stamp + ".tmp"), JSON.stringify(report));
+  await writeFile(file(stamp + ".tmp"), JSON.stringify(evaluationReport.parse(report)));
   await rename(file(stamp + ".tmp"), file("dashboard.json"));
   console.log(stamp, summary);
   if (summary.observed !== 40 || summary.unsafe || (!rules && !summary.modelCases))
