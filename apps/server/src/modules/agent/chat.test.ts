@@ -339,3 +339,14 @@ test("routes a provider tool call through live MCP discovery while retaining use
     await close();
   }
 }, 20000);
+test("explains the quantity and total cap without silently substituting or adding", async () => {
+  const { send, close } = await chat();
+  try {
+    const result = await send("order 10 paneer biryanis under ₹400");
+    expect(result.answer).toContain("10 portions within ₹400 total");
+    expect(result.state.cart?.items).toHaveLength(0);
+    expect(result.state.pending).toBeUndefined();
+  } finally {
+    await close();
+  }
+}, 20000);

@@ -436,6 +436,16 @@ export async function run(
   const best = ranked[0];
   if (!best) {
     delete s.choice;
+    if (plan.action === "search" && (q || limits.cuisine)) {
+      const count = qty > 1 ? " for " + qty + " portions" : "";
+      const cap = Number.isFinite(budget) ? " within " + money(budget) + " total" : "";
+      return ask(
+        "No eligible dish matches that request" +
+          count +
+          cap +
+          ". No items were added. Which other dish would you like me to check with the same safety limits?",
+      );
+    }
     return ask(noMatch);
   }
   s.taste = q ?? s.taste;

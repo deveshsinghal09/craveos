@@ -32,3 +32,10 @@ it.each(["under 150", "within 30 minutes", "₹300"])(
     expect(p.cuisine).toBe("desserts");
   },
 );
+it.each(["paneer", "chicken"])("keeps the complete plural %s biryani request", (protein) => {
+  const text = "order 10 " + protein + " biryanis for the office";
+  expect(plan(text, { action: "search", dish: protein })).toMatchObject({
+    dish: protein + " biryani",
+    quantity: 10,
+  });
+});

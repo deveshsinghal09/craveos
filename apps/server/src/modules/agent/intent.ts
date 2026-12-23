@@ -109,9 +109,11 @@ export function parseLocal(raw: string): Intent {
     .replace(/[?!.]+$/, "")
     .match(/\bfrom (?:the )?([a-z\d ]+?)(?:,| under| within| with |$)/)?.[1];
   const food: string[] =
-    s.match(
-      /\b(?:mysore masala dosa|masala dosa|paneer biryani|chicken biryani|egg fried rice|idli sambar|paneer|dosa|idli|biryani|chicken|prawn|pizza|noodles|burger|drink|coffee|tea|lemon rice|salad|upma|vada|soup|pasta|samosa|dessert|rice|fish|egg|dal|roti|thali)\b/g,
-    ) ?? [];
+    s
+      .replace(/\bbiryanis\b/g, "biryani")
+      .match(
+        /\b(?:mysore masala dosa|masala dosa|paneer biryani|chicken biryani|egg fried rice|idli sambar|paneer|dosa|idli|biryani|chicken|prawn|pizza|noodles|burger|drink|coffee|tea|lemon rice|salad|upma|vada|soup|pasta|samosa|dessert|rice|fish|egg|dal|roti|thali)\b/g,
+      ) ?? [];
   const avoid: string[] =
     s.match(
       /\b(?:ground[ -]?nuts?|peanuts?|tree[ -]?nuts?|soy[a]?|milk|dairy|gluten|shellfish|eggs?)\b/g,
