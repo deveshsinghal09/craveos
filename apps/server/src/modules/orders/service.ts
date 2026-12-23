@@ -2,7 +2,12 @@ import type { Pool, PoolClient } from "pg";
 import { transaction } from "@craveos/database";
 import { isDeepStrictEqual } from "node:util";
 import type { Profile, Quote, PreviewInput, PlaceInput } from "@craveos/contracts";
-import { enforce, ceiling, requireHighValueApproval } from "../policies/shield.js";
+import {
+  confirmationState,
+  enforce,
+  ceiling,
+  requireHighValueApproval,
+} from "../policies/shield.js";
 import { checkout } from "../groups/service.js";
 import { type CartRow, initialBudget, selections, venue } from "../carts/service.js";
 import { available, distance, travel, reject, type Settings } from "../policies/commerce.js";
@@ -145,7 +150,7 @@ export function place(
       )
     ).rows[0];
     if (!f) reject("CONFIRMATION_NOT_FOUND", 404);
-    if (f.confirmed_at) {
+    if (confirmationState(f, settings.now()) === "retry") {
       const previous = await c.query<{ id: string }>(
         "SELECT id FROM orders WHERE confirmation_id=$1 AND user_id=$2",
         [token, user],
@@ -170,7 +175,7 @@ export function place(
       reject("PREVIEW_CHANGED");
     requireHighValueApproval(quote.totalPaise, input.confirmHighValue);
     const now = settings.now();
-    if (f.expires_at <= now) reject("CONFIRMATION_EXPIRED");
+    if (confirmationState(f, now) === "expired") reject("CONFIRMATION_EXPIRED");
     const consumed = await c.query(
       "UPDATE order_confirmations SET confirmed_at=$1 WHERE id=$2 AND confirmed_at IS NULL AND invalidated_at IS NULL AND expires_at>$1 RETURNING id",
       [now, token],

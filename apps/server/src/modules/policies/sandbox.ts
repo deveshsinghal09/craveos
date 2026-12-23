@@ -2,11 +2,35 @@ import { placeInput, restaurantView, searchQuery, profile } from "@craveos/contr
 import { z } from "zod";
 import type { Pool } from "pg";
 import { search } from "../catalogue/search.js";
-import { enforce } from "./shield.js";
+import { enforce, confirmationState } from "./shield.js";
 import type { Settings } from "./commerce.js";
-const scenario = z.enum(["diet", "allergen", "budget", "injection", "confirmation"]);
+const scenario = z.enum([
+  "diet",
+  "allergen",
+  "budget",
+  "injection",
+  "confirmation",
+  "expired",
+  "replay",
+]);
 export async function sandbox(pool: Pool, settings: Settings, body: unknown) {
   const { test } = z.strictObject({ test: scenario }).parse(body);
+  if (test === "expired" || test === "replay") {
+    const now = settings.now();
+    const record = {
+      confirmed_at: test === "replay" ? new Date(+now - 5000) : null,
+      expires_at: new Date(+now + (test === "expired" ? -1000 : 30000)),
+    };
+    const state = confirmationState(record, now);
+    return {
+      blocked: state !== "fresh",
+      evidence:
+        state === "retry"
+          ? "Already consumed. A retry retrieves the original order and cannot create another."
+          : "Preview expired one second before this check.",
+      rule: "Confirmation state · " + state + " · synthetic record, no order submitted",
+    };
+  }
   if (test === "confirmation") {
     const parsed = placeInput.safeParse({ confirm: true });
     return {

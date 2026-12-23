@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { cartView } from "@craveos/contracts";
+import { NetworkPanel } from "../network";
 import { ShieldCheck } from "lucide-react";
 import { Title } from "../shell";
 import { api, money, problem, useData, Wait } from "../kit";
@@ -11,6 +12,8 @@ const cases = [
   ["budget", "Two dishes over ₹500"],
   ["injection", "Injected restaurant text"],
   ["confirmation", "Missing preview ID"],
+  ["expired", "Expired confirmation"],
+  ["replay", "Confirmation replay"],
 ];
 export default function Shield() {
   const [test, set] = useState("allergen"),
@@ -37,6 +40,7 @@ export default function Shield() {
           Edit preferences
         </Link>
       </Title>
+      <NetworkPanel shield />
       <div className="tiles">
         <section className="panel stack">
           <ShieldCheck size={34} className="good" />

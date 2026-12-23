@@ -68,6 +68,13 @@ export function enforce(items: Item[], p: Profile, budget?: number | null) {
   if (limit !== null && amount > limit) reject("BUDGET_EXCEEDED");
   return amount;
 }
+export function confirmationState(
+  record: { confirmed_at: Date | null; expires_at: Date },
+  now: Date,
+) {
+  if (record.confirmed_at) return "retry";
+  return record.expires_at <= now ? "expired" : "fresh";
+}
 export function requireHighValueApproval(amount: number, approved?: boolean) {
   if (amount > 200000 && approved !== true) reject("CONFIRM_HIGH_VALUE");
 }

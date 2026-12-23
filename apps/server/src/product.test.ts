@@ -6,7 +6,15 @@ it.runIf(process.env.TEST_DATABASE_URL && process.env.TEST_DATASET)(
   async () => {
     const { request, signup, close, app, h, pool } = await shopper();
     try {
-      for (const test of ["diet", "allergen", "budget", "injection", "confirmation"]) {
+      for (const test of [
+        "diet",
+        "allergen",
+        "budget",
+        "injection",
+        "confirmation",
+        "expired",
+        "replay",
+      ]) {
         const res = await request("POST", "/api/shield/check", { test });
         expect(res.json()).toMatchObject({ blocked: true });
       }
