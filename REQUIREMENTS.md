@@ -130,3 +130,5 @@ Paths under agent and mcp are relative to apps/server/src/modules.
 | Projected dashboard and browser paths             | packages/contracts/src/evaluation.ts, apps/server/src/product.ts, apps/web/app/evaluations/page.tsx         | tests/e2e/evaluations.spec.ts, pnpm test:frontend             |
 
 Module paths above are relative to apps/server/src. Subset commands overlap and are excluded from the measured model success denominator.
+
+Catalogue feasibility and plural quantities are verified in apps/server/src/evaluation/feasibility.test.ts and modules/agent/ground.test.ts plus chat.test.ts. See docs/EVALUATION_RERUN.md.

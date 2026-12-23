@@ -51,3 +51,5 @@ See [failure analysis](FAILURE_ANALYSIS.md) for the comparison and unresolved ca
 The [sanitized case report](EVALUATION_RESULT.md) covers all 40 official inputs at 2026-12-23T08:30:54.731Z. The run used d0b32eb with pending documentation and test changes. The model and overall results were both 35/40 (87.5%), below the 95% goal. There were zero observed violations in 40 cases. Mean Genie calls were 4.925. Latency was 5,449.15 ms mean, 5,120 ms median and 7,645 ms P95. Usage was 23,921 input and 3,253 output tokens. The local API estimate was USD 0. No provider charge was reported. Engineering tests ran concurrently against another database on this host, so these timings include contention.
 
 Vitest passed 121 distinct tests across 28 files. The adversarial command passed 101 tests across 16 of those files. These tests include adapter and positive control cases. The subset is not an additional 101 independent attacks.
+
+The [clean rerun](EVALUATION_RERUN.md) at cad63c8 passed 35/40 with zero observed violations. All 40 initial turns used Qwen. See the catalogue feasibility section in the failure analysis.

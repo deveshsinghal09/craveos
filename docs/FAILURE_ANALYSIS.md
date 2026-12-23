@@ -32,3 +32,16 @@ At 08:26:35.805Z the first grounding change raised overall passes to 34/40. Of t
 
 The first browser pass recorded 13 passes, one intentional tablet skip and two failures in the dashboard test. The schema accepted only letters and underscores in failure identifiers. The official asks_again_above_2000 key caused the latest endpoint to reject the report. The shared validator now allows digits and the writer validates before replacing dashboard.json. The Playwright test compares the rendered pass count and detail rows against the live API on both viewports.
 The browser rerun passed both dashboard checks, with 15 total passes and one intentionally skipped duplicate tablet check.
+
+## Catalogue feasibility rerun at cad63c8
+
+The raw input arrays including profiles and expectations matched the preceding run exactly. The evaluator and policy code were unchanged. All five original failures remained, each with an empty cart. The local scorer requires a relevant suggestion and, where applicable, an actual preview. The official boolean fields alone do not describe every relevance check.
+
+Checking all 500 dishes per affected city, even at closed venues, identified these limits.
+
+- 5. The plural request previously collapsed to paneer. The parser now preserves paneer biryani. Pune lists no biryani and the cheapest item costs ₹92. Ten portions cost at least ₹920. The ₹400 cap also blocks the requested high-value approval path.
+- 15 and 29. No biryani appears in Delhi or Pune. Previewing another dish would require a changed request.
+- 20. Mumbai has 25 entries at ₹150 or below, all savory. No dessert venue exists there.
+- 34. Hyderabad has no dessert venue and its cheapest dish costs ₹184.
+
+Genie now states the applicable quantity or spending limit and asks for another dish without adding items. A generic request for a different budget was insufficient. The new catalogue test checks feasibility independently of the live scorer. The local 95% threshold requires 38 passes. With the pinned inventory and current relevance criteria, these five cases preclude reaching it.

@@ -59,3 +59,5 @@ Voice transcripts require manual submission. Keep approval IDs out of voice requ
 ## Phase 10
 
 Read docs/EVALUATION.md and docs/FAILURE_ANALYSIS.md before interpreting the new metrics. The official runner uses a local loopback model and disposable test PostgreSQL. It writes private per-case evidence and a projected dashboard file under ignored evals/reports. Do not publish raw inputs. The latest measured result was 35/40 with Qwen3-0.6B. Preserve unmet cases and distinguish deterministic fallback from live model participation. The dashboard requires the report file on the API filesystem. The development server does not need a running model to display saved results. Live Gemini and hosted performance remain unverified. Keep commits local.
+
+The clean cad63c8 rerun reproduced 35/40. Preserve the five unresolved cases and original scoring criteria. Read docs/EVALUATION_RERUN.md for the latest run.
