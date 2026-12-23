@@ -131,13 +131,16 @@ export default function Shell({ children }: { children: ReactNode }) {
             <nav>
               <Link href="/explore">Explore</Link>
               <a href="#how">How it works</a>
-              <Link href="/shield">Crave Shield</Link>
+              <Link href="/genie">Genie</Link>
               <Link href="/connect">MCP Connect</Link>
             </nav>
             <div className="row">
               <Theme />
-              <Link className="btn solid" href="/account">
+              <Link className="signin" href="/login">
                 Sign in
+              </Link>
+              <Link className="btn primary" href="/genie">
+                Start ordering
               </Link>
               {menu}
             </div>

@@ -12,7 +12,7 @@ files += ["LICENSE", "THIRD_PARTY_LICENSES.md", "package.json", "tsconfig.json",
 for name in files:
     if ".test." in name or name.endswith(("test-db.ts","fixture.ts","smoke.ts","inspector.ts")) or "/src/evaluation/" in name:
         continue
-    if Path(name).suffix not in {".tsx",".ts",".json",".mjs",".css",".sql",".md",".yaml",".jpg",".png",".js"} and name != "LICENSE":
+    if Path(name).suffix not in {".tsx",".ts",".json",".mjs",".css",".sql",".md",".yaml",".jpg",".png",".js",".glb",".webp"} and name != "LICENSE":
         raise ValueError(name)
     dest = target / name
     dest.parent.mkdir(parents=True, exist_ok=True)

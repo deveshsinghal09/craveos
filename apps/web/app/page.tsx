@@ -1,162 +1,226 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import {
-  ArrowUpRight,
+  ArrowDown,
   ArrowRight,
-  Sparkles,
-  ShieldCheck,
-  Mic,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  AudioLines,
   Users,
-  Unplug,
-  Compass,
+  ShieldCheck,
 } from "lucide-react";
-import { motion, useMotionValue, useSpring, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import Draft from "./draft";
+import { Visual } from "./visual";
+import { NetworkPanel } from "./network";
 import "./home.css";
-const features = [
-  [
-    ShieldCheck,
-    "Crave Shield",
-    "Check diet, listed allergens and the full cart total before ordering. You approve the final price.",
-    "/shield",
-  ],
-  [
-    Mic,
-    "Speak your order",
-    "Dictate a craving in a supported browser. Review the transcript before you send it.",
-    "/genie",
-  ],
-  [
-    Users,
-    "Crave Together",
-    "Invite friends to one basket. Every member’s saved restrictions apply to the shared meal.",
-    "/together",
-  ],
-  [
-    Unplug,
-    "Bring your assistant",
-    "Model Context Protocol lets compatible assistants search menus and order with the same safeguards.",
-    "/connect",
-  ],
-] as const;
-export default function Home() {
-  const x = useMotionValue(0),
-    y = useMotionValue(0),
-    rx = useSpring(x),
-    ry = useSpring(y),
-    reduce = useReducedMotion();
+const categories = ["Biryani", "Paneer", "Pizza", "Burgers", "South Indian", "Desserts", "Drinks"];
+function Discovery() {
+  const [index, set] = useState(0),
+    i = ((index % 7) + 7) % 7,
+    term = categories[i]!;
   return (
-    <main className="home">
-      <section className="hero">
-        <div className="intro">
-          <div className="row eyebrow">
-            <Sparkles size={17} />
-            Conversational food ordering
-          </div>
-          <h1>
-            Your cravings.
-            <br />
-            Your rules.
-            <br />
-            <em>Any assistant.</em>
-          </h1>
-          <p>
-            Tell Genie what you feel like eating. Find food that fits your diet, budget and
-            schedule, then approve every order yourself.
-          </p>
-          <div className="row">
-            <Link href="/genie" className="btn solid">
-              Open Genie <ArrowUpRight size={20} />
-            </Link>
-            <Link href="/explore" className="btn">
-              <Compass size={19} /> Try live demo
-            </Link>
-          </div>
-          <small className="hint">Live menus from the Twiggy dataset · Simulated delivery</small>
-        </div>
-        <div
-          className="stage"
-          onPointerMove={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            x.set(12 * (0.5 - (e.clientY - r.y) / r.height));
-            y.set(15 * ((e.clientX - r.x) / r.width - 0.5));
-          }}
-          onPointerLeave={() => {
-            x.set(0);
-            y.set(0);
-          }}
-        >
-          <div className="disc" />
-          <div className="orbit" />
-          <div className="orbit second" />
-          <motion.div className="levitate" style={reduce ? {} : { rotateX: rx, rotateY: ry }}>
-            <Image
-              priority
-              unoptimized
-              src="/food/hero.png"
-              alt="Illustration of a floating bowl of paneer tikka with lime and chilli"
-              width={1024}
-              height={1024}
-            />
-          </motion.div>
-          <Link href="/shield" className="seal">
-            <ShieldCheck size={31} />
-            Crave Shield<small>Explore checks ↗</small>
-          </Link>
-          <Link href="/genie?sample=spicy" className="sample">
-            <span>
-              <Sparkles size={20} />
-            </span>
-            <span>
-              <small>TRY ASKING GENIE</small>“Spicy, veg, under ₹300”
-            </span>
-            <ArrowUpRight size={19} />
-          </Link>
-        </div>
-      </section>
-      <section className="strip" id="how">
-        <div>
-          <h2>
-            From craving
-            <br />
-            to checkout.
-          </h2>
-          {["Describe your meal", "Compare real menu options", "Review & confirm"].map((s, i) => (
-            <div key={s}>
-              <b>0{i + 1}</b>
-              <h3>{s}</h3>
-              <p>
-                {
-                  [
-                    "Type or speak. Set a budget and tell us what to avoid.",
-                    "See prices, spice levels and estimated delivery times.",
-                    "Check your cart and address. Nothing is placed until you approve.",
-                  ][i]
-                }
-              </p>
-            </div>
+    <section className="chapter split">
+      <div>
+        <div className="kicker">Explore the catalogue</div>
+        <h2>
+          What’s your
+          <br />
+          flavour?
+        </h2>
+        <p>Spin through the menu. Availability varies by city. Images are illustrative.</p>
+        <div className="row">
+          {categories.map((name, k) => (
+            <button
+              key={name}
+              className="chip"
+              aria-pressed={k === i}
+              onClick={() => set(index + k - i)}
+            >
+              {name}
+            </button>
           ))}
         </div>
-      </section>
-      <div className="featureGrid">
-        {features.map(([Icon, title, body, url]) => (
-          <Link href={url} key={url}>
-            <Icon size={30} />
-            <h2>
-              {title} <ArrowRight />
-            </h2>
-            <p>{body}</p>
-          </Link>
-        ))}
       </div>
+      <div>
+        <Visual kind="wheel" step={index} />
+        <div className="row justify-center">
+          <button className="icon" aria-label="Previous category" onClick={() => set(index - 1)}>
+            <ChevronLeft />
+          </button>
+          <Link href={"/explore?q=" + encodeURIComponent(term)} className="btn primary">
+            Explore {term}
+            <ArrowUpRight size={18} />
+          </Link>
+          <button className="icon" aria-label="Next category" onClick={() => set(index + 1)}>
+            <ChevronRight />
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+export default function Home() {
+  return (
+    <main className="home">
+      <div id="journey">
+        <div className="plinth">
+          <div className="stageArt">
+            <div className="sunplate" />
+            <Visual story kind="burger" />
+            <span className="caption">
+              Paneer stack <i /> 3D illustration
+            </span>
+          </div>
+        </div>
+        <section className="chapter opening">
+          <div className="copy">
+            <div className="kicker">
+              <i /> CraveOS by Twiggy
+            </div>
+            <h1>
+              CRAVINGS,
+              <br />
+              MEET
+              <br />
+              <span>INTELLIGENCE.</span>
+            </h1>
+            <p>
+              Your favorite food. Your dietary rules. Your budget. One intelligent conversation.
+            </p>
+            <div className="row">
+              <Link className="btn primary" href="/genie">
+                Start ordering <ArrowUpRight size={19} />
+              </Link>
+              <a className="tour" href="#how">
+                Explore the experience <ArrowDown size={16} />
+              </a>
+            </div>
+          </div>
+        </section>
+        <section className="chapter" id="how">
+          <motion.div className="copy" initial={{ opacity: 0.8 }} whileInView={{ opacity: 1 }}>
+            <div className="kicker">Inside the stack · Illustration</div>
+            <h2>Every ingredient matters.</h2>
+            <p>
+              Take a closer look at the layers. In a real order, Genie checks the menu’s listed
+              ingredients and allergens against your profile.
+            </p>
+            <div className="row layers">
+              {["Brioche", "Chutney", "Onion", "Tomato", "Paneer", "Greens"].map((n) => (
+                <span key={n}>{n}</span>
+              ))}
+            </div>
+          </motion.div>
+        </section>
+        <section className="chapter">
+          <div className="copy">
+            <div className="kicker">Example preferences</div>
+            <h2>
+              Your food,
+              <br />
+              your rules.
+            </h2>
+            <div className="row layers">
+              {[
+                "Vegetarian",
+                "Jain-friendly",
+                "No peanuts",
+                "Under budget",
+                "Delivery deadline",
+              ].map((n) => (
+                <span key={n}>{n}</span>
+              ))}
+            </div>
+            <p>
+              Crave Shield checks your cart again before you confirm. Kitchen cross-contact can’t be
+              ruled out.
+            </p>
+            <Link href="/shield" className="btn solid">
+              <ShieldCheck size={18} /> Test the safeguards
+            </Link>
+          </div>
+        </section>
+      </div>
+      <Discovery />
+      <section className="chapter split darkband">
+        <div>
+          <div className="kicker">How it works</div>
+          <h2>
+            Say it.
+            <br />
+            Review it.
+            <br />
+            Make it yours.
+          </h2>
+          <p>
+            Type or dictate your order in English, Hindi or Hinglish. Invite friends to build a
+            shared cart.
+          </p>
+          <div className="row">
+            <Link className="btn primary" href="/genie">
+              <AudioLines /> Open Genie
+            </Link>
+            <Link href="/together" className="tour">
+              <Users /> Crave Together
+            </Link>
+          </div>
+        </div>
+        <div className="ticket">
+          <small>Illustrative conversation</small>
+          <h3>“Something spicy, vegetarian, under ₹300, no peanuts.”</h3>
+          <div className="row">
+            {["Spicy", "Veg", "₹300 max", "Avoid peanuts"].map((s, i) => (
+              <motion.span
+                className="chip"
+                key={s}
+                initial={{ y: 14, opacity: 0 }}
+                whileInView={{ y: 0, opacity: 1 }}
+                transition={{ delay: i * 0.12 }}
+              >
+                {s}
+              </motion.span>
+            ))}
+          </div>
+          <p>Review eligible dishes → add your choice to the cart → approve the exact total.</p>
+        </div>
+      </section>
+      <section className="chapter">
+        <NetworkPanel />
+      </section>
+      <section className="chapter split">
+        <div>
+          <div className="kicker">Delivery simulator · illustration</div>
+          <h2>Kitchen to doorstep.</h2>
+          <p>Follow each step of a simulated order, from preparation to delivery. No live GPS.</p>
+          <Link className="btn solid" href="/orders">
+            Track your orders <ArrowRight size={18} />
+          </Link>
+        </div>
+        <Visual kind="city" play />
+      </section>
+      <section className="chapter split finale">
+        <div>
+          <h2>
+            GOOD FOOD.
+            <br />
+            GREATER INTELLIGENCE.
+          </h2>
+          <p>Your cravings. Your rules. Any assistant.</p>
+          <Link href="/genie" className="btn primary">
+            Start ordering <ArrowUpRight />
+          </Link>
+        </div>
+        <Visual kind="burger" />
+      </section>
       <Draft />
       <footer className="between">
         <span>CraveOS · Powered by Twiggy</span>
         <a href="https://github.com/deveshsinghal09/craveos">GitHub ↗</a>
         <Link href="/connect">MCP documentation</Link>
         <Link href="/evaluations">Evaluations</Link>
-        <span>Illustrative imagery</span>
       </footer>
     </main>
   );
