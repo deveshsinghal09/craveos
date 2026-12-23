@@ -211,8 +211,8 @@ function City({ step = 0, play }: SceneProps) {
 function Wheel({ step = 0 }: SceneProps) {
   const textures = useLoader(
     T.TextureLoader,
-    ["curry", "greens", "street", "paneer", "dosa", "dessert", "noodles"].map(
-      (n) => "/food/" + n + (n === "paneer" ? ".webp" : ".jpg"),
+    ["hero", "curry", "pizza", "paneer", "dosa", "dessert", "lemonade"].map(
+      (n) => "/food/" + n + (n === "paneer" ? ".webp" : n === "hero" ? ".png" : ".jpg"),
     ),
   );
   const g = useRef<T.Group>(null);

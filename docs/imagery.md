@@ -1,6 +1,6 @@
 # Food imagery
 
-The hero is an original generated illustration of a paneer bowl. Catalogue cards use category-level illustrative photography, never restaurant evidence. No dietary decisions rely on these images.
+hero.png is the original generated illustration of a paneer bowl. The new hero uses the original seven-layer paneer.glb and paneer.webp render from tools/food_model.py (project MIT license). Catalogue cards use category-level illustrative photography, never restaurant evidence. No dietary decisions rely on these images.
 
 Sources under the [Unsplash License](https://unsplash.com/license), downloaded for local display on CraveOS.
 
@@ -11,3 +11,5 @@ Sources under the [Unsplash License](https://unsplash.com/license), downloaded f
 - [dessert.jpg](https://images.unsplash.com/photo-1551024506-0bccd828d307)
 - [street.jpg](https://images.unsplash.com/photo-1601050690597-df0568f70950)
 - [seafood.jpg](https://images.unsplash.com/photo-1559847844-5315695dadae)
+- [pizza.jpg](https://unsplash.com/photos/pizza-on-chopping-board-MqT0asuoIcU)
+- [lemonade.jpg by Helen Van](https://unsplash.com/photos/a-glass-of-lemonade-with-ice-and-lemon-slices-rJWJLdOgLzA)

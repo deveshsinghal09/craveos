@@ -11,7 +11,7 @@
   padding: 18px 5vw;
   border-bottom: 1px solid var(--line);
 }
-.topline .compact.compact {
+.topline .compact {
   display: none;
 }
 .signin {
@@ -217,7 +217,7 @@
   border-top: 1px solid var(--line);
 }
 @media (max-width: 1000px) {
-  .topline .compact.compact {
+  .topline .compact {
     display: flex;
   }
   .topline {

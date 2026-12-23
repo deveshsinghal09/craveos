@@ -22,6 +22,7 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
     return this.state.failed ? null : this.props.children;
   }
 }
+let webgl: boolean | undefined;
 export function Visual(props: SceneProps) {
   const [ready, set] = useState(false);
   useEffect(() => {
@@ -32,8 +33,13 @@ export function Visual(props: SceneProps) {
           set(false);
           return;
         }
+        if (webgl !== undefined) {
+          set(webgl);
+          return;
+        }
         const gl = document.createElement("canvas").getContext("webgl2");
-        set(!!gl);
+        webgl = !!gl;
+        set(webgl);
         gl?.getExtension("WEBGL_lose_context")?.loseContext();
       } catch {
         set(false);
