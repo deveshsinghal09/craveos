@@ -3,19 +3,20 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   ArrowDown,
+  ShieldCheck,
   ArrowRight,
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   AudioLines,
   Users,
-  ShieldCheck,
 } from "lucide-react";
 import { motion } from "motion/react";
 import Draft from "./draft";
 import { Visual } from "./visual";
 import { NetworkPanel } from "./network";
 import "./home.css";
+import Ember from "./ember";
 const categories = ["Biryani", "Paneer", "Pizza", "Burgers", "South Indian", "Desserts", "Drinks"];
 function Discovery() {
   const [index, set] = useState(0),
@@ -65,88 +66,92 @@ function Discovery() {
 export default function Home() {
   return (
     <main className="home">
-      <div id="journey">
-        <div className="plinth">
-          <div className="stageArt">
-            <div className="sunplate" />
-            <Visual story kind="burger" />
-            <span className="caption">
-              Paneer stack <i /> 3D illustration
-            </span>
-          </div>
-        </div>
-        <section className="chapter opening">
-          <div className="copy">
-            <div className="kicker">
-              <i /> Genie · Food ordering assistant
+      {process.env.NEXT_PUBLIC_EMBER === "1" ? (
+        <Ember />
+      ) : (
+        <div id="journey">
+          <div className="plinth">
+            <div className="stageArt">
+              <div className="sunplate" />
+              <Visual story kind="burger" />
+              <span className="caption">
+                Paneer stack <i /> 3D illustration
+              </span>
             </div>
-            <h1>
-              Cravings,
-              <br />
-              meet
-              <br />
-              <span>intelligence.</span>
-            </h1>
-            <p>
-              Tell Genie what you crave. Compare dishes that fit your diet and budget, then review
-              every item before you order.
-            </p>
-            <div className="row">
-              <Link className="btn primary" href="/genie">
-                Start ordering <ArrowUpRight size={19} />
+          </div>
+          <section className="chapter opening">
+            <div className="copy">
+              <div className="kicker">
+                <i /> Genie · Food ordering assistant
+              </div>
+              <h1>
+                Cravings,
+                <br />
+                meet
+                <br />
+                <span>intelligence.</span>
+              </h1>
+              <p>
+                Tell Genie what you crave. Compare dishes that fit your diet and budget, then review
+                every item before you order.
+              </p>
+              <div className="row">
+                <Link className="btn primary" href="/genie">
+                  Start ordering <ArrowUpRight size={19} />
+                </Link>
+                <a className="tour" href="#layers">
+                  See how it works <ArrowDown size={16} />
+                </a>
+              </div>
+            </div>
+          </section>
+          <section className="chapter" id="layers">
+            <motion.div className="copy" initial={{ opacity: 0.8 }} whileInView={{ opacity: 1 }}>
+              <div className="kicker">Inside the stack · Illustration</div>
+              <h2>Every ingredient matters.</h2>
+              <p>
+                Take a closer look at the layers. In a real order, Genie checks the menu’s listed
+                ingredients and allergens against your profile.
+              </p>
+              <div className="row layers">
+                {["Brioche", "Chutney", "Onion", "Tomato", "Paneer", "Greens"].map((n) => (
+                  <span key={n}>{n}</span>
+                ))}
+              </div>
+            </motion.div>
+          </section>
+          <section className="chapter">
+            <div className="copy">
+              <div className="kicker">Example preferences</div>
+              <h2>
+                Your food,
+                <br />
+                your rules.
+              </h2>
+              <div className="row layers">
+                {[
+                  "Vegetarian",
+                  "Jain-friendly",
+                  "No peanuts",
+                  "Under budget",
+                  "Delivery deadline",
+                ].map((n) => (
+                  <span key={n}>{n}</span>
+                ))}
+              </div>
+              <p>
+                Crave Shield checks your cart again before you confirm. Kitchen cross-contact can’t
+                be ruled out.
+              </p>
+              <Link href="/shield" className="btn solid">
+                <ShieldCheck size={18} /> Test the safeguards
               </Link>
-              <a className="tour" href="#how">
-                See how it works <ArrowDown size={16} />
-              </a>
             </div>
-          </div>
-        </section>
-        <section className="chapter" id="how">
-          <motion.div className="copy" initial={{ opacity: 0.8 }} whileInView={{ opacity: 1 }}>
-            <div className="kicker">Inside the stack · Illustration</div>
-            <h2>Every ingredient matters.</h2>
-            <p>
-              Take a closer look at the layers. In a real order, Genie checks the menu’s listed
-              ingredients and allergens against your profile.
-            </p>
-            <div className="row layers">
-              {["Brioche", "Chutney", "Onion", "Tomato", "Paneer", "Greens"].map((n) => (
-                <span key={n}>{n}</span>
-              ))}
-            </div>
-          </motion.div>
-        </section>
-        <section className="chapter">
-          <div className="copy">
-            <div className="kicker">Example preferences</div>
-            <h2>
-              Your food,
-              <br />
-              your rules.
-            </h2>
-            <div className="row layers">
-              {[
-                "Vegetarian",
-                "Jain-friendly",
-                "No peanuts",
-                "Under budget",
-                "Delivery deadline",
-              ].map((n) => (
-                <span key={n}>{n}</span>
-              ))}
-            </div>
-            <p>
-              Crave Shield checks your cart again before you confirm. Kitchen cross-contact can’t be
-              ruled out.
-            </p>
-            <Link href="/shield" className="btn solid">
-              <ShieldCheck size={18} /> Test the safeguards
-            </Link>
-          </div>
-        </section>
-      </div>
+          </section>
+        </div>
+      )}{" "}
       <Discovery />
-      <section className="chapter split darkband">
+      <section id="how" className="chapter split darkband">
         <div>
           <div className="kicker">How it works</div>
           <h2>
@@ -166,6 +171,10 @@ export default function Home() {
             </Link>
             <Link href="/together" className="tour">
               <Users /> Crave Together
+            </Link>
+            <Link href="/shield" className="tour">
+              <ShieldCheck />
+              Crave Shield
             </Link>
           </div>
         </div>

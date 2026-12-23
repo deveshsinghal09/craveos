@@ -67,3 +67,7 @@ Deployment target dev09ai/craveos is a public Docker Space. deploy/space/publish
 ## Local immersive frontend
 
 Local only. The local production preview was restarted on port 3000 with the API on 4000. Docker Desktop was unavailable so the local Chrome and Vitest runs used an isolated PostgreSQL instance under D:/CraveReview. Keep that directory private. It contains temporary database files and credentials. The existing root database configuration was left untouched. The production browser suite runs separately from Vitest. The prior catalogue-isolation MCP timeout still needs investigation. Keep the hero motion scoped to #journey and preserve static posters for reduced motion. See PROJECT_STATUS.md.
+
+## Local burger film
+
+When the optional Ember assets are present at build time, the homepage uses the supplied burger story in place of the paneer introduction. Keep the media ignored pending redistribution permission. Run node tools/ember.mjs before building to reproduce it. The diagram and restaurant viewer still use the original 3D renderer. The story is editorial content and never supplies policy or catalogue data.

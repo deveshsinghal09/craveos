@@ -103,3 +103,9 @@ Single local PerformanceObserver samples, no network throttling, Chrome software
 The first scroll regression test left part of the preceding section visible on mobile. Aligning via scrollIntoView also respected the sticky header scroll margin. The revised test scrolls to the actual section boundary and checks both category visibility and illustration exclusion.
 
 Production build, ESLint and TypeScript passed. Chrome had 17 passing checks and one duplicate tablet skip in the second full run, plus the two scroll assertions corrected above. All four story checks passed on the focused rerun, covering both previously failing assertions. Local preview restarted. No deployment or push.
+
+## Local Ember & Bun story
+
+The supplied MotionSites design is integrated into the Next.js homepage. Instead of loading third-party scripts in the browser, a local FFmpeg preparation step creates 295 frames for a bounded canvas cache with native scrolling. The film is pre-rendered. The original clips and derived media remain untracked pending redistribution permission. Menu links run real searches. Genie and authorization rules are unchanged.
+
+Reviewed Chrome captures at 1440 × 810, 768 × 1024 and 390 × 844. Moved the portrait title clear of the layers and separated the chicken label from the menu. Two Chrome assertions caught the middle dash stopping at 42 percent before the final label opacity settled. Changed its target to 47 percent. The rerun passed 21 checks with one duplicate tablet case skipped. Three timeline unit tests, lint, type checking and the production build passed. No physical phone or non-Chromium verification.

@@ -128,6 +128,11 @@ export default function Shell({ children }: { children: ReactNode }) {
         <>
           <header className="topline">
             <Brand />
+            {process.env.NEXT_PUBLIC_EMBER === "1" && (
+              <a className="kitchen" href="#journey" aria-label="Ember and Bun burger story">
+                Emb<span>e</span>r <span>&amp;</span> Bun
+              </a>
+            )}
             <nav>
               <Link href="/explore">Explore</Link>
               <a href="#how">How it works</a>

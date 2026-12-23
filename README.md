@@ -93,3 +93,9 @@ Run `pnpm db:migrate` before restarting the API. Migration 011 expires older inv
 ## Evaluating Genie
 
 See [the evaluation guide](docs/EVALUATION.md) for the disposable database, local CPU inference server, official sample conversations and seven verification layers. Use pnpm run eval for the live model and pnpm run eval --rules for the deterministic comparison. Run pnpm eval:adversarial for an overlapping security subset. Open [/evaluations](http://localhost:3000/evaluations) after a run. Only the sanitized summary is served. Keep original inputs and raw results local. [Failure analysis](docs/FAILURE_ANALYSIS.md) explains the local measurements and unresolved expectations.
+
+### Optional local burger film
+
+For the Ember & Bun illustration, run `node tools/ember.mjs` from the repository root with Node, curl and FFmpeg with libwebp installed. Restart the web dev server or rebuild the web app afterwards. The script downloads the supplied clips, two stills and fonts to the ignored `apps/web/public/ember` directory. It extracts 295 WebP frames. Without the prepared media the build selects the original paneer story. Check rights to the supplied films and stills before any public use.
+
+Visit the home page. Scroll or use the three stage buttons to move between the drop, labelled layers and line-up. Reduced motion skips the timed intro. The six burgers are illustrative. The menu link opens a live catalogue search, and the chat icon opens Genie. Neither places an order.

@@ -152,3 +152,8 @@ Frontend paths are under apps/web/app. Browser test paths are under tests/e2e.
 
 - Hero, lighting, motion boundaries and idle carousel rendering — apps/web/app/page.tsx, home.css, scene.tsx, visual.tsx and icon.svg. Verify with tests/e2e/story.spec.ts and product.spec.ts plus a WebGL scroll review.
 - Menu hierarchy, touch controls and loading stability — apps/web/app/catalog.tsx, globals.css, basket.tsx, basket.css, account/page.tsx and settings/page.tsx. Verify with tests/e2e/account.spec.ts, approval.spec.ts and genie.spec.ts plus browser quantity edits and layout shift observations.
+
+### Optional MotionSites story
+
+- Intro, reversible scroll, layer callouts, cheese hold and six-burger landing — apps/web/app/ember.tsx, ember.css and film.ts. Verify the clip boundaries with tests/unit/film.test.ts and navigation with tests/e2e/story.spec.ts.
+- Asset preparation and original hero fallback — tools/ember.mjs, apps/web/next.config.mjs, apps/web/app/page.tsx and shell.tsx. Run the optional preparation step in README before the browser suite.
