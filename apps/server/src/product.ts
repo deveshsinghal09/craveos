@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { evaluationReport } from "@craveos/contracts";
 import { liveRoutes } from "./modules/simulator/live.js";
 import { memoryRoutes } from "./modules/profiles/memory.js";
 import { z } from "zod";
@@ -10,6 +12,16 @@ import { sandbox } from "./modules/policies/sandbox.js";
 import type { Settings } from "./modules/policies/commerce.js";
 export function product(app: FastifyInstance, pool: Pool, secure: boolean, settings: Settings) {
   memoryRoutes(app, pool, secure);
+  app.get("/api/evaluations/latest", async (_, reply) => {
+    reply.header("Cache-Control", "no-store");
+    try {
+      const file = new URL("../../../evals/reports/dashboard.json", import.meta.url);
+      return { report: evaluationReport.parse(JSON.parse(await readFile(file, "utf8"))) };
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") return { report: null };
+      throw e;
+    }
+  });
   liveRoutes(app, pool, secure, settings);
   app.post(
     "/api/mcp/token",
