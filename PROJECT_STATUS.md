@@ -77,3 +77,9 @@ Final local checks passed for ESLint, strict TypeScript, Next production build, 
 Walkthrough finding — the first mixed-language test assumed two recommended items would fit a ₹400 cap. The quantity update did not succeed. The successful path now explicitly sets ₹1,000 using Hindi digits before the quantity request. Separate assertions retain the original ₹300 and ₹400 caps and cover rejection on overflow. No safety rule was relaxed.
 
 Physical microphone capture, audible output, unrestricted translation, live Gemini and public deployment remain unverified. Guided vocabulary and installed voices vary. Commerce uses the simulator. The first push, before the owner's stop instruction, published voice and the preceding local history. The subsequent work is local.
+
+## Phase 10 · local evaluation
+
+Completed a live local Qwen3-0.6B run through the Genie and MCP stack. All 40 official records were observed with valid model calls on the first turn. Task success rose from 18/40 to 35/40 after grounding filters and correcting dessert intent handling. No violations were observed by the implemented checks. The 95% goal remains unmet. Five cases have unresolved budget or catalogue conflicts. See docs/EVALUATION.md, docs/EVALUATION_RESULT.md and docs/FAILURE_ANALYSIS.md. Results apply only to the documented local model and fixed commerce clock. The test-only cookie bootstrap stays outside HTTP routes.
+
+ESLint, strict types and the production build passed. Vitest passed 121 tests. The overlapping adversarial subset passed 101. Two new browser checks initially exposed a dashboard schema error. After the schema fix, eight focused unit checks passed and Chrome passed 15 tests with one duplicate tablet check skipped. The dashboard requires the filesystem artifact. No public deployment, hosted inference or GitHub push in this phase.

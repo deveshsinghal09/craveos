@@ -116,3 +116,17 @@ Paths under agent and mcp are relative to apps/server/src/modules.
 | Hindi and Hinglish constraints and consent                                                            | modules/agent/{language,routes,intent}.ts                                                                                          | modules/agent/{language,chat}.test.ts                                         |
 | Named group meals, limited invitations, participant quantities, personal and shared caps, live status | migration 011_together.sql, modules/groups, product.ts, modules/simulator/live.ts, modules/mcp/extras.ts, apps/web/app/together    | modules/groups/groups.test.ts, tests/e2e/approval.spec.ts                     |
 | City weather and IST suggestions                                                                      | modules/catalogue/{weather,context,search}.ts, modules/agent/{ranking,engine,intent}.ts, modules/mcp/extras.ts, apps/web/app/genie | catalogue/weather.test.ts, agent/chat.test.ts, mcp/mcp.test.ts                |
+
+## Phase 10 verification map
+
+| Requirement                                       | Implementation                                                                                              | Verification                                                  |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Official 40 inputs, fresh identity and live agent | apps/server/src/evaluation/run.ts, modules/catalogue/dataset.ts, modules/mcp/tokens.ts                      | pnpm run eval, timestamped JSON and Markdown in evals/reports |
+| Metrics, costs, coverage, failures                | apps/server/src/evaluation/score.ts, docs/EVALUATION.md, docs/FAILURE_ANALYSIS.md                           | evaluation/score.test.ts, compare rules and model reports     |
+| Policy and adversarial coverage                   | tests/security/matrix.test.ts, modules/policies/shield.test.ts, rest.test.ts, modules/orders/orders.test.ts | pnpm test:policy, pnpm eval:adversarial                       |
+| Commerce isolation, confirmation and transport    | modules/orders, modules/mcp, modules/authentication                                                         | pnpm test:commerce, pnpm test:mcp, pnpm test:security         |
+| Concurrent group editing and authorization        | modules/groups/groups.test.ts                                                                               | pnpm test:groups                                              |
+| Agent grounding, substitutions and language       | modules/agent/ground.test.ts, chat.test.ts, language.test.ts                                                | pnpm test, model report for official inputs                   |
+| Projected dashboard and browser paths             | packages/contracts/src/evaluation.ts, apps/server/src/product.ts, apps/web/app/evaluations/page.tsx         | tests/e2e/evaluations.spec.ts, pnpm test:frontend             |
+
+Module paths above are relative to apps/server/src. Subset commands overlap and are excluded from the measured model success denominator.

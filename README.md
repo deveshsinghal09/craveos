@@ -89,3 +89,7 @@ Open Genie and select “Suggest something for right now” or ask “Suggest so
 ### Upgrading an existing local installation
 
 Run `pnpm db:migrate` before restarting the API. Migration 011 expires older invitation links. Hosts can select Renew invite and send a new link. Ask Genie “Show my group order” for a summary of the most recently created meal you belong to. Use Crave Together for changes and checkout.
+
+## Evaluating Genie
+
+See [the evaluation guide](docs/EVALUATION.md) for the disposable database, local CPU inference server, official sample conversations and seven verification layers. Use pnpm run eval for the live model and pnpm run eval --rules for the deterministic comparison. Run pnpm eval:adversarial for an overlapping security subset. Open [/evaluations](http://localhost:3000/evaluations) after a run. Only the sanitized summary is served. Keep original inputs and raw results local. [Failure analysis](docs/FAILURE_ANALYSIS.md) explains the local measurements and unresolved expectations.
