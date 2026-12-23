@@ -59,7 +59,7 @@ export function Basket({
     );
   const cap = c.effectiveBudgetPaise;
   return (
-    <div className="basket stack">
+    <div className="basket stack" aria-busy={busy}>
       {c.items.map((i) => (
         <div key={i.dishId} className="basketline">
           <Food name={i.name} />
@@ -74,7 +74,7 @@ export function Basket({
               >
                 <Minus size={15} />
               </button>
-              <span key={i.quantity} className="tick">
+              <span key={i.quantity} className="tick" role="status">
                 {i.quantity}
               </span>
               <button

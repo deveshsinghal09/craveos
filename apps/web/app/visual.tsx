@@ -57,6 +57,7 @@ export function Visual(props: SceneProps) {
           src="/food/paneer.webp"
           width={900}
           height={900}
+          unoptimized
           priority={props.story === true}
           className="poster"
         />
@@ -107,7 +108,9 @@ export function Viewer() {
             >
               <Visual kind="burger" angle={angle} zoom={zoom} step={layer ? 1 : 0} />
             </div>
-            <p>Illustrative burger, not this restaurant’s recipe. Drag to turn.</p>
+            <p>
+              Illustrative burger, not this restaurant’s recipe. <span>Drag to turn.</span>
+            </p>
             <div className="row">
               <button
                 className="icon"

@@ -67,6 +67,7 @@ export default function Account() {
   const path = usePathname();
   const [signup, setSignup] = useState(path === "/signup");
   const [message, setMessage] = useState("");
+  const [initializing, setInitializing] = useState(true);
   const [busy, setBusy] = useState(true);
   async function load() {
     const current = profile.parse(await request("profile"));
@@ -108,8 +109,14 @@ export default function Account() {
       } catch (e) {
         if (!(e instanceof Error && e.message === "401")) throw e;
       }
-    });
+    }).finally(() => setInitializing(false));
   }, []);
+  if (initializing)
+    return (
+      <main className="account profile-page">
+        <div className="shimmer" role="status" aria-label="Loading account" />
+      </main>
+    );
   return (
     <main className={user ? "account profile-page" : "account access-page"}>
       {!user && (

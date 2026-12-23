@@ -320,7 +320,6 @@ export function DishCard({
 }) {
   return (
     <article className="panel stack dishCard">
-      <Food name={d.name} />
       <div className="between">
         <strong>{money(d.pricePaise)}</strong>
         <span className="hint">
@@ -444,7 +443,7 @@ export function Menu({ id, town }: { id: string; town: string }) {
       {!value ? (
         <Wait error={error} />
       ) : dishes?.length ? (
-        <div className="tiles">
+        <div className="tiles menuList">
           {dishes.map((d) => (
             <DishCard key={d.id} d={d} available={value.available}>
               <label>

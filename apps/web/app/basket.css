@@ -53,3 +53,44 @@
   margin-bottom: 5px;
   color: var(--green);
 }
+
+.stepper button:last-child {
+  color: var(--danger);
+}
+.basket[aria-busy="true"] .stepper {
+  opacity: 0.65;
+  cursor: progress;
+}
+@media (pointer: coarse), (max-width: 800px) {
+  .basketline {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .basketline .food {
+    width: 44px;
+    height: 44px;
+  }
+  .basketline > div {
+    display: contents;
+  }
+  .basketline .food {
+    grid-row: 1/3;
+  }
+  .basketline > b {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .basketline .hint {
+    grid-column: 2/-1;
+  }
+  .stepper {
+    grid-column: 1/-1;
+  }
+  .stepper button {
+    width: 44px;
+    height: 44px;
+  }
+  .stepper button:last-child {
+    margin-left: auto;
+  }
+}

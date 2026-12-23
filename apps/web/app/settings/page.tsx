@@ -13,7 +13,7 @@ export default function Settings() {
           </div>
           <Theme />
         </section>
-        <Memory />
+
         <Link className="panel stack" href="/account">
           <h2>Food preferences ↗</h2>
           <p>Change your dietary profile, exclusions and default budget.</p>
@@ -22,6 +22,7 @@ export default function Settings() {
           <h2>Delivery addresses ↗</h2>
           <p>Manage locations for delivery estimates.</p>
         </Link>
+        <Memory />
       </div>
     </main>
   );
