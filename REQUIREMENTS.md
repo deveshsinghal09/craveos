@@ -134,3 +134,16 @@ Module paths above are relative to apps/server/src. Subset commands overlap and 
 Catalogue feasibility and plural quantities are verified in apps/server/src/evaluation/feasibility.test.ts and modules/agent/ground.test.ts plus chat.test.ts. See docs/EVALUATION_RERUN.md.
 
 Hugging Face demo packaging lives in deploy/space. Verify the isolated staging directory, Docker startup, the direct HTTPS app, evaluation token and MCP discovery. Remote verification remains pending.
+
+## Immersive frontend verification
+
+| Area                                       | Files                                                                                  | Verification                                   |
+| ------------------------------------------ | -------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Food GLB, scrolling and WebGL fallbacks    | tools/food_model.py, apps/web/app/{scene,visual,page}.tsx, home.css                    | Local Chrome renders, tests/e2e/story.spec.ts  |
+| Explore, menu and cart                     | catalog.tsx, basket.tsx, kit.tsx                                                       | story.spec.ts, genie.spec.ts                   |
+| Genie and responsive navigation            | genie/page.tsx, shell.tsx                                                              | genie.spec.ts, approval.spec.ts                |
+| Shield, tool latency and schema inspection | shield/page.tsx, connect/page.tsx, apps/server/src/modules/policies/sandbox.ts         | product.test.ts, product.spec.ts               |
+| Shared meal and city milestones            | together/page.tsx, orders/[id]/page.tsx                                                | approval.spec.ts, simulator tests              |
+| Real reports and case filters              | evaluations/page.tsx, apps/server/src/product.ts, packages/contracts/src/evaluation.ts | evaluations.spec.ts, needs final browser rerun |
+
+Frontend paths are under apps/web/app. Browser test paths are under tests/e2e.

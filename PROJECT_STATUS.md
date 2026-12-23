@@ -87,3 +87,9 @@ ESLint, strict types and the production build passed. Vitest passed 121 tests. T
 Follow-up at cad63c8 corrected plural biryani extraction and clarified unsuccessful searches. Lint, types and 27 targeted tests passed. All 40 Qwen cases ran again, with 35 passes and zero detected violations. Cases 5, 15, 20, 29 and 34 remain infeasible under the current catalogue and scorer.
 
 Hugging Face staging passed Python and Bash syntax checks and produced a 138-file upload folder. Publishing is blocked by read-only Hub access (403). Local Docker verification stopped when the Windows system drive filled. No Space was created.
+
+## Immersive frontend · local verification
+
+Implemented a stylized original GLB, sticky ingredient sequence, category wheel, marketplace filters, menu viewer, conversation controls, mobile dock, shared totals, simulator artwork, policy examples and artifact charts. No push or deployment. Local Chrome screenshots under D:/CraveReview include five before widths and intermediate pass1, pass2, layers, mobile, market and menu captures. First review adjusted the typography and accent. Second review changed lights and camera distance. Third review addressed menu filtering, mobile navigation and reduced motion. Final five-width visual checks and post-change Lighthouse, LCP, CLS and INP measurements are outstanding.
+
+Six targeted desktop and mobile Playwright checks passed against the development server before the final supporting page edits. ESLint and TypeScript passed. The first production build passed. Of 125 Vitest tests, 124 passed. The MCP malicious catalogue isolation case timed out at 30 seconds twice. Its assertions were preserved. The diagnostic rerun was blocked by automatic approval review. Subsequent sandbox builds compiled under Webpack but failed writing prerender output, while Turbopack was blocked on loopback. The final production browser run and live preview restart remain pending. No claims of full acceptance.

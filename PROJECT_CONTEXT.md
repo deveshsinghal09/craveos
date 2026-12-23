@@ -63,3 +63,7 @@ Read docs/EVALUATION.md and docs/FAILURE_ANALYSIS.md before interpreting the new
 The clean cad63c8 rerun reproduced 35/40. Preserve the five unresolved cases and original scoring criteria. Read docs/EVALUATION_RERUN.md for the latest run.
 
 Deployment target dev09ai/craveos is a public Docker Space. deploy/space/publish.py requires an authenticated write-capable account and refuses existing repositories. Confirm availability and verify startup, login and MCP before announcing a URL. The default database is ephemeral.
+
+## Local immersive frontend
+
+Local only. The production preview was stopped before testing. Docker Desktop was unavailable so the local Chrome and Vitest runs used an isolated PostgreSQL instance under D:/CraveReview. Keep that directory private. It contains temporary database files and credentials. The existing root database configuration was left untouched. Full verification still needs the catalogue-isolation MCP timeout investigated and the production browser suite rerun. See PROJECT_STATUS.md.

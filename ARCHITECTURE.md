@@ -68,3 +68,9 @@ Each named group has one restaurant, a separate cart and a host. The user sessio
 For edits, lock the group, member profiles and shared cart in one transaction. Apply the actor's absolute dish quantity, rebuild the aggregate with the shared cap and validate each member's own subtotal against their profile budget. Because this is a shared meal, all dishes must meet every member's diet and allergen restrictions. Only the host supplies the delivery address and confirms. Another member cannot inspect an individual order. A changed version invalidates checkout even if the lines later return to their old quantities.
 
 The existing SSE stream delivers membership-scoped group revision changes. Clients reload the authorized group view on updates and retain a polling fallback. Aliases identify contributors within the group. Delivery status comes from the shared order's persisted simulator events. The private Genie list_my_groups tool supplies IDs to view_group_order without exposing other participants' identifiers.
+
+## Local interactive frontend
+
+The marketing route and optional menu viewer share an original, layered GLB. Regenerate from the workspace root with Python and NumPy using tools/food_model.py. The pre-rendered WebP remains visible until the WebGL scene is ready. React Three Fiber and ScrollTrigger load in the client chunk. Intersection observers unmount hidden canvases. Device pixel ratio is capped for smaller displays. Network diagrams illustrate concepts. Delivery artwork selects milestones from simulator events and never reads GPS. Commerce decisions and approvals remain on the existing server paths.
+
+The Shield playground uses synthetic timestamps with the same confirmation classifier as order placement. A retry can retrieve the prior order but cannot authorize a duplicate. Evaluation Lab projects only validated regression counts and run time from the ignored adversarial report. No raw test details or credentials are served.
