@@ -154,7 +154,12 @@
   border: 1px solid var(--line);
   box-shadow: 0 6px 20px #11171308;
 }
-.genie form input {
+.genie form textarea {
+  font: inherit;
+  resize: none;
+  field-sizing: content;
+  max-height: 120px;
+  min-height: 44px;
   flex: 1;
   min-width: 0;
   padding: 10px;

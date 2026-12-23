@@ -110,7 +110,7 @@ export function Food({ name }: { name: string }) {
     ? "dosa"
     : /seafood|fish|prawn/i.test(name)
       ? "seafood"
-      : /dessert|ice cream|cake|sweet|gulab|kulfi/i.test(name)
+      : /dessert|ice cream|cake|sweet|gulab|kulfi|rasmalai|chikki|custard|brownie/i.test(name)
         ? "dessert"
         : /healthy|salad|greens/i.test(name)
           ? "greens"

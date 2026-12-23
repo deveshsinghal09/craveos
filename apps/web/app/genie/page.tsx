@@ -1,4 +1,7 @@
 "use client";
+import { createPortal } from "react-dom";
+import { History, SquarePen } from "lucide-react";
+import { profile } from "@craveos/contracts";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUp, Check, ChefHat, MapPin, ShieldCheck, Square, ShoppingBag } from "lucide-react";
@@ -43,6 +46,11 @@ const suggestions = [
 ];
 export default function Genie() {
   const live = useLive();
+  const person = useData("profile", profile.parse).value;
+  const [history, openHistory] = useState(false),
+    [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => setSlot(document.getElementById("threadSlot")), []);
+
   const latest = live?.orders[0];
   const [mobile, isMobile] = useState(false),
     [drawer, setDrawer] = useState(false),
@@ -192,6 +200,27 @@ export default function Genie() {
       cancel.current = null;
     }
   }
+  const cut =
+    chat?.messages.reduce(
+      (i, m, k) => (m.role === "user" && m.content === "Start over" ? k + 2 : i),
+      0,
+    ) ?? 0;
+  const recent = chat?.messages.slice(cut) ?? [];
+  const thread = chat && (
+    <div className="threadTools">
+      <button
+        disabled={busy || !!quote || !recent.length}
+        className="chip"
+        title="Keep your cart, budget, diet and allergens. Reset taste and timing."
+        onClick={() => void send("Start over")}
+      >
+        <SquarePen size={16} /> New conversation
+      </button>
+      <button className="chip" onClick={() => openHistory(true)}>
+        <History size={16} /> Recent messages
+      </button>
+    </div>
+  );
   const receipt = (
     <aside className="cartSide">
       <div className="receipt">
@@ -284,6 +313,19 @@ export default function Genie() {
   );
   return (
     <main className="genie">
+      {slot && !mobile && createPortal(thread, slot)}
+      {history && chat && (
+        <Modal title="Conversation history" close={() => openHistory(false)}>
+          <p className="hint">
+            Last 40 messages. Starting over keeps your cart, budget, diet and allergy limits.
+          </p>
+          {chat.messages.map((m, i) => (
+            <p className="historyRow" key={i}>
+              <strong>{m.role === "user" ? "You" : "Genie"}</strong> {m.content}
+            </p>
+          ))}
+        </Modal>
+      )}
       <div className="desk">
         <section className="dialog">
           <div className="heading">
@@ -298,6 +340,7 @@ export default function Genie() {
               </button>
             )}
           </div>
+          {mobile && thread}
           {chat && (
             <div className="filters">
               <button
@@ -313,7 +356,16 @@ export default function Genie() {
               >
                 {cap ? "Budget " + price(cap) : "+ Budget"}
               </button>
-              <Link href="/account">{state?.limits.diet ?? "Diet & allergens"} ↗</Link>
+              <Link href="/account">
+                {state?.limits.diet ?? person?.diet ?? "Diet & allergens"} · Safety ↗
+              </Link>
+              {[...new Set([...(person?.allergens ?? []), ...(state?.limits.allergens ?? [])])].map(
+                (a) => (
+                  <Link key={a} href="/account" title="Manage safety preferences">
+                    No {a.replace("_", " ")} ↗
+                  </Link>
+                ),
+              )}
               <button
                 disabled={busy}
                 onClick={() =>
@@ -339,10 +391,16 @@ export default function Genie() {
             </div>
           )}
           <div className="scroll" ref={log} role="log" aria-label="Conversation">
-            {chat && !chat.messages.length && !request && (
+            {chat && !recent.length && !request && (
               <div className="welcome">
+                <div className="orb" aria-hidden="true">
+                  <ChefHat />
+                </div>
                 <h2>What sounds good?</h2>
-                <p>Tell me what you like, what to avoid and how much to spend.</p>
+                <p>
+                  {person ? "Hi " + person.displayName + " in " + person.city + ". " : ""}Tell me
+                  what you like, what to avoid and how much to spend.
+                </p>
                 {suggestions.map((s) => (
                   <button key={s} onClick={() => void send(s)}>
                     {s}
@@ -350,7 +408,7 @@ export default function Genie() {
                 ))}
               </div>
             )}
-            {chat?.messages.map((m, i) => (
+            {recent.map((m, i) => (
               <p key={i} className={m.role}>
                 {m.content}
               </p>
@@ -378,6 +436,9 @@ export default function Genie() {
             )}
             {!chat && notice && (
               <div className="welcome">
+                <div className="orb" aria-hidden="true">
+                  <ChefHat />
+                </div>
                 <h2>What sounds good?</h2>
                 <p>Find meals matched to your preferences.</p>
                 <Link className="btn primary" href="/signup">
@@ -454,7 +515,14 @@ export default function Genie() {
               if (!busy) void send(draft, spoken);
             }}
           >
-            <input
+            <textarea
+              rows={1}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  e.currentTarget.form?.requestSubmit();
+                }
+              }}
               aria-label="Message Genie"
               autoComplete="off"
               maxLength={1000}

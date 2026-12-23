@@ -154,6 +154,7 @@ export default function Shell({ children }: { children: ReactNode }) {
           <aside className="rail">
             <Brand />
             {nav}
+            <div id="threadSlot" />
             <div className="row mt-auto">
               <Theme />
               <span className="hint">Appearance</span>
@@ -166,6 +167,16 @@ export default function Shell({ children }: { children: ReactNode }) {
               {menu}
             </div>
           </header>
+          {path !== "/genie" && (
+            <nav className="dock" aria-label="Quick navigation">
+              {items.slice(0, 4).map(([href, label, Icon]) => (
+                <Link key={href} aria-current={path === href ? "page" : undefined} href={href}>
+                  <Icon size={18} />
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          )}
           <div id="content" tabIndex={-1} className={path === "/genie" ? "chatspace" : "canvas"}>
             <LiveProvider>{children}</LiveProvider>
           </div>

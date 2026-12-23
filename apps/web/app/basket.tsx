@@ -74,7 +74,9 @@ export function Basket({
               >
                 <Minus size={15} />
               </button>
-              {i.quantity}
+              <span key={i.quantity} className="tick">
+                {i.quantity}
+              </span>
               <button
                 aria-label={"Increase " + i.name}
                 disabled={busy || locked || i.quantity >= 99}
@@ -102,7 +104,10 @@ export function Basket({
           Fees <span>{money(0)}</span>
         </p>
         <h3 className="between my-3">
-          Total <span>{money(c.totalPaise)}</span>
+          Total{" "}
+          <span aria-live="polite" className="tick" key={c.totalPaise}>
+            {money(c.totalPaise)}
+          </span>
         </h3>
         {cap != null ? (
           <>

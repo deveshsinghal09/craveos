@@ -155,7 +155,11 @@ export default function Voice({
             {active ? <MicOff size={15} /> : <Mic size={15} />}
             {active ? "Cancel recording" : "Dictate message"}
           </button>
-          {active && <span role="status">Listening…</span>}
+          {active && (
+            <span role="status" className="listening">
+              Listening…
+            </span>
+          )}
         </>
       ) : (
         <span>Dictation unavailable · Type instead</span>
