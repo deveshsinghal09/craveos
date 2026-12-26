@@ -39,3 +39,43 @@ jobs:
       # Separate processes keep per-IP counters independent across browser projects.
       - run: pnpm exec playwright test --project=desktop --workers=1
       - run: pnpm exec playwright test --project=mobile --workers=1
+  space:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build the public Space staging directory
+        run: |
+          stage=$(python3 deploy/space/stage.py)
+          docker build -t craveos-space:ci "$stage"
+      - name: Test migration, seed, readiness and MCP through Next
+        run: |
+          set -eu
+          export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          export DATABASE_URL="postgresql://postgres:$POSTGRES_PASSWORD@127.0.0.1:5432/postgres"
+          docker run -d --name qa-db -e POSTGRES_PASSWORD postgres:17-alpine
+          trap 'docker stop qa-space qa-db || true' EXIT
+          for attempt in {1..30}; do
+            if docker exec qa-db pg_isready -h 127.0.0.1 -U postgres; then break; fi
+            sleep 1
+          done
+          docker run -d --name qa-space --network container:qa-db -e DATABASE_URL craveos-space:ci
+          for attempt in {1..60}; do
+            if docker exec qa-space curl -fs http://127.0.0.1:7860/ready; then break; fi
+            if [ "$(docker inspect --format '{{.State.Running}}' qa-space)" != true ]; then
+              docker logs qa-space
+              exit 1
+            fi
+            sleep 1
+          done
+          for path in /ready /health / /explore /genie; do
+            docker exec qa-space curl -fs -o /dev/null "http://127.0.0.1:7860$path"
+          done
+          test "$(docker exec qa-db psql -U postgres -Atc 'select count(*) from restaurants')" = 120
+          test "$(docker exec qa-db psql -U postgres -Atc 'select count(*) from dishes')" = 3000
+          docker exec qa-space mkdir -p docs
+          docker exec qa-space node apps/server/tools-list.mjs --space
+          docker exec qa-space node -e "if(require('./docs/MCP_TOOLS.json').length < 8) process.exit(1)"

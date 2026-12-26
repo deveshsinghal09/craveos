@@ -1,7 +1,9 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { writeFile } from "node:fs/promises";
-const base = "http://127.0.0.1:4000";
+const base = globalThis.process.argv.includes("--space")
+  ? "http://127.0.0.1:7860"
+  : "http://127.0.0.1:4000";
 const response = await globalThis.fetch(base + "/api/eval/token", {
   method: "POST",
   headers: { "content-type": "application/json" },
