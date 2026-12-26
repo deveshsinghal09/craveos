@@ -2,16 +2,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
+import { DeliveryAddress } from "../../delivery-address";
 import { Food, Wait } from "../../kit";
 import { Button } from "@craveos/ui";
-import {
-  cartView,
-  geniePreview,
-  orderView,
-  savedAddress,
-  type Address,
-  type Cart,
-} from "@craveos/contracts";
+import { cartView, geniePreview, orderView, type Cart } from "@craveos/contracts";
 
 const amount = (paise: number) => "₹" + (paise / 100).toFixed(2);
 async function send(path: string, body?: object) {
@@ -30,8 +24,6 @@ async function send(path: string, body?: object) {
 }
 export default function Checkout() {
   const [cart, setCart] = useState<Cart>();
-  const [addresses, setAddresses] = useState<Address[]>([]);
-  const [addressId, setAddress] = useState("");
   const [preview, setPreview] = useState<ReturnType<typeof geniePreview.parse>>();
   const [order, setOrder] = useState<string>();
   const [extra, setExtra] = useState(false);
@@ -39,9 +31,8 @@ export default function Checkout() {
   const [message, setMessage] = useState("");
   async function load() {
     try {
-      const [basket, list] = await Promise.all([send("cart"), send("addresses")]);
+      const basket = await send("cart");
       setCart(cartView.parse(basket));
-      setAddresses(savedAddress.array().parse(list));
     } catch (error) {
       setMessage(
         error instanceof Error && error.message === "401"
@@ -53,7 +44,7 @@ export default function Checkout() {
   useEffect(() => {
     void load();
   }, []);
-  async function review() {
+  async function review(addressId: string) {
     setBusy(true);
     setExtra(false);
     setMessage("");
@@ -200,27 +191,8 @@ export default function Checkout() {
                 <p role="alert">
                   Checkout paused. Check restaurant hours, item prices and your saved preferences.
                 </p>
-              ) : !addresses.length ? (
-                <Link href="/account" className="underline">
-                  Add a delivery address
-                </Link>
               ) : (
-                <>
-                  <label>
-                    Deliver to
-                    <select value={addressId} onChange={(e) => setAddress(e.target.value)}>
-                      <option value="">Choose a saved address</option>
-                      {addresses.map((a) => (
-                        <option key={a.id} value={a.id}>
-                          {a.label} · {a.addressLine}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <Button disabled={!addressId || busy} onClick={review}>
-                    Review order
-                  </Button>
-                </>
+                <DeliveryAddress disabled={busy} onReview={review} />
               )}
             </div>
           )}

@@ -139,3 +139,5 @@ After hours, optional context.later is informational only. Never copy it into an
 Customer chat shows brief progress only. Source links are on the temperature and Explore timestamp. Server activity events remain available.
 
 Delivery status labels use plain language. Keep the simulation disclosure at final order approval.
+
+Leaflet uses the current results page and actual restaurant coordinates. Distance filtering reuses the commerce API. Only an explicit browser location request or selected address changes the origin. New orders snapshot restaurant coordinates, old orders retain the city illustration. Group and personal checkout share DeliveryAddress.

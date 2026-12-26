@@ -126,3 +126,11 @@ For the local animation, place the cleaned GIF and open-frame still at `apps/web
 ### Google and email sign-in
 
 The password form remains available for existing accounts. [Configure Supabase Auth](docs/SUPABASE.md) to enable Google sign-in and passwordless email for Gmail or other addresses. Use the same method on return visits. Local password profiles are separate.
+
+## Maps and checkout
+
+In Explore, choose Show map for pins on the current results page (up to 50). Pick a city to see all matching venues there. Select a saved address or use browser location to sort nearest first and filter within 2, 5, 10 or 20 km. Distances are straight-line estimates. Directions opens OpenStreetMap with the catalogue destination only. These coordinates are competition data, not verified storefront addresses.
+
+Add an item at an open restaurant and choose Checkout, or use Order together to start a shared meal. Save a street address with a map pin or use a saved address. Review and explicitly confirm the order. Only the host checks out a group. No payment or physical delivery occurs. Tracking interpolates between the saved endpoints during the simulator’s out-for-delivery stage. Earlier orders without a recorded origin keep their original timeline.
+
+Leaflet loads [OpenStreetMap tiles](https://operations.osmfoundation.org/policies/tiles/) directly in the browser. Map requests disclose the viewed area to the tile service. No key is needed for local testing. Use HTTPS outside localhost for browser location access.

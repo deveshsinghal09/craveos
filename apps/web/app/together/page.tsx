@@ -1,17 +1,11 @@
 "use client";
 import Link from "next/link";
+import { DeliveryAddress } from "../delivery-address";
 import { Tiffin } from "./tiffin";
 import "./together.css";
 import { useProfile, useLive } from "../live";
 import { useState, useEffect, useRef } from "react";
-import {
-  menuPage,
-  restaurantsPage,
-  savedAddress,
-  previewView,
-  orderView,
-  type Cart,
-} from "@craveos/contracts";
+import { menuPage, restaurantsPage, previewView, orderView, type Cart } from "@craveos/contracts";
 import { useRouter } from "next/navigation";
 
 import { api, notify, problem, Wait, useData, money } from "../kit";
@@ -34,6 +28,7 @@ type Group = {
   version: number;
   memberCount: number;
   completed: boolean;
+  available: boolean;
   totalPaise: number;
   items: Cart["items"];
 };
@@ -100,7 +95,7 @@ function Editor({ id, group: g, reload }: { id: string; group: Group; reload: ()
       )
     : null;
   const menu = useData("restaurants/" + g.restaurantId + "/menu?limit=50", menuPage.parse);
-  const addresses = useData("addresses", (v) => savedAddress.array().parse(v));
+
   const [quote, set] = useState<ReturnType<typeof previewView.parse>>(),
     [busy, wait] = useState(false),
     [high, approve] = useState(false);
@@ -134,6 +129,11 @@ function Editor({ id, group: g, reload }: { id: string; group: Group; reload: ()
         router.push("/orders/" + order.id);
       }
     } catch (e) {
+      if (action === "approve") {
+        set(undefined);
+        approve(false);
+        reload();
+      }
       notify(problem(e));
     } finally {
       wait(false);
@@ -223,6 +223,7 @@ function Editor({ id, group: g, reload }: { id: string; group: Group; reload: ()
             {quote.delivery.addressLine} · {quote.estimatedEtaMinutes} min est. ·{" "}
             {money(quote.totalPaise)}
           </p>
+          <p>Confirm by {new Date(quote.expiresAt).toLocaleTimeString()}.</p>
           {g.version !== quote.cartVersion && (
             <p role="alert">The group cart changed. Review it again.</p>
           )}
@@ -235,6 +236,8 @@ function Editor({ id, group: g, reload }: { id: string; group: Group; reload: ()
           <button
             disabled={
               busy ||
+              !g.available ||
+              g.blocked ||
               g.version !== quote.cartVersion ||
               (quote.requiresHighValueConfirmation && !high)
             }
@@ -249,6 +252,20 @@ function Editor({ id, group: g, reload }: { id: string; group: Group; reload: ()
         </>
       ) : (
         <>
+          {g.items.length > 0 &&
+            (g.owner ? (
+              !g.available ? (
+                <p>Checkout opens when the restaurant reopens.</p>
+              ) : (
+                <DeliveryAddress
+                  group
+                  disabled={busy || g.blocked}
+                  onReview={(addressId) => void run("review", { addressId })}
+                />
+              )
+            ) : (
+              <p>Only the host can place the group order.</p>
+            ))}
           {!menu.value ? (
             <Wait error={menu.error} />
           ) : !menu.value.available ? (
@@ -289,30 +306,6 @@ function Editor({ id, group: g, reload }: { id: string; group: Group; reload: ()
               </button>
             </form>
           )}
-          {g.owner &&
-            g.items.length > 0 &&
-            (addresses.value?.length ? (
-              <form
-                className="row"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void run("review", { addressId: new FormData(e.currentTarget).get("address") });
-                }}
-              >
-                <select aria-label="Group delivery address" required name="address">
-                  {addresses.value.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.label} · {a.city}
-                    </option>
-                  ))}
-                </select>
-                <button disabled={busy} className="btn primary">
-                  Review group order
-                </button>
-              </form>
-            ) : (
-              <p>Save a delivery address in your account to review.</p>
-            ))}
         </>
       )}
     </section>
@@ -321,10 +314,12 @@ function Editor({ id, group: g, reload }: { id: string; group: Group; reload: ()
 export default function Together() {
   const groups = useData("groups", (v) => v as { id: string; name: string }[]);
   const restaurants = useData("restaurants?limit=50", restaurantsPage.parse);
+  const [preferred, prefer] = useState("");
   const [incoming, setIncoming] = useState("");
   const [joining, setJoining] = useState(false);
   const table = useRef<HTMLElement>(null);
   useEffect(() => {
+    prefer(new URLSearchParams(location.search).get("restaurant") ?? "");
     const value = location.hash.slice(1);
     if (/^[-a-f0-9]{36}\.[a-zA-Z0-9_-]{43}$/.test(value)) {
       setIncoming(value);
@@ -447,7 +442,14 @@ export default function Together() {
                     <>
                       <label>
                         Open restaurant
-                        <select name="restaurant" className="field">
+                        <select
+                          name="restaurant"
+                          className="field"
+                          key={preferred}
+                          required
+                          defaultValue={preferred}
+                        >
+                          <option value="">Choose a restaurant</option>
                           {restaurants.value.items.map((r) => (
                             <option key={r.id} value={r.id}>
                               {r.name}

@@ -235,3 +235,5 @@ After-hours weather responses now explain closures with an informational idea wh
 Removed the customer steps panel and standalone weather credit. Lint, types, production build and six desktop/mobile tests passed.
 
 Removed repetitive simulated delivery labels. Eight desktop and mobile checks passed alongside lint, types and build.
+
+Checked 120 live location pairs across six cities against the official CSV. Map tiles loaded at widths 1440 and 390. Lint, typecheck, web build and ten browser tests passed. Checkout tests used an isolated open fixture for desktop and mobile, including the desktop host and participant flow. The original MCP isolation test exceeded 30 seconds once. All 12 catalogue, orders, groups and MCP tests passed on the dedicated test database with unchanged timeouts. Directions URLs verified, external routing untested.

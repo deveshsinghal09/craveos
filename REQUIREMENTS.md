@@ -221,3 +221,5 @@ Weather after hours — contracts/commerce.ts, catalogue/context.ts, agent/engin
 G1 customer presentation update — genie/page.tsx, timeline.tsx and genie.css remove the expandable trace by request. weather-picks.tsx links the timestamp. tests/e2e/account.spec.ts and genie.spec.ts check chat copy.
 
 Customer delivery copy in basket, Genie, checkout, orders, Together and live notifications. See tests/e2e/approval.spec.ts and genie.spec.ts.
+
+Restaurant map and nearby discovery in apps/web/app/catalog.tsx, map.tsx, locate.tsx and map.css. Coordinate snapshots in packages/contracts/src/commerce.ts and server orders/service.ts. Order progress in orders/[id]/page.tsx. Shared delivery-address.tsx supports genie/checkout and together. Verified in tests/e2e/maps.spec.ts, approval.spec.ts and orders.test.ts.

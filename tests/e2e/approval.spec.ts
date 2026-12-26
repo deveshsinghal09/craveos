@@ -38,18 +38,10 @@ test("Genie requires a separate high-value check and explicit browser placement"
         })
       ).status(),
     ).toBe(201);
-    expect(
-      (
-        await post("addresses", {
-          label: "Home",
-          addressLine: "Test lane",
-          city: "Delhi",
-          lat: 28,
-          lng: 77,
-        })
-      ).status(),
-    ).toBe(201);
-    expect((await post("cart/items", { dishId, quantity: 2 })).status()).toBe(200);
+    await page.goto("/menu/" + rid + "?city=Delhi");
+    await page.getByRole("button", { name: "Add to cart" }).click();
+    await expect(page.getByRole("link", { name: "Checkout ↗" })).toBeVisible();
+    await page.getByRole("button", { name: "Add to cart" }).click();
     await page.goto("/");
     await expect(page.getByRole("link", { name: "Account", exact: true })).toBeVisible();
     const cart = page.locator("header .g-cart");
@@ -65,7 +57,17 @@ test("Genie requires a separate high-value check and explicit browser placement"
     await drawer.getByRole("link", { name: /Review order/ }).click();
     await expect(page).toHaveURL(/genie\/checkout/);
     await expect(page.locator("main")).not.toContainText(/simulated delivery/i);
-    await page.getByLabel("Deliver to").selectOption({ index: 1 });
+    await page.getByLabel("Street address").fill("Test lane");
+    const picker = page.getByRole("region", { name: "Choose delivery pin" });
+    await expect(picker.locator(".leaflet-map-pane")).toHaveCount(1);
+    await picker.click();
+    await page.getByRole("button", { name: "Save delivery address" }).click();
+    await expect(page.getByLabel("Deliver to")).not.toHaveValue("");
+    await page.goto("/explore");
+    await page.getByLabel("Distance from saved address").selectOption({ index: 1 });
+    await expect(page.getByLabel("Sort", { exact: true })).toHaveValue("distance");
+    await expect(page.locator(".venue").first()).toContainText("km");
+    await page.goto("/genie/checkout");
     await page.getByRole("button", { name: "Review order" }).click();
     const approve = page.getByRole("button", { name: /Place simulated order/ });
     await expect(approve).toBeDisabled();
@@ -73,6 +75,7 @@ test("Genie requires a separate high-value check and explicit browser placement"
     await approve.click();
     await expect(page.getByRole("heading", { name: "Order placed" })).toBeVisible();
     await page.getByRole("link", { name: /Track delivery/ }).click();
+    await expect(page.locator(".cravePin.rider")).toBeVisible();
     await expect(page.getByText(/Live updates/)).toBeVisible({ timeout: 9000 });
     await expect(page.getByRole("link", { name: /← Order history/ })).toBeVisible();
     await expect(page.locator("main")).not.toContainText(/simulated delivery/i);
@@ -93,7 +96,9 @@ test("Genie requires a separate high-value check and explicit browser placement"
           },
         });
         expect(signup.status()).toBe(201);
-        await page.goto("/together");
+        await page.goto("/menu/" + rid + "?city=Delhi");
+        await page.getByRole("link", { name: "Order together" }).click();
+        await expect(page.getByLabel("Open restaurant")).toHaveValue(rid);
         await expect(page.locator(".tiffin-frame")).toBeVisible();
         await page.getByLabel("Group name").fill("Friday lunch");
         await page.getByRole("button", { name: "Join friends" }).click();
@@ -111,11 +116,13 @@ test("Genie requires a separate high-value check and explicit browser placement"
         await guest.getByRole("button", { name: "Join group" }).click();
         await guest.getByRole("button", { name: "Set my quantity" }).click();
         await expect(guest.getByText("2 in this group")).toBeVisible();
+        await expect(guest.getByRole("button", { name: "Review group order" })).toHaveCount(0);
         await page.getByRole("button", { name: "Review group order" }).click({ timeout: 12000 });
         await page.getByRole("button", { name: "Place simulated order" }).click();
+        await expect(page.locator(".cravePin.rider")).toBeVisible();
         await expect(guest.getByText(/Group order ·/)).toBeVisible({ timeout: 8500 });
         await expect(page.getByRole("link", { name: /← Order history/ })).toBeVisible();
-    await expect(page.locator("main")).not.toContainText(/simulated delivery/i);
+        await expect(page.locator("main")).not.toContainText(/simulated delivery/i);
       } finally {
         await guest.close();
         await db.pool.query("DELETE FROM users WHERE email=$1", [email]);
