@@ -1,4 +1,5 @@
 "use client";
+import { foodLabel } from "../kit";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import "./account.css";
 import { Mail, Eye, EyeOff } from "lucide-react";
@@ -49,7 +50,9 @@ function Personal({ user }: { user: Profile | null }) {
           Diet
           <select name="diet" defaultValue={user?.diet}>
             {diet.options.map((d) => (
-              <option key={d}>{d}</option>
+              <option key={d} value={d}>
+                {foodLabel(d)}
+              </option>
             ))}
           </select>
         </label>
@@ -117,7 +120,7 @@ export default function Account() {
               : code === "401"
                 ? user
                   ? "Your session expired. Sign in again."
-                  : "Email or password is incorrect. Try again or create an account."
+                  : "Email or password is incorrect. Try again."
                 : code === "429"
                   ? "Too many attempts. Try again in a minute."
                   : code === "409"
@@ -220,8 +223,7 @@ export default function Account() {
           <p>Choose your delivery city and diet.</p>
         ) : target ? (
           <p role="status">
-            Open the email link in this browser within 10 minutes, or enter the code from your
-            email.
+            Within 10 minutes, open the link in this browser or enter the code we emailed you.
           </p>
         ) : null}
         {!user && external && !target && mode !== "setup" && (
@@ -336,7 +338,7 @@ export default function Account() {
                   await load();
                   if (!signup && path === "/login") router.replace("/genie");
                 },
-                signup ? "Add your allergens, budget and address below." : "",
+                signup ? "Add your allergies, budget and address." : "",
               );
             }}
           >
@@ -377,7 +379,7 @@ export default function Account() {
                 setMessage("");
               }}
             >
-              {signup ? "Already registered? Sign in" : "Create an account"}
+              {signup ? "Already have an account? Sign in" : "Create an account"}
             </button>
           </form>
         ) : (

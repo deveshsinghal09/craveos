@@ -57,7 +57,11 @@ export default function Track() {
     <main className="max-w-3xl mx-auto stack">
       <Link href="/orders">← Order history</Link>
       <Title
-        tag={"Simulated delivery · " + t.simulationRate + "×"}
+        tag={
+          t.simulationRate === 1
+            ? "Simulated delivery"
+            : "Simulated delivery · " + t.simulationRate + "× speed"
+        }
         title={
           state === "OUT_FOR_DELIVERY"
             ? "Out for delivery"
@@ -69,7 +73,12 @@ export default function Track() {
       <section className="panel stack" aria-live="polite">
         <div className="between">
           <h2>Order timeline</h2>
-          <span className="hint">{new Date(o.createdAt).toLocaleString()}</span>
+          <span className="hint">
+            {new Date(o.createdAt).toLocaleString("en-IN", {
+              dateStyle: "medium",
+              timeStyle: "short",
+            })}
+          </span>
         </div>
         {state !== "CANCELLED" && (
           <>

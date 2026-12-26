@@ -61,7 +61,7 @@ test("Genie requires a separate high-value check and explicit browser placement"
     await expect(cart).toContainText("[1]");
     await drawer.getByRole("button", { name: "Increase Test meal" }).click();
     await expect(cart).toContainText("[2]");
-    await drawer.getByRole("link", { name: /Review checkout/ }).click();
+    await drawer.getByRole("link", { name: /Review order/ }).click();
     await expect(page).toHaveURL(/genie\/checkout/);
     await page.getByLabel("Deliver to").selectOption({ index: 1 });
     await page.getByRole("button", { name: "Review order" }).click();

@@ -101,3 +101,7 @@ The API exchanges PKCE and OTP proofs directly with the configured Supabase proj
 ## Customer storefront
 
 Keep developer destinations out of shared navigation, both footers and the food story. The server checks CRAVEOS_INTERNAL_TOOLS for the two diagnostic routes and Shield examples at request time. Only the private walkthrough and test server should enable it. Customer errors are mapped in kit.tsx. Keep raw exception messages and tool payloads out of the UI. Preserve simulated-delivery and illustrative food disclosures. The address form supports optional device location with a manual fallback. Phone authentication stays removed.
+
+## Customer copy and route maintenance
+
+Keep diet and allergen codes in request values and use foodLabel for customer text. Show spending summaries and favourite selectors only when the corresponding data exists. The three authentication entry routes reuse the account component. Keep login callbacks and onboarding links intact. The public food files include dynamically selected fallbacks and story images. Check courses.ts, store.tsx, kit.tsx, scene.tsx and browser tests before pruning them. Active fonts are DM Sans and Fraunces. Internal tools require a private deployment with restricted access. The environment switch controls availability and does not authenticate administrators.

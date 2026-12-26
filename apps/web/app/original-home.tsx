@@ -29,16 +29,11 @@ export default function Home() {
                 <i /> Genie · Food ordering assistant
               </div>
               <h1>
-                Cravings,
+                What’s
                 <br />
-                meet
-                <br />
-                <span>intelligence.</span>
+                for <span>dinner?</span>
               </h1>
-              <p>
-                Tell Genie what you crave. Compare dishes that fit your diet and budget, then review
-                every item before you order.
-              </p>
+              <p>Find dishes that fit your diet and budget with Genie.</p>
               <div className="row">
                 <Link className="btn primary" href="/genie">
                   Start ordering <ArrowUpRight size={19} />
@@ -53,10 +48,7 @@ export default function Home() {
             <motion.div className="copy" initial={{ opacity: 0.8 }} whileInView={{ opacity: 1 }}>
               <div className="kicker">Inside the stack · Illustration</div>
               <h2>Every ingredient matters.</h2>
-              <p>
-                Take a closer look at the layers. In a real order, Genie checks the menu’s listed
-                ingredients and allergens against your profile.
-              </p>
+              <p>Genie checks the allergens listed on the menu against your profile.</p>
               <div className="row layers">
                 {["Brioche", "Chutney", "Onion", "Tomato", "Paneer", "Greens"].map((n) => (
                   <span key={n}>{n}</span>
@@ -98,17 +90,8 @@ export default function Home() {
       <section id="how" className="chapter split darkband">
         <div>
           <div className="kicker">How it works</div>
-          <h2>
-            Ask Genie.
-            <br />
-            Review it.
-            <br />
-            You decide.
-          </h2>
-          <p>
-            Type or dictate your order in English, Hindi or Hinglish. Invite friends to build a
-            shared cart.
-          </p>
+          <h2>Order by voice or text</h2>
+          <p>Genie understands English, Hindi and Hinglish.</p>
           <div className="row">
             <Link className="btn primary" href="/genie">
               <AudioLines /> Open Genie
@@ -138,7 +121,7 @@ export default function Home() {
               </motion.span>
             ))}
           </div>
-          <p>Review eligible dishes → add your choice to the cart → approve the exact total.</p>
+          <p>Choose your dishes and review the total before you confirm.</p>
         </div>
       </section>
       <section className="chapter split">
@@ -159,7 +142,7 @@ export default function Home() {
             <br />
             on your terms.
           </h2>
-          <p>Your cravings. Your rules. Any assistant.</p>
+
           <Link href="/genie" className="btn primary">
             Start ordering <ArrowUpRight />
           </Link>

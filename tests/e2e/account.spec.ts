@@ -8,6 +8,12 @@ test("registers, saves preferences and signs out", async ({ page }) => {
   await page.getByLabel("Password").fill(randomUUID());
   await page.getByLabel("Display name").fill("Test diner");
   await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByLabel("Default budget")).toBeVisible();
+  await page.goto("/settings");
+  await expect(page.getByLabel("Preferred cuisine")).toBeVisible();
+  await expect(page.getByLabel("Usual dish")).toHaveCount(0);
+  await expect(page.locator("main")).not.toContainText(/Average (total|order)|No history yet/);
+  await page.getByRole("link", { name: /Food preferences/ }).click();
   await page.getByLabel("Default budget").fill("500");
   await page.getByLabel("peanut").check();
   await page.getByText("Save preferences").click();

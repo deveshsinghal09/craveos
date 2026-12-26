@@ -139,14 +139,14 @@ export function Basket({
           <p role="alert">{policyMessage(c.blocked)}</p>
         ) : (
           <>
-            <p>Saved diet and listed allergens checked.</p>
+            <p>Diet and listed allergens checked.</p>
             <p>{c.available ? "Restaurant open" : "Restaurant unavailable"}</p>
           </>
         )}
-        <small>Kitchen cross-contact is unknown.</small>
+        <small>Cross-contact is possible.</small>
       </div>
       {c.pricesChanged && (
-        <p role="alert">Menu prices changed. Remove and add affected items again.</p>
+        <p role="alert">Prices changed. Remove and re-add items with new prices.</p>
       )}
       {review ? (
         <button
@@ -158,7 +158,7 @@ export function Basket({
         </button>
       ) : c.available && !c.blocked && !c.pricesChanged ? (
         <Link className="btn solid" href="/genie/checkout">
-          Review checkout ↗
+          Review order ↗
         </Link>
       ) : null}
       <small className="hint">Illustrative images · Simulated delivery</small>

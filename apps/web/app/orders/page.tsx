@@ -21,7 +21,7 @@ export default function History() {
         <div className="panel emptyHistory">
           <Courier />
           <h2>No orders yet.</h2>
-          <p>Once you approve an order, its progress will appear here.</p>
+
           <Link className="btn primary" href="/genie">
             Find a meal with Genie ↗
           </Link>
@@ -35,7 +35,12 @@ export default function History() {
                 <h3 className="my-3">
                   {o.snapshot?.items.map((i) => i.name).join(", ") || "View order details"}
                 </h3>
-                <p className="hint">{new Date(o.createdAt).toLocaleString()}</p>
+                <p className="hint">
+                  {new Date(o.createdAt).toLocaleString("en-IN", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
+                </p>
               </div>
               <strong>{money(o.totalPaise)} ↗</strong>
             </Link>

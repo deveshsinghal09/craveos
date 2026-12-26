@@ -27,7 +27,7 @@ export function Discovery() {
           <br />
           flavour?
         </h2>
-        <p>Pick a craving to explore dishes in your city. Photos are illustrative.</p>
+        <p>Photos are illustrative.</p>
         <div className="row flavours">
           {categories.map((name, k) => (
             <button

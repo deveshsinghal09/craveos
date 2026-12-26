@@ -88,7 +88,7 @@ export default function Checkout() {
     } catch (e) {
       if (e instanceof Error && ["400", "401", "403", "404", "409"].includes(e.message)) {
         setPreview(undefined);
-        setMessage("Approval expired or the order changed. Review the latest cart.");
+        setMessage("Time ran out or your order changed. Review your cart again.");
         await load();
       } else setMessage("We couldn’t confirm the result. Check your orders before trying again.");
     } finally {
@@ -167,7 +167,7 @@ export default function Checkout() {
                 {preview.delivery.addressLine}, {preview.delivery.city}
               </p>
               <p>
-                Estimated arrival in {preview.estimatedEtaMinutes} minutes. Review expires at{" "}
+                Estimated delivery in {preview.estimatedEtaMinutes} min. Confirm by{" "}
                 {new Date(preview.expiresAt).toLocaleTimeString()}.
               </p>
               {preview.requiresHighValueConfirmation && (
@@ -177,7 +177,7 @@ export default function Checkout() {
                     checked={extra}
                     onChange={(e) => setExtra(e.target.checked)}
                   />{" "}
-                  I separately approve spending more than ₹2,000.
+                  I approve this order over ₹2,000.
                 </label>
               )}
               <Button

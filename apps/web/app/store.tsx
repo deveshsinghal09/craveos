@@ -21,7 +21,7 @@ const features = [
           film: "burger",
           caption: "Illustrative burger",
           label: "Paneer special",
-          text: "Love paneer? Try it charred in a tandoor or simmered in a rich tomato gravy.",
+          text: "Try paneer tikka or a creamy paneer curry.",
           cta: "Explore paneer dishes",
           link: "/explore?q=Paneer",
           bg: "#f9dd79",
@@ -34,7 +34,7 @@ const features = [
     film: hasPlate ? "dosa-plate" : undefined,
     caption: hasPlate ? "Illustrative dosa" : undefined,
     label: "South Indian",
-    text: "Crisp edges, a soft potato centre and a little of every chutney.",
+    text: "Try a crisp masala dosa with chutney.",
     cta: "Explore South Indian",
     link: "/explore?q=South%20Indian",
     bg: hasPlate ? "#e2edb3" : "#b2f9e9",
@@ -43,7 +43,7 @@ const features = [
     name: "One table, one cart",
     art: "street",
     label: "Crave Together",
-    text: "Share an invitation, choose your own dishes and review the total together.",
+    text: "Invite friends to add their dishes to one cart.",
     cta: "Start a group order",
     link: "/together",
     bg: "#a2ed86",
@@ -52,17 +52,17 @@ const features = [
     name: "Save room for dessert",
     art: "dessert",
     label: "Something sweet",
-    text: "From a warm gulab jamun to a cold scoop of kulfi, find a sweet finish nearby.",
+    text: "Find gulab jamun, kulfi and more nearby.",
     cta: "Find desserts",
     link: "/explore?q=Desserts",
     bg: "#f7c5aa",
   },
 ] as const;
 const facts = [
-  "Tell Genie your budget once. It checks the entire cart, even when you ask for one more.",
-  "Changing a dish after your preview means you’ll need to review the new total before ordering.",
-  "In a shared cart, everyone chooses their own food. Only the host can confirm the order.",
-  "Crave Shield checks listed allergens. For cross-contact questions, contact the kitchen.",
+  "Your budget applies to the whole cart.",
+  "If you change your cart, review the new total before you order.",
+  "Everyone can add dishes. Only the host can place the order.",
+  "We check listed allergens. Ask the kitchen about cross-contact.",
 ];
 const dishes = [
   ["Curry", "North Indian"],
@@ -334,7 +334,7 @@ function Facts() {
             ))}
           </div>
           <Link className="g-btn" href="/explore">
-            Browse every cuisine
+            Browse cuisines
           </Link>
         </div>
         <a href={"/explore?q=" + encodeURIComponent(dish[1])}>
@@ -418,27 +418,19 @@ export default function Store() {
             <Bowl />
           </div>
           <h2>
-            Food you love,
-            <br />
-            <span>on your terms.</span>
+            How to <span>order</span>
           </h2>
           <div className="g-grow">
             <article>
               <Hamper />
               <strong>BUILD YOUR ORDER</strong>
-              <p>
-                Tell Genie your budget, what you love and what to leave out. Review the dishes
-                before adding them.
-              </p>
+              <p>Tell Genie what you’re craving and how much you’d like to spend.</p>
               <Link href="/shield">See how Crave Shield works ↗</Link>
             </article>
             <article>
               <Courier />
-              <strong>REVIEW BEFORE DELIVERY</strong>
-              <p>
-                Check the address and total, then confirm. Follow your simulated delivery from
-                kitchen to doorstep.
-              </p>
+              <strong>REVIEW YOUR ORDER</strong>
+              <p>Check your address and total, then confirm your simulated order.</p>
               <Link href="/orders">Track an order ↗</Link>
             </article>
           </div>
@@ -451,7 +443,7 @@ export default function Store() {
         <section className="g-hero g-trees">
           <Photo name="street" />
           <div>
-            <h2>Good food is better together.</h2>
+            <h2>Order with friends.</h2>
             <Link href="/together" className="g-btn">
               Start a group order
             </Link>

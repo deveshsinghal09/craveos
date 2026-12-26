@@ -1,5 +1,6 @@
 "use client";
 
+import { foodLabel } from "../kit";
 import { History, SquarePen } from "lucide-react";
 
 import { useEffect, useRef, useState } from "react";
@@ -287,7 +288,7 @@ export default function Genie() {
             >
               <Check size={18} />
               {high
-                ? "Approve high value order"
+                ? "Approve order over ₹2,000"
                 : quote.requiresHighValueConfirmation
                   ? "Confirm total"
                   : "Place simulated order"}
@@ -308,9 +309,7 @@ export default function Genie() {
     <main className="genie">
       {history && chat && (
         <Modal title="Conversation history" close={() => openHistory(false)}>
-          <p className="hint">
-            Last 40 messages. Starting over keeps your cart, budget, diet and allergy limits.
-          </p>
+          <p className="hint">Starting over keeps your cart, budget, diet and allergies.</p>
           {chat.messages.map((m, i) => (
             <p className="historyRow" key={i}>
               <strong>{m.role === "user" ? "You" : "Genie"}</strong> {m.content}
@@ -350,7 +349,7 @@ export default function Genie() {
                 {cap ? "Budget " + price(cap) : "+ Budget"}
               </button>
               <Link href="/account">
-                {state?.limits.diet ?? person?.diet ?? "Diet & allergens"} · Safety ↗
+                {foodLabel(state?.limits.diet ?? person?.diet ?? "Diet & allergens")} · Safety ↗
               </Link>
               {[...new Set([...(person?.allergens ?? []), ...(state?.limits.allergens ?? [])])].map(
                 (a) => (
@@ -507,9 +506,7 @@ export default function Genie() {
                 disabled={busy || !chat}
               />
               {spoken && (
-                <small>
-                  Review your transcript before sending. Use the checkout button to approve.
-                </small>
+                <small>Check your message before sending. Confirm orders at checkout.</small>
               )}
               <form
                 onSubmit={(e) => {

@@ -239,7 +239,7 @@ function Navigation({ path }: { path: string }) {
               </>
             ) : (
               <div className="g-empty">
-                <p>Sign in to see your cart and review your order.</p>
+                <p>Sign in to see your cart.</p>
                 <Link href="/login" className="btn primary">
                   Sign in
                 </Link>
@@ -330,13 +330,13 @@ export function Title({
   children,
 }: {
   title: string;
-  tag: string;
+  tag?: string | undefined;
   children?: ReactNode;
 }) {
   return (
     <header className="between title">
       <div>
-        <span className="eyebrow">{tag}</span>
+        {tag && <span className="eyebrow">{tag}</span>}
         <h1>{title}</h1>
       </div>
       {children}

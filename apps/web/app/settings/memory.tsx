@@ -10,7 +10,9 @@ export default function Memory() {
   async function change(form?: HTMLFormElement) {
     if (
       !form &&
-      !confirm("Forget previous order preferences? Receipts and safety settings stay unchanged.")
+      !confirm(
+        "Clear food preferences? Your receipts, diet and allergy settings will stay the same.",
+      )
     )
       return;
     lock(true);
@@ -26,7 +28,7 @@ export default function Memory() {
       set(
         tasteMemory.parse(await api("memory", form ? "POST" : "DELETE", form ? values : undefined)),
       );
-      notify(form ? "Preferences saved" : "Memory cleared");
+      notify(form ? "Preferences saved" : "Preferences cleared");
     } catch (e) {
       notify(problem(e));
     } finally {
@@ -48,33 +50,42 @@ export default function Memory() {
           ? "Based on your recent orders. Cancelled orders are excluded."
           : "Choose your favourites or let Genie learn from future orders."}
       </p>
-      <p>
-        Typical spice {m.spice ?? "—"} / 5 · Average total{" "}
-        {m.spendPaise === null ? "—" : money(m.spendPaise)}
-      </p>
+      {(m.spice != null || m.spendPaise != null) && (
+        <p>
+          {[
+            m.spice != null && "Usual spice level " + m.spice + "/5",
+            m.spendPaise != null && "Average order " + money(m.spendPaise),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      )}
       {(
         [
           ["dishId", "Usual dish", m.dishes],
-          ["restaurantId", "Favorite restaurant", m.restaurants],
+          ["restaurantId", "Favourite restaurant", m.restaurants],
           ["addressId", "Preferred address", m.addresses],
         ] as const
-      ).map(([key, title, list]) => (
-        <label key={key}>
-          {title}
-          <select className="field" name={key} defaultValue={p[key] ?? ""}>
-            <option value="">Automatic {list[0]?.name}</option>
-            {list.map((i) => (
-              <option value={i.id} key={i.id}>
-                {i.name} ({i.count})
-              </option>
-            ))}
-          </select>
-        </label>
-      ))}
-      <p className="hint">
-        Cuisines ·{" "}
-        {m.cuisines.map((i) => i.name + " (" + i.count + ")").join(", ") || "No history yet"}
-      </p>
+      ).map(([key, title, list]) =>
+        !list.length && !p[key] ? null : (
+          <label key={key}>
+            {title}
+            <select className="field" name={key} defaultValue={p[key] ?? ""}>
+              <option value="">Automatic {list[0]?.name}</option>
+              {list.map((i) => (
+                <option value={i.id} key={i.id}>
+                  {i.name} ({i.count})
+                </option>
+              ))}
+            </select>
+          </label>
+        ),
+      )}
+      {m.cuisines.length > 0 && (
+        <p className="hint">
+          Cuisines · {m.cuisines.map((i) => i.name + " (" + i.count + ")").join(", ")}
+        </p>
+      )}
       <label>
         Preferred cuisine
         <input className="field" maxLength={100} name="cuisine" defaultValue={p.cuisine} />
@@ -91,7 +102,7 @@ export default function Memory() {
         />
       </label>
       <label>
-        Preferred spend in ₹
+        Usual spend (₹)
         <input
           className="field"
           type="number"
@@ -102,14 +113,14 @@ export default function Memory() {
         />
       </label>
       <p className="hint">
-        Leave fields blank to use your order history. Clearing preferences keeps your receipts.
+        Genie uses your order history for blank fields. Clearing preferences keeps your receipts.
       </p>
       <div className="row">
         <button disabled={busy} className="btn primary">
           Save preferences
         </button>
         <button disabled={busy} type="button" className="btn" onClick={() => void change()}>
-          Clear memory
+          Clear preferences
         </button>
       </div>
     </form>

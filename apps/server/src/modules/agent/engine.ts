@@ -165,9 +165,7 @@ export async function run(
     const amount = plan.budget * 100;
     if (originalBudget != null && originalBudget !== amount && !access.budget)
       return ask(
-        "Your spending cap is " +
-          money(originalBudget) +
-          ". Would you like to explicitly set a new budget?",
+        "Your spending cap is " + money(originalBudget) + ". Would you like to change your budget?",
       );
     if (cart.totalPaise > amount && plan.action === "budget") {
       limits.budgetPaise = amount;
@@ -246,7 +244,7 @@ export async function run(
     ) {
       s.pending = pending;
       phase("AWAITING_HIGH_VALUE_APPROVAL");
-      return "This order exceeds ₹2,000. Please approve the high value order separately.";
+      return "This order is over ₹2,000. Please approve the total separately.";
     }
     if (!access.approve) return ask("Please review the current cart before approving.");
     await verify(cart.items.map((i) => i.dishId));
@@ -384,9 +382,9 @@ export async function run(
   const first = candidates.find((d) => d.id === memory.choices.dishId) ?? candidates[0];
 
   const last = memory.dishes.find((d) => d.id === memory.last[0]);
-  if (similar && !last) return ask("I have no remembered order. Which cuisine should I look for?");
+  if (similar && !last) return ask("I couldn’t find a past order. Which cuisine would you like?");
   if (usual && !first) delete s.choice;
-  if (usual && !first) return ask("I couldn’t identify one usual dish. Which dish would you like?");
+  if (usual && !first) return ask("Which dish do you usually order?");
   const useChoice = (plan.action === "add" || plan.action === "quantity") && !plan.dish;
   if (useChoice && !selected) return ask("Which dish would you like to add?");
   if (plan.action === "quantity" && !plan.quantity) return ask("How many would you like?");
@@ -466,7 +464,7 @@ export async function run(
   s.choice = best;
   return ask(
     (regular && first
-      ? "You ordered this in " + first.count + " remembered order(s). "
+      ? "You’ve ordered this " + (first.count === 1 ? "once" : first.count + " times") + ". "
       : similar && last
         ? "Compared with your last order (spice " + last.spice + "/5). "
         : "") +

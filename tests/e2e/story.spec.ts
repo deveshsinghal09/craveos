@@ -13,7 +13,7 @@ test("supports category discovery without WebGL and keeps menu search accessible
   await expect(page.locator(".venue").first()).toContainText("Desserts");
   await page.locator(".venue").first().click();
   await page.getByRole("searchbox", { name: "Search this menu" }).fill("unavailable xyz");
-  await expect(page.getByText("No eligible dishes match.", { exact: false })).toBeVisible();
+  await expect(page.getByText("No dishes found.", { exact: false })).toBeVisible();
   await page.getByRole("searchbox", { name: "Search this menu" }).clear();
   await expect(page.locator(".dishCard").first()).toBeVisible();
 });

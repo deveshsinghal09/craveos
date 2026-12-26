@@ -4,6 +4,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { Hamper, Courier } from "./illustrations";
 import { X } from "lucide-react";
+export function foodLabel(value: string) {
+  const labels: Record<string, string> = {
+    veg: "Vegetarian",
+    nonveg: "Non-vegetarian",
+    jain: "Jain",
+    eggetarian: "Eggetarian",
+    egg: "Egg",
+  };
+  return labels[value] ?? value.replaceAll("_", " ");
+}
 export const money = (n: number) =>
   "₹" + (n / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 class CustomerError extends Error {}
@@ -13,8 +23,8 @@ const reasons = new Map<string, string>(
     ADDRESS_REQUIRED: "Choose a delivery address first.",
     APPROVAL_REQUIRED: "Review your cart before confirming.",
     BUDGET_CHANGE_REQUIRES_APPROVAL: "Confirm the new budget before continuing.",
-    BUDGET_EXCEEDED: "This would exceed your budget. Try a smaller portion or another dish.",
-    CANCELLATION_CLOSED: "Preparation has started. This order can no longer be cancelled.",
+    BUDGET_EXCEEDED: "That’s over budget. Try fewer items or a different dish.",
+    CANCELLATION_CLOSED: "The kitchen has started cooking. It’s too late to cancel.",
     CITY_MISMATCH: "Choose a restaurant in your delivery city.",
     CONFIRM_CART_REPLACEMENT: "Review your cart before switching restaurants.",
     CONFIRM_HIGH_VALUE: "Confirm the higher total to continue.",
@@ -22,7 +32,7 @@ const reasons = new Map<string, string>(
     CONFIRMATION_NOT_FOUND: "Review your cart again before ordering.",
     CONSTRAINT_CONFLICT: "Try a different dish or delivery time.",
     DIET_OR_ALLERGEN_CONFLICT:
-      "A dish conflicts with your diet or allergen preferences. Choose another dish.",
+      "This dish doesn’t match your diet or allergy settings. Choose another.",
     DISH_NOT_FOUND: "This dish is no longer available.",
     EMPTY_CART: "Add a dish before checking out.",
     GROUP_NOT_FOUND: "This group is unavailable. Ask the host for a new invitation.",
@@ -33,7 +43,7 @@ const reasons = new Map<string, string>(
     PREVIEW_CHANGED: "Your order changed. Review the new details before confirming.",
     PRICE_CHANGED: "A price changed. Remove and add the affected dish again.",
     QUANTITY_LIMIT: "Choose a smaller quantity.",
-    RESTAURANT_CLOSED: "This restaurant is closed. Try another restaurant or come back later.",
+    RESTAURANT_CLOSED: "This restaurant is closed. Choose another or try later.",
     RESTAURANT_NOT_FOUND: "We couldn’t find that restaurant. Try a different search.",
     STALE_CART: "Your cart changed. Check the latest items and try again.",
     STALE_CONVERSATION: "Your conversation changed. Refresh to see the latest messages.",
@@ -47,9 +57,7 @@ export function policyMessage(
   return typeof code === "string" ? (reasons.get(code) ?? fallback) : fallback;
 }
 export const problem = (e: unknown) =>
-  e instanceof CustomerError
-    ? e.message
-    : "Something went wrong. Check your connection and try again.";
+  e instanceof CustomerError ? e.message : "Something went wrong. Please try again.";
 function responseError(status: number, code: unknown) {
   if (status === 401) return "Sign in to continue.";
   if (status === 429) return "Please wait a minute before trying again.";
@@ -120,15 +128,9 @@ export function Wait({
 }) {
   if (area && error === "Sign in to continue.") {
     const titles = {
-      cart: [
-        "What’s in your cart?",
-        "Sign in to review dishes, check your budget and choose a delivery address.",
-      ],
-      orders: [
-        "From kitchen to doorstep",
-        "Sign in to see your past orders and follow a simulated delivery.",
-      ],
-      memory: ["Your usual, remembered", "Sign in to see, edit or clear your taste preferences."],
+      cart: ["Your cart", "Sign in to check your items and delivery address."],
+      orders: ["Track your orders", "Sign in to track simulated deliveries and see past orders."],
+      memory: ["Your favourites", "Sign in to manage your food preferences."],
     } as const;
     const [title, description] = titles[area];
     return (

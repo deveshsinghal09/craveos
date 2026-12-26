@@ -170,7 +170,7 @@ function Editor({ id, group: g, reload }: { id: string; group: Group; reload: ()
       <div className="personal">
         <span>Your share</span>
         <strong>{personal === null ? "Review required" : money(personal)}</strong>
-        {me?.budget && <small>Personal cap {money(me.budget * 100)}</small>}
+        {me?.budget && <small>My spending limit {money(me.budget * 100)}</small>}
       </div>
       {g.budgetPaise && (
         <progress
@@ -209,7 +209,7 @@ function Editor({ id, group: g, reload }: { id: string; group: Group; reload: ()
           </p>
         ))}
       </details>
-      <h3>Combined basket</h3>
+      <h3>Group cart</h3>
       {g.items.map((i) => (
         <p key={i.dishId} className="between">
           {i.quantity} × {i.name}
@@ -224,7 +224,7 @@ function Editor({ id, group: g, reload }: { id: string; group: Group; reload: ()
             {money(quote.totalPaise)}
           </p>
           {g.version !== quote.cartVersion && (
-            <p role="alert">The basket changed. Review the latest items.</p>
+            <p role="alert">The group cart changed. Review it again.</p>
           )}
           {quote.requiresHighValueConfirmation && (
             <label>
@@ -273,7 +273,7 @@ function Editor({ id, group: g, reload }: { id: string; group: Group; reload: ()
                 </select>
               </label>
               <label>
-                My quantity (zero removes my contribution)
+                My quantity (set to 0 to remove)
                 <input
                   name="qty"
                   className="field"
@@ -460,7 +460,7 @@ export default function Together() {
                       </button>
                     </>
                   ) : (
-                    <p>No eligible restaurants open in your city.</p>
+                    <p>No matching restaurants are open in your city.</p>
                   )}
                 </form>
                 <form
@@ -537,12 +537,12 @@ export default function Together() {
           <p>Pick one restaurant and a single delivery address for the group.</p>
         </div>
         <div>
-          <h2>Every preference</h2>
-          <p>Everyone’s dietary and allergen limits apply to the whole cart.</p>
+          <h2>Diet and allergies</h2>
+          <p>All dishes must meet everyone’s dietary and allergy needs.</p>
         </div>
         <div>
           <h2>One checkout</h2>
-          <p>Only the host can review and confirm the final simulated order.</p>
+          <p>Only the host can confirm the simulated order.</p>
         </div>
       </section>
     </main>

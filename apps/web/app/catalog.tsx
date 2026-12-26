@@ -1,4 +1,5 @@
 "use client";
+import { foodLabel } from "./kit";
 import { useState, useEffect } from "react";
 import { useProfile } from "./live";
 import Link from "next/link";
@@ -98,10 +99,7 @@ export function Explore() {
   const { value, error } = useData("restaurants?" + params, restaurantsPage.parse);
   return (
     <main className="stack market">
-      <Title
-        title="Explore restaurants"
-        tag={person ? "Welcome, " + person.displayName + " · " + person.city : "Find a meal"}
-      >
+      <Title title="Explore restaurants" tag={person?.city}>
         <Link className="btn solid" href="/cart">
           <ShoppingBag size={17} />
           Your cart
@@ -203,7 +201,9 @@ export function Explore() {
         </select>
       </div>
       <details className="exclusions">
-        <summary>Exclude listed allergens {filters.allergens?.replaceAll(",", " · ")}</summary>
+        <summary>
+          Exclude listed allergens {filters.allergens?.split(",").map(foodLabel).join(" · ")}
+        </summary>
         <div className="row">
           {allergen.options.map((a) => {
             const avoid = new Set(filters.allergens?.split(",").filter(Boolean));
@@ -246,9 +246,11 @@ export function Explore() {
             go(1);
           }}
         >
-          <option value="">All compatible diets</option>
+          <option value="">Any compatible diet</option>
           {diet.options.map((c) => (
-            <option key={c}>{c}</option>
+            <option key={c} value={c}>
+              {foodLabel(c)}
+            </option>
           ))}
         </select>
         <select
@@ -275,7 +277,8 @@ export function Explore() {
         </button>
       </div>
       <p className="hint">
-        {illustration} Estimates use city centres. {!person && "Sign in to apply your profile."}
+        {illustration} Delivery estimates are for the city centre.{" "}
+        {!person && "Sign in to use your preferences."}
       </p>
       {!value ? (
         <Wait error={error} />
@@ -284,7 +287,7 @@ export function Explore() {
           <p role="status" className="resultHeading">
             {value.total
               ? value.total + (value.total === 1 ? " match" : " matches")
-              : "No matches. Try another dish or adjust your filters."}
+              : "No results. Try another dish or change your filters."}
           </p>
           <div className="tiles">
             {value.items.map((r) => (
@@ -330,11 +333,13 @@ export function DishCard({
       </div>
       <h3>{d.name}</h3>
       <span>
-        {d.vegType} {d.jainFriendly ? "· Jain-friendly" : ""} · Spice {d.spiceLevel}/5
+        {foodLabel(d.vegType)} {d.jainFriendly ? "· Jain-friendly" : ""} · Spice {d.spiceLevel}/5
       </span>
       <span className="hint">
-        {d.allergens.length ? "Contains " + d.allergens.join(", ") : "No allergens listed"} ·
-        {d.prepMinutes} min prep · Cross-contact unknown
+        {d.allergens.length
+          ? "Contains " + d.allergens.map(foodLabel).join(", ")
+          : "No allergens listed"}{" "}
+        ·{d.prepMinutes} min prep · Cross-contact is possible
       </span>
       {available ? children : <strong>Closed</strong>}
     </article>
@@ -466,7 +471,7 @@ export function Menu({ id, town }: { id: string; town: string }) {
           ))}
         </div>
       ) : (
-        <p>No eligible dishes match. Try another search or category.</p>
+        <p>No dishes found. Try another search or category.</p>
       )}
     </main>
   );
