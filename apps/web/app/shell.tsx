@@ -18,7 +18,8 @@ import {
   Sun,
   UserRound,
 } from "lucide-react";
-import { Modal } from "./kit";
+import { cartView } from "@craveos/contracts";
+import { Modal, useData } from "./kit";
 import "./shell.css";
 const items = [
   ["/genie", "Genie", Sparkles],
@@ -35,23 +36,8 @@ const items = [
 export function Brand() {
   return (
     <Link className="wordmark" href="/">
-      <svg width="39" height="39" viewBox="0 0 40 40" aria-hidden="true">
-        <rect width="40" height="40" rx="13" fill="#d9fa78" />
-        <path
-          d="M7 18h26a13 13 0 0 1-26 0M18 16C18 9 24 6 30 7c0 6-5 9-12 9M16 16c-4 0-7-3-7-7 5 0 7 3 7 7"
-          fill="#111713"
-        />
-        <path
-          d="M14 22q5 8 12 0"
-          fill="none"
-          stroke="#d9fa78"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-      </svg>
-      <span>
-        CraveOS<small>Powered by Twiggy</small>
-      </span>
+      <span className="brandType">CraveOS</span>
+      <small>Powered by Twiggy</small>
     </Link>
   );
 }
@@ -82,6 +68,15 @@ export function Theme() {
     </button>
   );
 }
+function CartLink() {
+  const { value } = useData("cart", cartView.parse, 15000);
+  const quantity = value?.items.reduce((sum, item) => sum + item.quantity, 0);
+  return (
+    <Link href="/cart" className="cartPill">
+      Cart {quantity !== undefined && <span>[{quantity}]</span>}
+    </Link>
+  );
+}
 function AccountLink() {
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
@@ -106,9 +101,18 @@ function AccountLink() {
     };
   }, []);
   return (
-    <Link className="signin" href={signedIn ? "/account" : "/login"}>
-      {signedIn ? "Account" : "Sign in"}
-    </Link>
+    <>
+      <Link className="signin" href={signedIn ? "/account" : "/login"}>
+        {signedIn ? "Account" : "Sign in"}
+      </Link>
+      {signedIn ? (
+        <CartLink />
+      ) : (
+        <Link className="cartPill" href="/cart">
+          Cart
+        </Link>
+      )}
+    </>
   );
 }
 export default function Shell({ children }: { children: ReactNode }) {
@@ -157,11 +161,6 @@ export default function Shell({ children }: { children: ReactNode }) {
         <>
           <header className="topline">
             <Brand />
-            {process.env.NEXT_PUBLIC_EMBER === "1" && (
-              <a className="kitchen" href="#journey" aria-label="Ember and Bun burger story">
-                Emb<span>e</span>r <span>&amp;</span> Bun
-              </a>
-            )}
             <nav>
               <Link href="/explore">Explore</Link>
               <a href="#how">How it works</a>
@@ -171,9 +170,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             <div className="row">
               <Theme />
               <AccountLink />
-              <Link className="btn primary" href="/genie">
-                Start ordering
-              </Link>
+
               {menu}
             </div>
           </header>

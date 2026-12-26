@@ -277,7 +277,7 @@ export function Explore() {
         </button>
       </div>
       <p className="hint">
-        {illustration} Estimates use city centres. Sign in to apply your profile.
+        {illustration} Estimates use city centres. {!person && "Sign in to apply your profile."}
       </p>
       {!value ? (
         <Wait error={error} />

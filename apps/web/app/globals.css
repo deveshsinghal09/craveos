@@ -5,34 +5,34 @@
   --color-sea: var(--green);
   --color-paper: var(--paper);
   --color-mint: var(--soft);
-  --color-papaya: #d9fa78;
-  --font-sans: "Inter Variable", sans-serif;
-  --font-display: "Plus Jakarta Sans Variable", sans-serif;
+  --color-papaya: #d1e030;
+  --font-sans: "DM Sans Variable", sans-serif;
+  --font-display: "Fraunces Variable", sans-serif;
 }
 :root {
-  --forest: #101611;
+  --forest: #343c26;
   --paprika: #ff7940;
   --speed: 190ms;
-  --radius: 14px;
-  --shadow: 0 18px 48px #10161112;
+  --radius: 19px;
+  --shadow: 0 18px 48px #343c2612;
   --mono: ui-monospace, Consolas, monospace;
-  --lime: #d9fa78;
-  --cream: #f6f5ee;
+  --lime: #d1e030;
+  --cream: #f8eadf;
   --emerald: #278c68;
   --amber: #e6a23c;
   --paper: var(--cream);
   --fg: var(--forest);
-  --green: #146748;
-  --card: white;
-  --soft: #e8efdf;
-  --line: #daddd3;
-  --muted: #565f58;
+  --green: #435622;
+  --card: #fff8ef;
+  --soft: #ecebc9;
+  --line: #aaa88f;
+  --muted: #595747;
   --danger: #9d301e;
 }
 html[data-theme="dark"] {
   color-scheme: dark;
   --paper: #111713;
-  --fg: #f6f5ee;
+  --fg: #f8eadf;
   --green: #91dfb9;
   --card: #1c241f;
   --soft: #29372b;
@@ -44,15 +44,15 @@ body {
   background: var(--paper);
   color: var(--fg);
   font:
-    15px/1.55 "Inter Variable",
+    15px/1.55 "DM Sans Variable",
     sans-serif;
 }
 h1,
 h2,
 h3,
 .display {
-  font-family: "Plus Jakarta Sans Variable", sans-serif;
-  font-weight: 800;
+  font-family: "Fraunces Variable", sans-serif;
+  font-weight: 480;
   line-height: 1.13;
   letter-spacing: -0.035em;
   word-spacing: 0.03em;
@@ -326,8 +326,8 @@ dialog::backdrop {
   grid-template-columns: minmax(0, 38%) 1fr;
   gap: 4%;
   padding: 4%;
-  background: #101611;
-  color: #f6f5ee;
+  background: #343c26;
+  color: #f8eadf;
   border-radius: var(--radius);
 }
 .diagram .chip {
@@ -336,7 +336,7 @@ dialog::backdrop {
   border-color: #415042;
 }
 .diagram .chip[aria-pressed="true"] {
-  color: #101611;
+  color: #343c26;
   background: var(--lime);
 }
 .diagram .row {
@@ -373,7 +373,7 @@ dialog::backdrop {
 }
 .searchBar {
   background:
-    linear-gradient(90deg, #101611 24%, #101611db 55%, #10161144),
+    linear-gradient(90deg, #343c26 24%, #343c26db 55%, #343c2644),
     url(/food/curry.jpg) right 48% / cover;
   color: #fff;
   border-radius: 18px;
@@ -385,7 +385,7 @@ dialog::backdrop {
   text-transform: uppercase;
   font: 600 13px var(--mono);
   margin-bottom: 18px;
-  color: #d9fa78;
+  color: #d1e030;
 }
 .searchBar form {
   max-width: 680px;
@@ -405,7 +405,7 @@ dialog::backdrop {
 }
 .categoryRail button {
   flex: none;
-  background: #101611ca;
+  background: #343c26ca;
   border: 1px solid #ffffff80;
   border-radius: 40px;
   padding: 8px 14px;
@@ -424,7 +424,7 @@ dialog::backdrop {
 }
 .resultHeading {
   font:
-    700 1.3rem "Plus Jakarta Sans Variable",
+    700 1.3rem "Fraunces Variable",
     sans-serif;
 }
 .exclusions summary {
@@ -441,7 +441,7 @@ dialog::backdrop {
   position: absolute;
   left: 12px;
   bottom: 10px;
-  background: #101611ed;
+  background: #343c26ed;
   color: white;
   padding: 6px 10px;
   border-radius: 8px;
@@ -507,8 +507,8 @@ dialog::backdrop {
   width: 74px;
   height: 74px;
   margin: 0 auto 24px;
-  background: radial-gradient(circle at 32% 25%, #fffcd0, #d9fa78 36%, #278c68 92%);
-  color: #101611;
+  background: radial-gradient(circle at 32% 25%, #fffcd0, #d1e030 36%, #278c68 92%);
+  color: #343c26;
   border-radius: 50%;
   animation: bob 5s ease-in-out infinite;
   box-shadow: 0 14px 25px #278c682a;
@@ -598,7 +598,7 @@ progress {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: #101611;
+  color: #343c26;
   font-weight: 700;
 }
 .memberLine {

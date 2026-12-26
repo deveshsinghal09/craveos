@@ -1,0 +1,682 @@
+/* CraveOS storefront and workspace foundations */
+:root {
+  --display: "Fraunces Variable", Georgia, serif;
+  --leaf: #a2ed86;
+  --peach: #f7c5aa;
+  --lemon: #f6e675;
+  --edge: #3c422e;
+  --shadow: 3px 4px 0 var(--edge);
+}
+html[data-theme="dark"] {
+  --leaf: #314a29;
+  --lemon: #524a20;
+  --peach: #55382a;
+  --edge: #b6bc99;
+  --paper: #20271c;
+  --card: #2b3425;
+  --soft: #414b31;
+  --green: #d1e588;
+  --line: #727962;
+  --shadow: 3px 4px 0 #11160d;
+}
+body {
+  font-family: "DM Sans Variable", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+body :is(h1, h2, h3, .display, .resultHeading) {
+  font-family: var(--display);
+  font-weight: 470;
+  letter-spacing: -0.034em;
+  font-variation-settings:
+    "opsz" 100,
+    "SOFT" 32;
+  line-height: 1.06;
+}
+body h1 {
+  font-size: clamp(39px, 4.5vw, 72px);
+}
+body h2 {
+  font-size: clamp(27px, 2.6vw, 41px);
+}
+body h3 {
+  font-size: clamp(21px, 1.65vw, 27px);
+}
+body
+  :is(
+    .eyebrow,
+    .kicker,
+    .ticket small,
+    .receipt > small,
+    .filmCredit,
+    .layerName,
+    .plate span,
+    .ember small
+  ) {
+  font: 600 12px/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.075em;
+}
+body .wordmark {
+  display: inline-grid;
+  justify-items: start;
+  gap: 0;
+  letter-spacing: 0;
+  font-family: var(--display);
+  color: inherit;
+}
+body .wordmark .brandType {
+  display: block;
+  font: 900 42px/0.95 var(--display);
+  letter-spacing: -0.068em;
+  font-variation-settings:
+    "opsz" 120,
+    "SOFT" 100,
+    "WONK" 1;
+  transform: scaleY(1.14);
+  transform-origin: left center;
+}
+body .wordmark small {
+  margin: 8px 0 0 3px;
+  color: inherit;
+  font: 550 10px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+body :is(.btn, .icon, .chip, .cartPill, .signin, [data-slot="button"], .ember .gold) {
+  border: 1px solid var(--edge);
+  border-radius: 99px;
+  font:
+    550 14px/1.2 "DM Sans Variable",
+    sans-serif;
+  text-decoration: none;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s,
+    background 0.18s;
+}
+body .chip {
+  font-size: 13px;
+}
+body :is(.btn, .cartPill, .ember .gold, [data-slot="button"].bg-ink) {
+  font: 600 13px/1.2 var(--mono);
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+body :is(.primary, .solid, .ember .gold, [data-slot="button"].bg-ink) {
+  box-shadow: var(--shadow);
+}
+body .primary,
+body [data-slot="button"].bg-ink {
+  color: #30351e;
+  background: var(--lime);
+}
+body :is(.btn, .icon, .chip, .cartPill, .signin, [data-slot="button"], .ember .gold):enabled:hover,
+body a:is(.btn, .cartPill, .signin, .gold, .chip):hover {
+  background: var(--leaf);
+  color: var(--fg);
+  box-shadow: var(--shadow);
+  transform: translate(-1px, -2px);
+}
+body :is(.btn, .icon, .chip, [data-slot="button"]):active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+body :is(.panel, dialog, .ticket, .venue, .access-page, .profile-page form, .genie form, .toast) {
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+}
+body :is(.field, main select, .account input:not([type="checkbox"]), .account select) {
+  border-color: var(--edge);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--fg);
+}
+body .account-inner form button[data-slot] {
+  border-radius: 99px;
+}
+body .account-inner form button:not([data-slot]) {
+  min-height: 42px;
+}
+body .account-inner .eyebrow,
+body .title .eyebrow {
+  color: var(--fg);
+}
+body .title {
+  border-bottom: 2px dotted var(--edge);
+  padding-bottom: 24px;
+  margin-bottom: 22px;
+}
+body .title .eyebrow:before,
+body .kicker:before {
+  content: "✳";
+  margin-right: 0.65em;
+}
+body .title h1 {
+  margin-top: 12px;
+}
+body .rail {
+  background: var(--paper);
+  border-right: 2px dotted var(--edge);
+  gap: 26px;
+}
+body .rail .wordmark {
+  padding: 0 0 21px 10px;
+  border-bottom: 2px dotted var(--edge);
+}
+body .links a {
+  font: 530 16px/1.2 var(--display);
+  letter-spacing: -0.02em;
+  border: 1px solid transparent;
+  border-radius: 36px;
+}
+body .links a:hover,
+body .links a[aria-current] {
+  border-color: var(--edge);
+}
+body .links a[aria-current] {
+  background: var(--leaf);
+  color: var(--fg);
+}
+body .rail .links a:nth-child(7):not(:hover):not([aria-current]) {
+  border-color: transparent;
+  margin-top: 8px;
+}
+body .mobilebar,
+body .dock {
+  background: var(--paper);
+  border-color: var(--edge);
+}
+body .dock a[aria-current] {
+  background: var(--leaf);
+  color: var(--fg);
+  border-radius: 34px;
+}
+body .canvas {
+  padding-inline: clamp(20px, 4.2vw, 70px);
+}
+body .diagram {
+  background: #374129;
+  color: #fff6e8;
+  border: 1px solid var(--edge);
+}
+body .diagram .chip {
+  background: #303923;
+  border-color: #fff6e8;
+  color: #fff6e8;
+}
+body .diagram .chip[aria-pressed="true"] {
+  background: #d1e030;
+  color: #30351e;
+}
+body .diagram .chip:hover {
+  background: #fff6e8;
+  color: #30351e;
+}
+body .diagram h2 {
+  max-width: 18ch;
+}
+body .diagram .kicker {
+  margin-bottom: 18px;
+}
+body .caseRow,
+body .historyRow,
+body .memberLine,
+body .basketline {
+  border-bottom: 1.5px dotted var(--edge);
+}
+body .historyRow {
+  padding-block: 18px;
+}
+body .memberAvatar {
+  background: var(--peach);
+  color: var(--fg);
+  border: 1px solid var(--edge);
+}
+body .labChart > div {
+  border-radius: 14px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+body .labChart strong,
+body .personal strong {
+  font: 540 clamp(25px, 2.4vw, 46px)/1.15 var(--display);
+  letter-spacing: -0.04em;
+}
+body progress {
+  accent-color: var(--green);
+}
+body .deliveryArt {
+  border: 1px solid var(--edge);
+  background: #35462d;
+}
+body .access-page {
+  box-shadow: var(--shadow);
+}
+body .access-photo {
+  background:
+    linear-gradient(transparent 30%, #202817eb),
+    url(/food/dosa.jpg) center/cover;
+}
+body .access-photo h2 {
+  font-size: clamp(32px, 4.4vw, 64px);
+}
+body .access-photo span {
+  color: #d1e030;
+  font-family: var(--mono);
+}
+body .account-inner h1 {
+  font-size: clamp(40px, 4vw, 66px);
+}
+body .profile-page form {
+  border-style: dashed;
+}
+body .profile-page input[type="checkbox"] {
+  accent-color: var(--green);
+}
+body .account .account-inner > .row {
+  gap: 8px;
+}
+body .account form :is(input, select):focus-visible {
+  outline-offset: 1px;
+}
+body .cartSide {
+  background: var(--card);
+  border-color: var(--edge);
+  border-left-style: dashed;
+}
+body .cartSide h2 {
+  font-size: clamp(30px, 2.6vw, 42px);
+}
+body .basketline .food {
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+}
+body .basketline strong {
+  font: 550 18px/1.15 var(--display);
+}
+body .stepper button {
+  border-color: var(--edge);
+}
+body .stepper button:hover {
+  background: var(--soft);
+}
+body .genie .mark {
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+}
+body .genie .heading h1 {
+  font-size: 32px;
+}
+body .genie .welcome {
+  margin-top: clamp(10px, 4vh, 60px);
+}
+.welcomeBowl {
+  width: clamp(104px, 19vh, 210px);
+  margin: 0 auto 12px;
+  color: #343c26;
+}
+body .genie .welcome button {
+  border: 1px solid var(--edge);
+  border-radius: 32px;
+  padding: 11px 19px;
+}
+body .genie .welcome button:hover {
+  background: var(--leaf);
+}
+body .genie .assistant,
+body .genie .user {
+  border-color: var(--edge);
+}
+body .genie .user {
+  background: var(--leaf);
+  color: var(--fg);
+}
+body .genie form {
+  box-shadow: var(--shadow);
+}
+body .genie form:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+body .genie form .icon {
+  border-radius: 50%;
+}
+body .genie .receipt {
+  padding: 0 2px 22px;
+  border-bottom: 2px dotted var(--edge);
+}
+body .searchBar {
+  color: var(--fg);
+  background: var(--leaf);
+  border: 1px solid var(--edge);
+  padding: clamp(20px, 3vw, 40px);
+  border-radius: 20px;
+}
+body .searchBar .kicker {
+  color: var(--fg);
+}
+body .searchBar form {
+  max-width: none;
+}
+body .searchBar input.field {
+  border-radius: 40px;
+  padding-inline: 22px;
+}
+body .categoryRail button {
+  color: var(--fg);
+  background: transparent;
+  border-color: var(--edge);
+  font-weight: 550;
+}
+body .categoryRail button:hover,
+body .categoryRail button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--fg);
+}
+body .resultHeading {
+  font-size: 32px;
+  padding-block: 10px;
+  border-bottom: 2px dotted var(--edge);
+}
+body .venue {
+  overflow: hidden;
+  padding: 0 0 18px;
+  gap: 14px;
+}
+body .venue:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+body .venue .dishPhoto {
+  border-radius: 0;
+  border-bottom: 1px dotted var(--edge);
+}
+body .dishPhoto small {
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--edge);
+  border-radius: 99px;
+  font: 550 12px var(--mono);
+}
+body .venueHero {
+  border: 1px solid var(--edge);
+}
+body .menuList .dishCard {
+  border: 0;
+  border-top: 2px dotted var(--edge);
+  border-radius: 0;
+}
+body .menuList .dishCard h3 {
+  font-size: clamp(24px, 2vw, 32px);
+}
+body .menuBar {
+  border-color: var(--edge);
+}
+@media (max-width: 1000px) {
+  body .wordmark .brandType {
+    font-size: 32px;
+  }
+  body .wordmark small {
+    font-size: 9px;
+  }
+  body .cartSide {
+    border: none;
+  }
+  body .access-photo h2 {
+    font-size: 30px;
+  }
+  body .genie .welcome {
+    margin-top: 8px;
+  }
+  body .genie .welcome h2 {
+    font-size: 36px;
+    margin-bottom: 10px;
+  }
+  body .welcomeBowl {
+    max-width: 125px;
+  }
+  body .genie .welcome button {
+    margin: 3px;
+    padding: 10px 14px;
+  }
+}
+@media (max-width: 600px) {
+  body .canvas {
+    padding-inline: 16px;
+  }
+  body .title {
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+    gap: 14px;
+  }
+  body .title h1 {
+    font-size: clamp(34px, 9vw, 46px);
+  }
+  body .market .title h1 {
+    font-size: 32px;
+  }
+  body .access-page .account-inner {
+    padding: 22px;
+  }
+  body .access-page .account-inner h1 {
+    margin: 14px 0;
+  }
+  body .searchBar form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  body .searchBar input.field {
+    padding: 11px 12px;
+    min-width: 0 !important;
+    font-size: 16px;
+  }
+  body .categoryRail {
+    margin-top: 15px;
+  }
+  body .btn {
+    padding-inline: 14px;
+  }
+}
+
+.inkDrawing {
+  color: #343c26;
+  width: min(100%, 240px);
+  margin: auto;
+  display: block;
+}
+.emptyHistory {
+  background: var(--leaf);
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+}
+.emptyHistory h2 {
+  font-size: clamp(36px, 4vw, 60px);
+}
+.emptyHistory p {
+  max-width: 36ch;
+}
+.emptyBasket {
+  text-align: center;
+  justify-items: center;
+}
+.emptyBasket .inkDrawing {
+  max-width: 155px;
+}
+.emptyBasket p {
+  font: 480 23px var(--display);
+  letter-spacing: -0.025em;
+}
+body .groupForms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.groupForms form:nth-child(2) {
+  background: var(--leaf);
+}
+.groupForms .inkDrawing {
+  margin-top: 10px;
+  max-width: 190px;
+}
+body .settingsList {
+  max-width: 950px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.settingsList > section,
+.settingsList > div {
+  grid-column: 1/-1;
+}
+.settingsList > a:nth-child(2) {
+  background: var(--leaf);
+}
+.settingsList > a:nth-child(3) {
+  background: var(--lemon);
+}
+.settingsList > a:hover {
+  box-shadow: var(--shadow);
+  text-decoration: none;
+}
+body .genie .receipt select {
+  min-width: 0;
+}
+body .receipt button.confirm {
+  border: 1px solid var(--edge);
+  border-radius: 40px;
+}
+body .genie .filters > * {
+  border: 1px solid var(--edge);
+}
+body .genie .actions button {
+  border-color: var(--edge);
+}
+body .genie .filters > a {
+  color: var(--fg);
+}
+body .genie .receipt .basketline {
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+}
+body .genie .receipt .basketline .food {
+  width: 46px;
+  height: 46px;
+}
+body .genie .receipt .stepper {
+  gap: 5px;
+}
+body .account.panel {
+  border-style: dashed;
+  box-shadow: var(--shadow);
+}
+body .account.panel > h1 {
+  line-height: 1.12;
+}
+body .account.panel section img.food {
+  height: 100%;
+  border-radius: 50%;
+  border: 1px solid var(--edge);
+}
+body .access-page .access-photo h2 {
+  letter-spacing: -0.035em;
+}
+body .menuList .dishCard strong {
+  font-size: 17px;
+}
+body .menuList .dishCard select {
+  border-radius: 28px;
+}
+body .menuList .dishCard .btn {
+  margin: 2px 4px 3px 0;
+}
+body .market .resultHeading {
+  font-family: var(--display);
+}
+body .venue .food {
+  border-radius: 0;
+}
+body .labChart > div:nth-child(2) {
+  background: var(--leaf);
+}
+body .labChart > div:nth-child(3) {
+  background: var(--lemon);
+}
+body .labChart > div:nth-child(4) {
+  background: var(--peach);
+}
+body .caseChart {
+  border-bottom: 2px dotted var(--edge);
+}
+body .diagram .visual {
+  max-width: 440px;
+  justify-self: center;
+}
+body .diagram .row .chip {
+  border-radius: 32px;
+}
+body .diagram .chip:focus-visible {
+  outline-color: #d1e030;
+}
+body .darkband .tour {
+  padding-inline: 6px;
+}
+body .visual .dishStill {
+  width: 55%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  inset: 0;
+  margin: auto;
+  border-radius: 50%;
+  border: 12px solid #fff8ed;
+  outline: 3px solid #456231;
+  box-shadow: 0 14px 16px #343c2638;
+}
+body .rider {
+  display: grid;
+  place-items: center;
+}
+body .rider .inkDrawing {
+  width: 96%;
+  filter: drop-shadow(0 1px 1px #fff8ed88);
+}
+body .platter {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+body .platter:active {
+  cursor: grabbing;
+}
+@media (max-width: 720px) {
+  body .groupForms,
+  body .settingsList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .groupForms .inkDrawing {
+    max-width: 134px;
+  }
+}
+@media (max-width: 540px) {
+  body .genie .receipt {
+    padding-bottom: 14px;
+  }
+  body .title .eyebrow {
+    font-size: 11px;
+  }
+  body .market .title {
+    gap: 12px;
+  }
+  body .market .title h1 {
+    font-size: 36px;
+  }
+  body .market .title .btn {
+    font-size: 12px;
+  }
+  body .menuList .dishCard h3 {
+    font-size: 26px;
+  }
+}
+
+.settingsList > form {
+  grid-column: 1/-1;
+}

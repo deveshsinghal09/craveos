@@ -4,6 +4,7 @@ import { History, SquarePen } from "lucide-react";
 import { profile } from "@craveos/contracts";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { Bowl } from "../bowl";
 import { ArrowUp, Check, ChefHat, MapPin, ShieldCheck, Square, ShoppingBag } from "lucide-react";
 import {
   type ActivityEvent,
@@ -393,8 +394,8 @@ export default function Genie() {
           <div className="scroll" ref={log} role="log" aria-label="Conversation">
             {chat && !recent.length && !request && (
               <div className="welcome">
-                <div className="orb" aria-hidden="true">
-                  <ChefHat />
+                <div className="welcomeBowl">
+                  <Bowl />
                 </div>
                 <h2>What sounds good?</h2>
                 <p>
@@ -436,8 +437,8 @@ export default function Genie() {
             )}
             {!chat && notice && (
               <div className="welcome">
-                <div className="orb" aria-hidden="true">
-                  <ChefHat />
+                <div className="welcomeBowl">
+                  <Bowl />
                 </div>
                 <h2>What sounds good?</h2>
                 <p>Find meals matched to your preferences.</p>

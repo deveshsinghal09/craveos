@@ -1,4 +1,5 @@
 "use client";
+import { Hamper } from "../illustrations";
 import { useLive } from "../live";
 import { useState, useEffect } from "react";
 import {
@@ -373,7 +374,7 @@ export default function Together() {
         <Wait error={groups.error} />
       ) : (
         <>
-          <div className="tiles">
+          <div className="tiles groupForms">
             <form
               className="panel stack"
               onSubmit={(e) => {
@@ -441,6 +442,7 @@ export default function Together() {
               <button disabled={busy} className="btn">
                 Join group
               </button>
+              <Hamper />
             </form>
           </div>
           {invite && (

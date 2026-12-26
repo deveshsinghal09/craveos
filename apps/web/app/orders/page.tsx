@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { orderPage } from "@craveos/contracts";
 import { money, useData, Wait } from "../kit";
+import { Courier } from "../illustrations";
 import { Title } from "../shell";
 export default function History() {
   const [page, set] = useState(1);
@@ -17,8 +18,13 @@ export default function History() {
       {!value || error ? (
         <Wait error={error} />
       ) : !value.total ? (
-        <div className="panel">
-          No orders yet. Once you approve an order, its progress will appear here.
+        <div className="panel emptyHistory">
+          <Courier />
+          <h2>No orders yet.</h2>
+          <p>Once you approve an order, its progress will appear here.</p>
+          <Link className="btn primary" href="/genie">
+            Find a meal with Genie ↗
+          </Link>
         </div>
       ) : (
         <div className="stack">

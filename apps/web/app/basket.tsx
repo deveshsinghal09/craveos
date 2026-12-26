@@ -1,4 +1,5 @@
 "use client";
+import { Hamper } from "./illustrations";
 import { useLive } from "./live";
 import Link from "next/link";
 import { Minus, Plus, ShieldCheck, Trash2, Clock } from "lucide-react";
@@ -50,7 +51,8 @@ export function Basket({
   }
   if (!c.items.length)
     return (
-      <div className="stack py-6">
+      <div className="stack emptyBasket py-6">
+        <Hamper />
         <p>Your cart is empty.</p>
         <Link className="btn primary" href="/explore">
           Find something good ↗

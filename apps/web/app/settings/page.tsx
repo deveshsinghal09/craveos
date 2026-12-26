@@ -5,7 +5,7 @@ export default function Settings() {
   return (
     <main>
       <Title tag="Preferences" title="Settings" />
-      <div className="stack max-w-2xl">
+      <div className="stack settingsList">
         <section className="panel between">
           <div>
             <h2>Appearance</h2>
