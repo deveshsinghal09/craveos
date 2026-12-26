@@ -201,3 +201,5 @@ Removed homepage motion button, announcement strip and footer photo label. Two i
 Removed Our food story from navigation, the footer and route tree. Deleted its dedicated components, playback controller and CSS. Route type generation, lint, type checking, production build, 3 unit tests and 26 desktop/mobile Chrome tests passed.
 
 Removed burger and dosa captions and enabled native looping. Lint, type checks, production build and 12 desktop/mobile storefront tests passed, including playback across loop boundaries.
+
+Crave Together homepage panel uses the supplied silent looping thali clip on desktop and mobile. Media remains local. Verified lint, types, production build, 14 storefront browser tests and screenshots at 1440 and 390 px.

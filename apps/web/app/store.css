@@ -455,15 +455,25 @@ html body {
   right: var(--pad);
   top: 30px;
   bottom: 30px;
-  width: 22%;
+  width: clamp(260px, 26%, 400px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   border: 1px dashed;
   border-radius: 20px;
   text-align: center;
   padding: 22px;
   font-size: 14px;
 }
+.g-trees aside :is(video, img) {
+  width: 100%;
+  aspect-ratio: 16/9;
+  height: auto;
+  object-fit: cover;
+  border-radius: 12px;
+}
 .g-trees aside p {
-  margin: 200px 0 12px;
+  margin: 0 0 12px;
   font: 400 28px var(--title);
 }
 .storefront footer {
@@ -650,8 +660,7 @@ body .shop-drawer dialog {
     margin-right: auto;
   }
   .g-top nav,
-  .g-cart span,
-  .g-trees aside {
+  .g-cart span {
     display: none;
   }
   .g-top .g-round,
@@ -745,8 +754,22 @@ body .shop-drawer dialog {
     width: 145px;
   }
   .g-trees {
-    height: 410px;
+    height: auto;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 28px;
+    text-align: center;
   }
+  .g-trees aside {
+    position: static;
+    width: min(100%, 340px);
+    gap: 16px;
+    padding: 16px;
+  }
+  .g-trees h2 {
+    margin-inline: auto;
+  }
+
   .g-products > .g-btn {
     font-size: 32px;
   }

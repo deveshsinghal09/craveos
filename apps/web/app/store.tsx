@@ -74,13 +74,13 @@ const dishes = [
 function Photo({ name, alt = "" }: { name: string; alt?: string }) {
   return <Image unoptimized width={940} height={720} alt={alt} src={"/food/" + name + ".jpg"} />;
 }
-function Hero({ playing }: { playing: boolean }) {
+function useVisibleFilm(playing: boolean, enabled: boolean) {
   const ref = useRef<HTMLVideoElement>(null);
   const [failed, fail] = useState(false);
-  const video = process.env.NEXT_PUBLIC_FOOD_FILM === "1" && !failed;
+  const video = enabled && !failed;
   useEffect(() => {
     const el = ref.current;
-    if (!el || !playing) return;
+    if (!el || !playing || !video) return;
     let active = true;
     const obs = new IntersectionObserver(([entry]) => {
       if (!active) return;
@@ -98,6 +98,33 @@ function Hero({ playing }: { playing: boolean }) {
       el.pause();
     };
   }, [playing, video]);
+  return { ref, video, fail };
+}
+
+function TogetherFilm({ playing }: { playing: boolean }) {
+  const { ref, video, fail } = useVisibleFilm(
+    playing,
+    process.env.NEXT_PUBLIC_TOGETHER_FILM === "1",
+  );
+  return video ? (
+    <video
+      ref={ref}
+      src="/food/together.mp4"
+      poster="/food/together-poster.jpg"
+      muted
+      loop
+      playsInline
+      preload="none"
+      aria-hidden="true"
+      onError={() => fail(true)}
+    />
+  ) : (
+    <Photo name="street" />
+  );
+}
+
+function Hero({ playing }: { playing: boolean }) {
+  const { ref, video, fail } = useVisibleFilm(playing, process.env.NEXT_PUBLIC_FOOD_FILM === "1");
   return (
     <section className="g-hero">
       {video ? (
@@ -438,9 +465,13 @@ export default function Store() {
             </Link>
           </div>
           <aside>
-            CRAVE TOGETHER<p>One restaurant</p>Individual preferences
-            <br />
-            Shared budget
+            <span>CRAVE TOGETHER</span>
+            <TogetherFilm playing={playing} />
+            <div>
+              <p>One restaurant</p>Individual preferences
+              <br />
+              Shared budget
+            </div>
           </aside>
         </section>
         <Draft />

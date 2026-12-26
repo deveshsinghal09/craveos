@@ -70,7 +70,7 @@ test("food hero keeps a visible poster without CSS animation", async ({ page }) 
     await poster.evaluate((image: HTMLImageElement) => image.decode());
     await expect(poster).toHaveCSS("opacity", "1");
   } else {
-    await expect(page.locator(".g-hero video")).toHaveAttribute(
+    await expect(page.locator(".g-hero > video")).toHaveAttribute(
       "poster",
       /^\/food\/(craveos-poster|dosa)\.jpg$/,
     );
@@ -82,7 +82,7 @@ test("local food film plays silently, pauses offscreen and respects motion contr
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const film = page.locator(".g-hero video");
+  const film = page.locator(".g-hero > video");
   test.skip(!(await film.count()) && !process.env.TEST_FOOD_FILM, "Optional local film absent");
   const state = () =>
     film.evaluate((el: HTMLVideoElement) => ({
@@ -180,4 +180,29 @@ test("dosa plate transitions from a still to a full turn and opens South Indian 
   await page.getByRole("button", { name: "Previous feature" }).click();
   await page.getByRole("link", { name: "Explore South Indian" }).click();
   await expect(page.getByRole("searchbox", { name: "Search menu" })).toHaveValue("South Indian");
+});
+
+test("group order panel loops silently without controls", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const panel = page.locator(".g-trees aside");
+  await panel.scrollIntoViewIfNeeded();
+  await expect(panel).toBeVisible();
+  const clip = panel.locator("video");
+  if (!process.env.TEST_TOGETHER_FILM && !(await clip.count())) {
+    await expect(panel.locator("img")).toBeVisible();
+    return;
+  }
+  await expect(clip).toHaveJSProperty("controls", false);
+  await expect(clip).toHaveJSProperty("muted", true);
+  await expect(clip).toHaveJSProperty("paused", true);
+  await expect(panel.getByRole("button")).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect
+    .poll(() => clip.evaluate((v: HTMLVideoElement) => v.currentTime))
+    .toBeGreaterThan(0.1);
+  await expectLoop(clip);
+  await expect(
+    page.locator(".g-trees").getByRole("link", { name: "Start a group order", exact: true }),
+  ).toHaveAttribute("href", "/together");
 });

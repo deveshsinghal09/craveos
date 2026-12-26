@@ -110,4 +110,4 @@ Home motion follows device reduced-motion preferences without a floating toggle.
 
 The /story route is retired. Category discovery and the draggable plate live on the homepage. Keep them independent of the old Ember film.
 
-Featured burger and dosa clips repeat until visitors switch slides or scroll away. Respect reduced motion. The group panel is awaiting user-supplied media.
+Featured burger and dosa clips repeat until visitors switch slides or scroll away. Respect reduced motion. The group panel uses local together.mp4 and together-poster.jpg in apps/web/public/food. Supply both before building or it falls back to street photography.

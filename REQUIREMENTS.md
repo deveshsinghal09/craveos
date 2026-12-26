@@ -187,3 +187,5 @@ Homepage motion and labels — apps/web/app/store.tsx and store.css, verified by
 Retired food story — apps/web/app/shell.tsx and tests/e2e/{story,customer}.spec.ts verify route removal, navigation and homepage discovery.
 
 Featured media looping and caption removal — apps/web/app/store.tsx, store.css and tests/e2e/store.spec.ts.
+
+Group panel playback — apps/web/app/store.tsx, store.css and next.config.mjs. Test with TEST_TOGETHER_FILM=1 in tests/e2e/store.spec.ts.
