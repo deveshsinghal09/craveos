@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import "./account.css";
+import { Mail, Smartphone, Eye, EyeOff } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -70,6 +71,21 @@ export default function Account() {
   const [message, setMessage] = useState("");
   const [initializing, setInitializing] = useState(true);
   const [busy, setBusy] = useState(true);
+  const [methods, setMethods] = useState({ google: false, email: false, phone: false });
+  const [mode, choose] = useState<"password" | "email" | "phone" | "setup">("password");
+  const [target, setTarget] = useState<{ email: string } | { phone: string }>();
+  const [show, toggle] = useState(false);
+  const external = methods.google || methods.phone || methods.email;
+  async function verify(data: object) {
+    const result = (await request("auth/verify", "POST", data)) as { setup: boolean };
+    if (result.setup) {
+      choose("setup");
+      setTarget(undefined);
+    } else {
+      await load();
+      router.replace("/genie");
+    }
+  }
   async function load() {
     const current = profile.parse(await request("profile"));
     const list = savedAddress.array().parse(await request("addresses"));
@@ -92,22 +108,38 @@ export default function Account() {
         setEditing(undefined);
       }
       setMessage(
-        code === "401"
-          ? user
-            ? "Your session expired. Sign in again."
-            : "Email or password is incorrect. Try again or create an account."
-          : code === "429"
-            ? "Too many attempts. Try again in a minute."
-            : code === "409"
-              ? "This account already exists. Try signing in."
-              : "Could not save or load your details. Check your entries and connection.",
+        code === "cancelled"
+          ? "Google sign-in was cancelled. Please try again."
+          : code === "401" && (mode !== "password" || (path === "/login" && initializing))
+            ? "Verification failed or expired. Start again or request another code."
+            : code === "503"
+              ? "Sign-in service unavailable. Please try again later."
+              : code === "401"
+                ? user
+                  ? "Your session expired. Sign in again."
+                  : "Email or password is incorrect. Try again or create an account."
+                : code === "429"
+                  ? "Too many attempts. Try again in a minute."
+                  : code === "409"
+                    ? "This account already exists. Try signing in."
+                    : "Could not save or load your details. Check your entries and connection.",
       );
     } finally {
       setBusy(false);
     }
   }
+  const started = useRef(false);
   useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const params = new URLSearchParams(location.search);
+    const code = path === "/login" ? params.get("code") : null;
+    const cancelled = path === "/login" && params.has("error");
+    if (code || cancelled) history.replaceState(history.state, "", "/login");
     void run(async () => {
+      setMethods((await request("auth/providers")) as typeof methods);
+      if (code) return verify({ code });
+      if (cancelled) throw Error("cancelled");
       try {
         await load();
       } catch (e) {
@@ -128,9 +160,9 @@ export default function Account() {
           <div>
             <span>POWERED BY TWIGGY</span>
             <h2>
-              Good food.
+              Your cravings.
               <br />
-              On your terms.
+              Your rules.
             </h2>
             <small>Illustrative photography</small>
           </div>
@@ -150,6 +182,7 @@ export default function Account() {
                   setUser(null);
                   setEditing(undefined);
                   setAddresses([]);
+                  toggle(false);
                   setSignup(false);
                 })
               }
@@ -159,7 +192,15 @@ export default function Account() {
           )}
         </div>
         <h1 className="my-7 font-display text-5xl">
-          {user ? "Your preferences" : signup ? "Create account" : "Sign in"}
+          {user
+            ? "Your preferences"
+            : mode === "setup"
+              ? "Finish your profile"
+              : target
+                ? "Check your code"
+                : signup
+                  ? "Create account"
+                  : "Sign in"}
         </h1>
         {user ? (
           <div className="row">
@@ -172,15 +213,143 @@ export default function Account() {
           </div>
         ) : (
           <p className="muted">
-            {signup
-              ? "Set up your city and diet, then choose allergens and a budget."
-              : "Sign in to order with Genie and manage your food preferences."}
+            {mode === "setup"
+              ? "Choose your city and diet before you order."
+              : target
+                ? "Enter the code sent to " + ("phone" in target ? target.phone : target.email)
+                : external
+                  ? "Use the same sign-in method each time to find your saved orders."
+                  : signup
+                    ? "Set up your city and diet, then choose allergens and a budget."
+                    : "Sign in to order with Genie and manage your food preferences."}
           </p>
+        )}
+        {!user && external && !target && mode !== "setup" && (
+          <div className="login-options">
+            {methods.google && (
+              <button
+                disabled={busy}
+                onClick={() =>
+                  run(async () => {
+                    const res = (await request("auth/google", "POST")) as { redirect: string };
+                    location.assign(res.redirect);
+                  })
+                }
+              >
+                <strong aria-hidden="true">G</strong> Continue with Google
+              </button>
+            )}
+            {methods.phone && (
+              <button
+                aria-pressed={mode === "phone"}
+                disabled={busy}
+                onClick={() => {
+                  choose(mode === "phone" ? "password" : "phone");
+                  setMessage("");
+                }}
+              >
+                <Smartphone size={18} />
+                Mobile number
+              </button>
+            )}
+            {methods.email && (
+              <button
+                aria-pressed={mode === "email"}
+                disabled={busy}
+                onClick={() => {
+                  choose(mode === "email" ? "password" : "email");
+                  setMessage("");
+                }}
+              >
+                <Mail size={18} />
+                Email code
+              </button>
+            )}
+            {mode !== "password" && (
+              <button
+                disabled={busy}
+                onClick={() => {
+                  choose("password");
+                  setMessage("");
+                }}
+              >
+                Use a password
+              </button>
+            )}
+          </div>
         )}
         <p role="status" className="bg-transparent py-2 font-bold">
           {busy ? "Working…" : message}
         </p>
-        {!user ? (
+        {!user && mode !== "password" ? (
+          <form
+            key={mode + String(!!target)}
+            onSubmit={(e) => {
+              const data = form(e);
+              void run(async () => {
+                if (mode === "setup") {
+                  await request("auth/finish", "POST", Object.fromEntries(data));
+                  choose("password");
+                  await load();
+                  return;
+                }
+                if (target) return verify({ destination: target, token: data.get("token") });
+                const address =
+                  mode === "phone"
+                    ? { phone: String(data.get("phone")).replace(/[ ()-]/g, "") }
+                    : { email: String(data.get("email")).trim() };
+                await request("auth/code", "POST", address);
+                setTarget(address);
+              });
+            }}
+          >
+            {mode === "setup" ? (
+              <Personal user={null} />
+            ) : target ? (
+              <label>
+                Verification code
+                <input
+                  required
+                  name="token"
+                  autoComplete="one-time-code"
+                  inputMode="numeric"
+                  pattern="[0-9]{6,10}"
+                />
+              </label>
+            ) : mode === "phone" ? (
+              <label>
+                Mobile number with country code
+                <input
+                  name="phone"
+                  type="tel"
+                  required
+                  autoComplete="tel"
+                  placeholder="+91 98765 43210"
+                  pattern={String.raw`\+[0-9 ]{8,20}`}
+                />
+              </label>
+            ) : (
+              <label>
+                Email
+                <input type="email" required name="email" autoComplete="email" />
+              </label>
+            )}
+            <Button disabled={busy}>
+              {mode === "setup" ? "Save profile" : target ? "Verify code" : "Send code"}
+            </Button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                choose("password");
+                setTarget(undefined);
+                setMessage("");
+              }}
+            >
+              Back to sign in
+            </button>
+          </form>
+        ) : !user ? (
           <form
             key={String(signup)}
             onSubmit={(e) => {
@@ -205,21 +374,33 @@ export default function Account() {
             </label>
             <label>
               Password (12–128 characters)
-              <input
-                required
-                name="password"
-                type="password"
-                minLength={12}
-                maxLength={128}
-                autoComplete={signup ? "new-password" : "current-password"}
-              />
+              <span className="pass-field">
+                <input
+                  required
+                  name="password"
+                  type={show ? "text" : "password"}
+                  minLength={12}
+                  maxLength={128}
+                  autoComplete={signup ? "new-password" : "current-password"}
+                />
+              </span>
             </label>
+            <button
+              type="button"
+              className="peek"
+              aria-pressed={show}
+              onClick={() => toggle(!show)}
+            >
+              {show ? <EyeOff size={18} /> : <Eye size={18} />}{" "}
+              {show ? "Hide password" : "Show password"}
+            </button>
             {signup && <Personal user={null} />}
             <Button disabled={busy}>{signup ? "Create account" : "Sign in"}</Button>
             <button
               type="button"
               className="cursor-pointer underline"
               onClick={() => {
+                toggle(false);
                 setSignup(!signup);
                 setMessage("");
               }}

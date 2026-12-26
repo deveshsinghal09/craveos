@@ -1,0 +1,12 @@
+# Supabase Auth
+
+1. Run `pnpm db:migrate` against the CraveOS PostgreSQL database. Authentication uses hosted Supabase Auth alongside this application database.
+2. In the ignored root `.env`, set `SUPABASE_URL` to the hosted project URL and `SUPABASE_PUBLISHABLE_KEY` to its sb_publishable_ key. Never use a service role or secret key. Set WEB_ORIGIN to the exact frontend origin without a trailing slash.
+3. For [Google](https://supabase.com/docs/guides/auth/social-login/auth-google), configure a web OAuth client in Google Cloud. Use the callback URL shown in Supabase's Google provider settings as its authorized redirect URI. Enter the client ID and secret in Supabase. Add `http://localhost:3000/login` to Supabase's Auth redirect allowlist for local use. Add the exact HTTPS login URL for a hosted site. Set SUPABASE_GOOGLE=true. Google apps in testing may require adding test users.
+4. For [mobile codes](https://supabase.com/docs/guides/auth/phone-login), enable Phone, configure an SMS provider and verify sender and destination availability. Set SUPABASE_SMS=true. SMS may incur charges. Set provider quotas and abuse controls before public use.
+5. For [email codes](https://supabase.com/docs/guides/auth/auth-email-passwordless), enable email, configure SMTP for external recipients and put {{ .Token }} in the Magic Link email template. Set SUPABASE_EMAIL=true. Use numeric codes of 6 to 10 digits.
+6. Restart the API and open /login. Check each enabled method with a real recipient, invalid and expired codes, cancelled Google consent, repeat login, reload and logout. Verify a new user must choose city and diet, and that returning users recover the correct profile.
+
+The API sends codes and exchanges proofs with Supabase Auth over HTTPS. Google uses PKCE with a ten-minute HTTP-only verifier cookie. Provider tokens are discarded after verification. The project URL and Supabase user UUID identify the account. No client-supplied user ID is trusted. The single-use onboarding ticket expires after ten minutes. CraveOS issues its own 12-hour session. Signing out revokes that local session. A provider-side revocation does not invalidate an already issued local session immediately.
+
+Password accounts remain separate even when their email matches a provider login. No automatic profile or cart migration occurs. Automated provider tests use stubbed HTTP responses and PostgreSQL. Live SMS delivery, email delivery and OAuth consent require separate validation.

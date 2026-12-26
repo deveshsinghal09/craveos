@@ -93,3 +93,7 @@ The first slide at /#featured uses a silent square crop of the supplied burger f
 ## Rotating dosa plate
 
 The second featured meal uses the supplied 6-second plate film after the burger. The web copy retains the source video stream, drops audio and uses the opening frame as its poster. Keep both assets local. The featured carousel keys each video by film so switching slides replaces the playback element and resets completion and failure state. The steaming dosa hero is independent.
+
+## Supabase sign-in
+
+The API exchanges PKCE and OTP proofs directly with the configured Supabase project. Only the local session reaches the browser. New identities need a short-lived profile ticket and explicit city and diet selection. Never merge a verified identity into an existing password profile by email. See docs/SUPABASE.md. Real provider configuration and live verification remain pending.

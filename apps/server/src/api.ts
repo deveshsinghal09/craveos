@@ -95,7 +95,7 @@ export function registerApi(
     product(api, pool, secure, settings);
     commerceRoutes(api, pool, secure, settings);
     genieRoutes(api, pool, secure, settings, model);
-    authRoutes(api, pool, secure);
+    authRoutes(api, pool, secure, origin);
     ownerRoutes(api, pool, secure);
     profileRoutes(api, pool, secure);
     mcpRoutes(api, pool, origin, settings);

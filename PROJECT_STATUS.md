@@ -161,3 +161,9 @@ Lint, strict type checking and production build passed. All 10 desktop and mobil
 The dosa spread now plays the supplied six-second clip after the burger in Featured meals. Verified that the silent web copy has the identical encoded video stream to the original, with 180 frames at 1280 by 720. Local assets are excluded from Git. The original photo remains the build fallback. The slide links to South Indian discovery.
 
 Verified automatic advance from the burger through the full turn to the group slide. A 320px screenshot showed the motion control clipping the caption, so the caption moved to the right. Rechecked 320, 390 and 1440px screenshots with no overlap or horizontal overflow. Lint, strict TypeScript and production build passed. The final desktop and mobile Chrome run passed all 12 storefront tests in 21.4 seconds.
+
+## Optional Supabase Auth
+
+Added Google PKCE, SMS and email code flows, a single-use profile setup step, provider-specific identities and the responsive account forms. Local migration 012 applied. Existing password login remains available. The first four Chrome checks failed because the password visibility control also matched the input locator. Switched to visible button text and reran successfully.
+
+Lint, types and production build passed. Five backend tests passed with isolated PostgreSQL, including stubbed provider checks. Four Chrome password tests passed on desktop and mobile in 13 seconds. Inspected provider controls using a configuration fixture at 1440 and 390px. No project was configured. Live OAuth, email and SMS remain unverified and disabled. See docs/SUPABASE.md.

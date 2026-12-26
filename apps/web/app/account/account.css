@@ -77,3 +77,117 @@
     font-size: 10px;
   }
 }
+
+body .canvas .access-page {
+  max-width: 1080px;
+  padding: 0;
+  background: var(--card);
+  border-radius: 22px;
+  grid-template-columns: 45% 55%;
+}
+body .canvas .access-page .access-photo {
+  background:
+    linear-gradient(transparent 40%, #172211e8),
+    url("/food/dosa.jpg") center/cover;
+  border-radius: 0;
+  padding: clamp(24px, 3vw, 46px);
+}
+.access-page .access-photo h2 {
+  color: #fff4ec;
+  font: 400 clamp(44px, 5vw, 74px)/0.98 var(--display);
+  letter-spacing: -0.03em;
+}
+.access-page .access-photo span {
+  color: #e1fa85;
+}
+body .canvas .access-page h1 {
+  margin: 12px 0;
+  font-size: clamp(48px, 5vw, 76px);
+  line-height: 1;
+}
+.access-page .account-inner {
+  padding: clamp(26px, 4vw, 52px);
+}
+.access-page form {
+  position: relative;
+  display: grid;
+  gap: 16px;
+}
+.access-page input,
+.access-page select {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 10px;
+}
+.access-page .pass-field {
+  display: block;
+}
+.access-page .peek {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-self: end;
+  font-size: 13px;
+  margin-top: -10px;
+  cursor: pointer;
+}
+.access-page form button[type="submit"],
+.access-page form button:not([type]) {
+  border-radius: 50px;
+  min-height: 50px;
+  background: #daf580;
+  color: #26341c;
+  border: 1px solid;
+  box-shadow: 3px 3px 0 #35442a;
+}
+.login-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+}
+.login-options button {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--edge);
+  border-radius: 40px;
+  padding: 12px 8px;
+  font-size: 14px;
+}
+.login-options button:first-child,
+.login-options button:last-child:nth-child(even) {
+  grid-column: 1/-1;
+}
+.login-options button:hover,
+.login-options button[aria-pressed="true"] {
+  background: #e2edb3;
+  color: #26341c;
+}
+.login-options strong {
+  font: bold 20px Arial;
+  color: #3972cf;
+}
+.access-page [role="status"]:empty {
+  padding: 10px 0;
+}
+@media (max-width: 800px) {
+  body .canvas .access-page {
+    grid-template-columns: 1fr;
+  }
+  body .canvas .access-page .access-photo {
+    min-height: 140px;
+    padding: 16px 22px;
+    background-image: linear-gradient(90deg, #122410da, transparent), url("/food/dosa.jpg");
+    background-position: center 58%;
+  }
+  .access-page .access-photo h2 {
+    font-size: 34px;
+    margin: 6px 0;
+  }
+  .login-options {
+    grid-template-columns: 1fr;
+  }
+}
