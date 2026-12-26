@@ -130,7 +130,7 @@ export function Wait({
   if (area && error === "Sign in to continue.") {
     const titles = {
       cart: ["Your cart", "Sign in to check your items and delivery address."],
-      orders: ["Track your orders", "Sign in to track simulated deliveries and see past orders."],
+      orders: ["Track your orders", "Sign in to track deliveries and see past orders."],
       memory: ["Your favourites", "Sign in to manage your food preferences."],
     } as const;
     const [title, description] = titles[area];

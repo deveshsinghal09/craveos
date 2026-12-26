@@ -233,3 +233,5 @@ Weather is visible on Explore. Local database readiness initially failed on defa
 After-hours weather responses now explain closures with an informational idea when feasible. Four targeted backend and eight desktop/mobile tests passed, plus lint, types and production build.
 
 Removed the customer steps panel and standalone weather credit. Lint, types, production build and six desktop/mobile tests passed.
+
+Removed repetitive simulated delivery labels. Eight desktop and mobile checks passed alongside lint, types and build.

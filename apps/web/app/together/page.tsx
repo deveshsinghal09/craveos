@@ -51,7 +51,7 @@ function Shared({ id, save }: { id: string; save: (s: string) => void }) {
   return g.completed ? (
     <section className="panel stack" aria-live="polite">
       <h2>{g.name}</h2>
-      <p>Simulated group delivery · {g.status?.replaceAll("_", " ") ?? "Submitted"}</p>
+      <p>Group order · {g.status?.replaceAll("_", " ") ?? "Submitted"}</p>
     </section>
   ) : (
     <>

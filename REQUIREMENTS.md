@@ -219,3 +219,5 @@ Contextual picks — server commerce.ts and catalogue/context.ts, weather.ts, we
 Weather after hours — contracts/commerce.ts, catalogue/context.ts, agent/engine.ts and weather-picks.tsx. Verified in agent/chat.test.ts and e2e/account.spec.ts.
 
 G1 customer presentation update — genie/page.tsx, timeline.tsx and genie.css remove the expandable trace by request. weather-picks.tsx links the timestamp. tests/e2e/account.spec.ts and genie.spec.ts check chat copy.
+
+Customer delivery copy in basket, Genie, checkout, orders, Together and live notifications. See tests/e2e/approval.spec.ts and genie.spec.ts.

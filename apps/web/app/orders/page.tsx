@@ -10,7 +10,7 @@ export default function History() {
   const { value, error } = useData("orders?limit=10&page=" + page, orderPage.parse, 15000);
   return (
     <main>
-      <Title tag="Simulated delivery" title="Order history">
+      <Title title="Order history">
         <Link className="btn primary" href="/explore">
           Explore menus
         </Link>

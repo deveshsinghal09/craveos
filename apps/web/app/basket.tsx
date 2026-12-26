@@ -161,7 +161,7 @@ export function Basket({
           Review order ↗
         </Link>
       ) : null}
-      <small className="hint">Illustrative images · Simulated delivery</small>
+      <small className="hint">Illustrative images</small>
     </div>
   );
 }

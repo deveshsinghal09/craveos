@@ -107,10 +107,7 @@ export default function Checkout() {
           Crave Shield
         </span>
       </div>
-      <p className="mt-12 text-sm font-bold uppercase tracking-widest text-sea">
-        Genie · Simulated delivery
-      </p>
-      <h1 className="my-4 font-display text-4xl">
+      <h1 className="mt-12 mb-4 font-display text-4xl">
         {order ? "Order placed" : preview ? "Check your order" : "Your cart"}
       </h1>
       {message === "Sign in to continue." ? (

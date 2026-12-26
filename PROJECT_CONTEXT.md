@@ -137,3 +137,5 @@ Explore uses public /api/weather for supported cities and authenticated /api/sug
 After hours, optional context.later is informational only. Never copy it into an actionable Genie choice. Delivery deadlines suppress it.
 
 Customer chat shows brief progress only. Source links are on the temperature and Explore timestamp. Server activity events remain available.
+
+Delivery status labels use plain language. Keep the simulation disclosure at final order approval.

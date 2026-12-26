@@ -33,11 +33,13 @@ function RestaurantOption({ id, city }: { id: string; city: string }) {
 type Chat = ReturnType<typeof transcript.parse>;
 const price = (amount: number) => "₹" + (amount / 100).toFixed(2);
 function cleanReply(text: string) {
-  return text.replace(/mm precipitation \(Open-Meteo\)/g, "mm precipitation");
+  return text
+    .replace("Latest simulated group delivery ·", "Group order ·")
+    .replace(/mm precipitation \(Open-Meteo\)/g, "mm precipitation");
 }
 function replyText(text: string) {
   const match = /(-?\d+(?:\.\d+)?°C), [\d.]+ mm precipitation \(Open-Meteo\)/.exec(text);
-  if (!match) return text.replace(/(mm precipitation) \([A-Za-z-]*$/, "$1");
+  if (!match) return cleanReply(text).replace(/(mm precipitation) \([A-Za-z-]*$/, "$1");
   const temperature = match[1]!;
   return (
     <>
@@ -230,7 +232,6 @@ export default function Genie() {
   const receipt = (
     <aside className="cartSide">
       <div className="receipt">
-        <small>CRAVEOS / SIMULATED DELIVERY</small>
         <h2>{quote ? "Check your order" : "Your cart"}</h2>
         {chat && (
           <label>
@@ -460,7 +461,7 @@ export default function Genie() {
             )}
             {latest && chat && (
               <Link className="chip" aria-live="polite" href={"/orders/" + latest.orderId}>
-                Simulated delivery · {latest.events.at(-1)?.status.replaceAll("_", " ")} ↗
+                Order status · {latest.events.at(-1)?.status.replaceAll("_", " ")} ↗
               </Link>
             )}
             {busy && <small role="status">{activity}…</small>}

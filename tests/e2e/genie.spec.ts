@@ -165,7 +165,7 @@ test("Genie streams recommendations, persists edits and requires preview consent
     await page.getByRole("button", { name: "Review order" }).click();
     await page.getByRole("button", { name: "Place simulated order" }).click();
     await expect(page.getByRole("log")).toContainText("Simulated order placed");
-    await expect(page.locator('a[href^="/orders/"]').first()).toContainText("Simulated delivery", {
+    await expect(page.locator('a[href^="/orders/"]').first()).toContainText("Order status", {
       timeout: 5500,
     });
     expect((await (await page.request.get("/api/orders")).json()).total).toBe(1);

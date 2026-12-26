@@ -42,7 +42,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
           const before = last.orders.find((o) => o.orderId === order.orderId);
           const status = order.events.at(-1)?.status;
           if (status && before?.events.at(-1)?.status !== status)
-            notify("Simulated delivery · " + status.replaceAll("_", " ").toLowerCase());
+            notify("Order status · " + status.replaceAll("_", " ").toLowerCase());
         }
       last = data;
       set(data);
