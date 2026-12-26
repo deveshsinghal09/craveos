@@ -75,7 +75,7 @@ Browser speech recognition depends on device support and permission. Your browse
 
 ### Voice ordering
 
-In /genie, select English (India) or Hindi and press Dictate message. Allow microphone access, speak, then pause or select Done. Check the editable draft and press Send. Dictation may send audio to the browser speech service. Cancel recording discards the current recording. Read reply and Stop playback use the browser's speech synthesizer. Recognition and installed voices vary by device. Use localhost or HTTPS and allow permissions only if you accept the browser provider's audio processing. Typed input remains available. A dictated approval cannot place an order. Review the receipt and approve on screen.
+Open /genie in Chrome on localhost or HTTPS. English and Hindi browser dictation use the browser speech service. With Gemini configured and MediaRecorder available, choose **Hinglish · Hindi + English** for Roman letters or **हिन्दी · Hindi** for Devanagari. Tap Dictate message and allow microphone access. Tap Done within 14 seconds to send the recording to Gemini for transcription. Cancel before Done to discard audio locally. The app does not store audio. Provider usage and data policies apply. Check the editable draft, especially allergies, amounts and negation, then press Send. Voice cannot approve an order. A tab remembers the selected language across refreshes. Typed input remains available.
 
 ### Multilingual ordering
 

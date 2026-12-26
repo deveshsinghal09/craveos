@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import { Mic, MicOff, Volume2, Square } from "lucide-react";
+import { transcribe } from "./record";
 import { notify } from "../kit";
 interface Recognition {
   lang: string;
@@ -31,11 +32,16 @@ export default function Voice({
     [audio, sound] = useState(false),
     [playing, play] = useState(false),
     [lang, choose] = useState("en-IN");
+  const [cloud, enable] = useState(false);
+  const capture = useRef<{ abort: () => void; done: () => void } | null>(null);
+  const mixed = lang === "hi" || lang === "mixed";
   const active = stage !== "idle";
   const timer = useRef<number | undefined>(undefined);
   const engine = useRef<Recognition | null>(null);
   const utterance = useRef<SpeechSynthesisUtterance | null>(null);
   function cancel() {
+    capture.current?.abort();
+    capture.current = null;
     window.clearTimeout(timer.current);
     const r = engine.current;
     engine.current = null;
@@ -48,9 +54,30 @@ export default function Voice({
     }
   }
   useEffect(() => {
-    set(!!recognizer());
+    const native = !!recognizer();
+    set(native);
+    const ctrl = new AbortController();
+    const saved = sessionStorage.getItem("genie-lang");
+    if (saved === "hi-IN") choose(saved);
+    if (
+      typeof MediaRecorder !== "undefined" &&
+      typeof OfflineAudioContext !== "undefined" &&
+      navigator.mediaDevices
+    ) {
+      void fetch("/api/genie/dictation", { signal: ctrl.signal, headers: { "X-CraveOS": "1" } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!ctrl.signal.aborted && data?.available === true) {
+            enable(true);
+            if (saved === "mixed" || saved === "hi" || !native)
+              choose(saved === "hi" ? "hi" : "mixed");
+          }
+        })
+        .catch(() => {});
+    }
     sound(!!window.speechSynthesis && !!window.SpeechSynthesisUtterance);
     return () => {
+      ctrl.abort();
       cancel();
       hush();
     };
@@ -64,7 +91,99 @@ export default function Voice({
       play(false);
     }
   }, [disabled]);
+  async function record() {
+    if (active || disabled || capture.current) return;
+    hush();
+    play(false);
+    const controller = new AbortController();
+    let stream: MediaStream | undefined;
+    let recorder: MediaRecorder | undefined;
+    const release = () => stream?.getTracks().forEach((t) => t.stop());
+    const chunks: Blob[] = [];
+    let submit = false;
+    const session = {
+      abort() {
+        controller.abort();
+        if (recorder?.state === "recording") recorder.stop();
+        release();
+      },
+      done() {
+        if (recorder?.state !== "recording") return;
+        submit = true;
+        stageTo("finishing");
+        report("Transcribing…");
+        recorder.stop();
+        release();
+      },
+    };
+    capture.current = session;
+    const finish = (message: string) => {
+      if (capture.current !== session) return;
+      cancel();
+      stageTo("idle");
+      report(message);
+    };
+    stageTo("starting");
+    report("Allow microphone access to start.");
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } });
+      if (controller.signal.aborted) {
+        release();
+        return;
+      }
+      const mic = new MediaRecorder(stream);
+      recorder = mic;
+      mic.ondataavailable = (e) => {
+        if (e.data.size) chunks.push(e.data);
+      };
+      mic.onerror = () => finish("Recording failed. Try again or type your message.");
+      mic.onstop = async () => {
+        release();
+        if (controller.signal.aborted) return;
+        window.clearTimeout(timer.current);
+        if (!submit) {
+          finish("Recording stopped. Please try a shorter message.");
+          return;
+        }
+        try {
+          const text = await transcribe(
+            new Blob(chunks, { type: mic.mimeType }),
+            lang,
+            controller.signal,
+          );
+          if (controller.signal.aborted) return;
+          write(text);
+          finish("");
+        } catch (error) {
+          const code = error instanceof Error ? error.message : "";
+          finish(
+            ["empty", "422"].includes(code)
+              ? "I couldn’t hear that clearly. Try speaking closer to the microphone."
+              : code === "429"
+                ? "Please wait a minute before dictating again."
+                : code === "401"
+                  ? "Sign in again to dictate."
+                  : "Couldn’t transcribe. Try browser dictation or type your message.",
+          );
+        }
+      };
+      mic.start();
+      stageTo("listening");
+      report("Listening… Tap Done within 14 seconds.");
+      timer.current = window.setTimeout(() => finish("Time’s up. Try a shorter message."), 14000);
+    } catch (error) {
+      finish(
+        error instanceof DOMException && error.name === "NotAllowedError"
+          ? "Microphone blocked. Allow access in site settings."
+          : "Couldn’t start the microphone. Check your input device.",
+      );
+    }
+  }
   function listen() {
+    if (mixed) {
+      void record();
+      return;
+    }
     const C = recognizer();
     if (!C || engine.current || disabled) return;
     try {
@@ -138,6 +257,10 @@ export default function Voice({
     }
   }
   function done() {
+    if (capture.current) {
+      capture.current.done();
+      return;
+    }
     const r = engine.current;
     if (!r) return;
     stageTo("finishing");
@@ -186,16 +309,22 @@ export default function Voice({
   }
   return (
     <div className="row hint" aria-label="Voice controls">
-      {supported ? (
+      {supported || cloud ? (
         <>
           <select
             aria-label="Dictation language"
             value={lang}
             disabled={active}
-            onChange={(e) => choose(e.target.value)}
+            onChange={(e) => {
+              choose(e.target.value);
+              report("");
+              sessionStorage.setItem("genie-lang", e.target.value);
+            }}
           >
-            <option value="en-IN">EN · India</option>
-            <option value="hi-IN">हिन्दी</option>
+            {supported && <option value="en-IN">English · India</option>}
+            {cloud && <option value="mixed">Hinglish · Hindi + English</option>}
+            {cloud && <option value="hi">हिन्दी · Hindi</option>}
+            {supported && <option value="hi-IN">हिन्दी · Browser</option>}
           </select>
           {!active ? (
             <button
@@ -231,13 +360,19 @@ export default function Voice({
               </button>
             </>
           )}
-          {!active && !status && (
+          {!active && (!status || mixed) && (
             <small id="speech-info">
-              Dictation may send audio to your browser’s speech service.
+              {mixed
+                ? "Done sends your recording to Google Gemini for transcription. Cancel discards it before upload."
+                : "Dictation may send audio to your browser’s speech service."}
             </small>
           )}
           {status && (
-            <span id="speech-info" role="status" className="max-w-full wrap-anywhere">
+            <span
+              id={!active && mixed ? undefined : "speech-info"}
+              role="status"
+              className="max-w-full wrap-anywhere"
+            >
               {status}
             </span>
           )}

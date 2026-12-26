@@ -75,6 +75,10 @@ test("Genie streams recommendations, persists edits and requires preview consent
         value: mobile ? undefined : { speak() {}, cancel() {} },
       });
     }, info.project.name === "mobile");
+    // This test isolates native speech recognition from optional cloud capability.
+    await page.route("**/api/genie/dictation", (route) =>
+      route.fulfill({ json: { available: false } }),
+    );
     await page.goto("/genie");
     const input = page.getByLabel("Message Genie");
     const send = async (text: string) => {

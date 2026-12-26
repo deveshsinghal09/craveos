@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
+import { dictationRoutes } from "./dictation.js";
 import { randomUUID } from "node:crypto";
 import { PassThrough } from "node:stream";
 import type { Pool } from "pg";
@@ -168,6 +169,7 @@ export function genieRoutes(
   settings: Settings,
   config: ModelConfig,
 ) {
+  dictationRoutes(app, pool, secure, config);
   const path = "/api/genie/chat";
   app.get(path, async (req) => {
     const user = await actor(pool, req, secure);

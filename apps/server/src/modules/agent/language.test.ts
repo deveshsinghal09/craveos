@@ -24,3 +24,23 @@ it("normalizes Hindi numerals and allergy traps without broadening consent", () 
   ])
     expect(command(normalize(text))).not.toBe("approve");
 });
+
+it("preserves mixed speech constraints and negation", () => {
+  expect(parseLocal(normalize("स्पाइसी veg पनीर 350 के अंदर पीनट्स नहीं"))).toMatchObject({
+    diet: "veg",
+    budget: 350,
+    allergens: ["peanut"],
+  });
+  expect(normalize("अभी order मत करो")).toBe("do not place the order");
+});
+
+it("retains budgets and peanuts in Hindi and Romanized speech drafts", () => {
+  expect(parseLocal(normalize("मुझे ₹300 के अंदर पनीर चाहिए, मूंगफली नहीं चाहिए।"))).toMatchObject({
+    dish: "paneer",
+    budget: 300,
+    allergens: ["peanut"],
+  });
+  expect(
+    parseLocal(normalize("Bhai, mujhe spicy chicken biryani chahiye, budget 500, peanuts nahi.")),
+  ).toMatchObject({ dish: "chicken biryani", spice: "spicy", budget: 500, allergens: ["peanut"] });
+});

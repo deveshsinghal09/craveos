@@ -193,3 +193,5 @@ Group panel playback — apps/web/app/store.tsx, store.css and next.config.mjs. 
 Balanced food discovery — apps/web/app/{store,live,shell,discovery,catalog,draft}.tsx and genie/page.tsx. tests/e2e/store.spec.ts checks guest searches and switching diet. tests/e2e/account.spec.ts covers vegetarian and nonveg accounts with shellfish exclusions.
 
 Voice input and draft handling — apps/web/app/genie/{voice,page}.tsx, tests/e2e/genie.spec.ts tests permission errors, silence, cancel, Done, final result, playback and unsupported browsers.
+
+Hindi and Hinglish voice input — apps/web/app/genie/{voice.tsx,record.ts}, apps/server/src/modules/agent/{dictation,routes,language}.ts. Verify via chat.test.ts, language.test.ts, tests/e2e/genie.spec.ts and README voice walkthrough.

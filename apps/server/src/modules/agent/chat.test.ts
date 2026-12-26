@@ -350,3 +350,26 @@ test("explains the quantity and total cap without silently substituting or addin
     await close();
   }
 }, 20000);
+
+test("dictation requires authentication and rejects invalid or oversized audio", async () => {
+  const { app, request, close } = await chat();
+  const url = "/api/genie/dictation";
+  try {
+    expect((await app.inject({ method: "GET", url })).statusCode).toBe(401);
+    expect((await request("GET", url)).json()).toEqual({ available: false });
+    expect((await request("POST", url, { language: "mixed", pcm: "bad" })).statusCode).toBe(400);
+    expect(
+      (
+        await request("POST", url, {
+          language: "mixed",
+          pcm: Buffer.alloc(8000).toString("base64"),
+        })
+      ).statusCode,
+    ).toBe(503);
+    expect(
+      (await request("POST", url, { language: "hi", pcm: "A".repeat(650000) })).statusCode,
+    ).toBe(413);
+  } finally {
+    await close();
+  }
+});

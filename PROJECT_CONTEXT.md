@@ -115,3 +115,5 @@ Featured burger and dosa clips repeat until visitors switch slides or scroll awa
 Homepage and Explore shortcuts use useFoodDiscovery in live.tsx. Guests and nonveg profiles see meat options. Omit seafood promotions for saved shellfish exclusions. These are search shortcuts only. The server remains responsible for eligibility, and nonveg means an inclusive diet.
 
 Genie uses browser speech recognition with an inline privacy notice. Done keeps the transcript and Cancel discards it. Voice drafts still need manual submission and cannot approve a preview.
+
+Browser English/Hindi recognition remains available. With Gemini configured, the Hindi and Hinglish options send a bounded recording only on Done. Keep speech separate from chat submission and confirmation.
