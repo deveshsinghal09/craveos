@@ -61,6 +61,10 @@ export default {
   async rewrites() {
     return [
       {
+        source: "/:probe(health|ready)",
+        destination: (process.env.API_ORIGIN ?? "http://127.0.0.1:4000") + "/:probe",
+      },
+      {
         source: "/mcp",
         destination: (process.env.API_ORIGIN ?? "http://127.0.0.1:4000") + "/mcp",
       },
