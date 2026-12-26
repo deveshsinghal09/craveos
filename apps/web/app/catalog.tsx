@@ -17,16 +17,13 @@ import {
 import { Star, Clock, ArrowUpRight, Plus, ShoppingBag } from "lucide-react";
 import { Viewer } from "./visual";
 import { Title } from "./shell";
-import { api, notify, problem, Food, illustration, useData, Wait, money } from "./kit";
+import { api, notify, problem, CuisinePhoto, illustration, useData, Wait, money } from "./kit";
 export function Venue({ r }: { r: Restaurant }) {
   return (
     <Link href={"/menu/" + r.id + "?city=" + r.city} className="stack venue">
       <div className="dishPhoto">
-        <Food name={r.cuisine} />
-        <small>
-          {r.eligibleDishCount} {r.eligibleDishCount === 1 ? "dish" : "dishes"} ·{" "}
-          {r.available ? "Open" : "Closed"}
-        </small>
+        <CuisinePhoto cuisine={r.cuisine} />
+        <small>{r.cuisine}</small>
       </div>
       <div>
         <div className="between">
@@ -37,7 +34,8 @@ export function Venue({ r }: { r: Restaurant }) {
           </strong>
         </div>
         <p className="muted my-1">
-          {r.cuisine} · {r.city}
+          {r.city} · {r.eligibleDishCount} {r.eligibleDishCount === 1 ? "dish" : "dishes"} ·{" "}
+          {r.available ? "Open" : "Closed"}
         </p>
         <div className="between">
           <span className="row">
@@ -412,12 +410,13 @@ export function Menu({ id, town }: { id: string; town: string }) {
       <Link href="/explore">← Restaurants</Link>
       {r && (
         <div className="venueHero">
-          <Food name={r.cuisine} />
+          <CuisinePhoto cuisine={r.cuisine} />
+          <small>{r.cuisine}</small>
         </div>
       )}
       <Title
         title={r?.name ?? "Menu"}
-        tag={r ? r.cuisine + " / " + r.city + " · " + r.rating + " ★" : "Restaurant menu"}
+        tag={r ? r.city + " · " + r.rating + " ★" : "Restaurant menu"}
       >
         <Link className="btn solid" href="/cart">
           Cart <ArrowUpRight size={17} />

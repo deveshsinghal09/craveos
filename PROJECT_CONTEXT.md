@@ -129,3 +129,5 @@ Explore desktop and mobile navigation share MenuPicks. Non-veg discovery uses us
 The homepage uses the local biryani film for saved nonveg profiles and dosa for guests and other profiles. Feature frames share a square crop. Local chicken clips and posters require the film flags.
 
 Browse cuisines uses the supplied paneer-tikka.webp for Paneer only, preserving shared artwork elsewhere. Chicken biryani retains its dedicated poster when available.
+
+Restaurant names can conflict with menus. CuisinePhoto uses the eight catalogue cuisines and labels unknown categories without defaulting to curry. No restaurant photographs are provided.

@@ -339,3 +339,32 @@ test("Browse the menu shows non-veg searches on desktop and mobile", async ({ pa
   await section.getByRole("link", { name: "Chicken biryani" }).click();
   await expect(page.getByRole("searchbox", { name: "Search menu" })).toHaveValue("Chicken Biryani");
 });
+
+test("restaurant photos follow the menu cuisine from Explore to the restaurant", async ({
+  page,
+}) => {
+  test.skip(!process.env.TEST_DATASET);
+  for (const [cuisine, file] of Object.entries({
+    Biryani: "hero.png",
+    Chinese: "noodles.jpg",
+    Desserts: "dessert.jpg",
+    Healthy: "greens.jpg",
+    "North Indian": "curry.jpg",
+    Seafood: "seafood.jpg",
+    "South Indian": "dosa.jpg",
+    "Street Food": "street.jpg",
+  })) {
+    await page.goto("/explore?q=" + encodeURIComponent(cuisine));
+    const card = page
+      .locator(".venue")
+      .filter({ has: page.getByText(cuisine, { exact: true }) })
+      .first();
+    await expect(card.locator(".dishPhoto small")).toHaveText(cuisine);
+    await expect(card.locator("img")).toHaveAttribute("src", "/food/" + file);
+    const title = await card.locator("h3").innerText();
+    await card.click();
+    await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+    await expect(page.locator(".venueHero img")).toHaveAttribute("src", "/food/" + file);
+    await expect(page.locator(".venueHero small")).toHaveText(cuisine);
+  }
+});

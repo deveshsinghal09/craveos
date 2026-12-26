@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { restaurantsPage } from "@craveos/contracts";
 import { Brand, browse, resources } from "./shell";
-import { Food, useData, money, illustration } from "./kit";
+import { CuisinePhoto, Food, useData, money, illustration } from "./kit";
 import { Bowl } from "./bowl";
 import { Hamper, Courier } from "./illustrations";
 import { Discovery } from "./discovery";
@@ -386,7 +386,7 @@ function Restaurants() {
             key={r.id}
           >
             <div className="g-photo">
-              <Food name={r.cuisine} />
+              <CuisinePhoto cuisine={r.cuisine} />
               <div className="g-row">
                 <span>{r.cuisine}</span>
                 <span>From {money(r.minPricePaise)}</span>

@@ -436,7 +436,7 @@ dialog::backdrop {
   overflow: hidden;
   border-radius: var(--radius);
 }
-.dishPhoto small {
+:is(.dishPhoto, .venueHero) small {
   position: absolute;
   left: 12px;
   bottom: 10px;

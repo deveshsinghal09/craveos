@@ -209,3 +209,5 @@ Profile hero, meal artwork and consistent carousel sizing — apps/web/app/store
 Cuisine artwork — apps/web/app/kit.tsx, courses.ts and store.tsx. tests/e2e/account.spec.ts checks selected images load for both diets.
 
 Browse cuisines paneer photo — apps/web/app/store.tsx and tests/e2e/account.spec.ts.
+
+Restaurant imagery — kit.tsx, catalog.tsx, store.tsx, globals.css and pantry.css. tests/e2e/store.spec.ts checks all eight cuisine routes and menu continuity.

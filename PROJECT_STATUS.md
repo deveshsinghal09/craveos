@@ -223,3 +223,5 @@ Updated meal artwork and profile hero. Local lint, types, build and 14 desktop/m
 Separated paneer, curry and biryani artwork. Local build, lint, type checks and 14 Chrome tests passed.
 
 Paneer photo verified for both diets. Build, lint, types and four Chrome checks passed.
+
+Explore and menus label cuisine photos while preserving official venue names. Lint, types, build and six desktop/mobile browser checks passed.

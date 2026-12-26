@@ -213,6 +213,33 @@ function foodPhoto(name: string) {
               : "curry";
   return file + ".jpg";
 }
+// Restaurant names are brands. Only the catalogue cuisine describes the menu.
+const cuisinePhotos = new Map([
+  ["biryani", "hero.png"],
+  ["chinese", "noodles.jpg"],
+  ["desserts", "dessert.jpg"],
+  ["healthy", "greens.jpg"],
+  ["north indian", "curry.jpg"],
+  ["seafood", "seafood.jpg"],
+  ["south indian", "dosa.jpg"],
+  ["street food", "street.jpg"],
+]);
+
+export function CuisinePhoto({ cuisine }: { cuisine: string }) {
+  const photo = cuisinePhotos.get(cuisine.trim().toLowerCase());
+  if (!photo) return <div className="food grid place-items-center">{cuisine}</div>;
+  return (
+    <Image
+      className="food"
+      src={"/food/" + photo}
+      width={940}
+      height={720}
+      alt={cuisine + " cuisine"}
+      unoptimized
+    />
+  );
+}
+
 export function Food({ name }: { name: string }) {
   return (
     <Image
