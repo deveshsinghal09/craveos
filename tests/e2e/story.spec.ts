@@ -47,7 +47,8 @@ test("storefront links and draggable plate work with motion disabled", async ({ 
     "href",
     "/explore?q=Paneer",
   );
-  await expect(image).toHaveAttribute("src", /curry.jpg/);
+  await expect(image).toHaveAttribute("src", "/food/paneer.webp");
+  await expect(image).toHaveJSProperty("complete", true);
   await page.getByRole("button", { name: "Previous category" }).click();
   await expect(
     page.locator(".flavours").getByRole("button", { name: "Biryani", exact: true }),

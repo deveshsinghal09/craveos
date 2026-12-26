@@ -2,12 +2,18 @@ export const chickenCourses = [
   {
     name: "Chicken biryani",
     q: "Chicken Biryani",
-    photo: process.env.NEXT_PUBLIC_BIRYANI_FILM === "1" ? "biryani-poster.jpg" : "hero.png",
+    photo:
+      process.env.NEXT_PUBLIC_BIRYANI_FILM === "1"
+        ? "biryani-poster.jpg"
+        : "menu/hyderabadi-chicken-biryani.jpg",
   },
   {
     name: "Chicken tikka",
     q: "Chicken",
-    photo: process.env.NEXT_PUBLIC_TIKKA_FILM === "1" ? "tikka-poster.jpg" : "curry.jpg",
+    photo:
+      process.env.NEXT_PUBLIC_TIKKA_FILM === "1"
+        ? "tikka-poster.jpg"
+        : "menu/chettinad-chicken.jpg",
   },
 ] as const;
 export const courses = [
