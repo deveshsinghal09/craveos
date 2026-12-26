@@ -373,3 +373,23 @@ test("dictation requires authentication and rejects invalid or oversized audio",
     await close();
   }
 });
+
+test("weather after closing explains availability without selecting a closed meal", async () => {
+  const { send, setTime, close, request } = await chat();
+  try {
+    setTime(new Date("2026-01-02T03:00:00+05:30"));
+    const turn = await send("Suggest a meal for today’s weather");
+    expect(turn.answer).toMatch(/Weather unavailable|Open-Meteo/);
+    expect(turn.answer).toContain("No matching restaurants are open");
+    expect(turn.answer).toMatch(/opens at (10|18):00 IST/);
+    expect(turn.state.choice).toBeFalsy();
+    const result = (await request("GET", "/api/suggestions")).json();
+    expect(result.items).toEqual([]);
+    expect(result.context.later).toBeDefined();
+    expect(
+      (await request("GET", "/api/suggestions?maxEtaMinutes=30")).json().context.later,
+    ).toBeUndefined();
+  } finally {
+    await close();
+  }
+}, 20000);

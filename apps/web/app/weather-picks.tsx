@@ -92,8 +92,15 @@ function Picks({ filters }: { filters: string }) {
       </div>
     );
   if (!value) return <p role="status">Finding meals…</p>;
-  if (!value.items.length)
-    return <p role="status">No matches right now. Check your filters and remaining cart budget.</p>;
+  const later = value.context.later;
+  if (later)
+    return (
+      <p role="status">
+        No matching restaurants are open right now. For later, try <strong>{later.dish}</strong> at{" "}
+        {later.restaurant}. It opens at {later.opens} IST.
+      </p>
+    );
+  if (!value.items.length) return <p role="status">No matching meals available right now.</p>;
   return (
     <div className="stack" aria-live="polite">
       <p>

@@ -133,3 +133,5 @@ Browse cuisines uses the supplied paneer-tikka.webp for Paneer only, preserving 
 Restaurant names can conflict with menus. Use menu-photos.ts to select from eligible matches only. The dish slug is checked against the menu. Commons photos are illustrative and credited under public/food/menu. Paneer Tikka Salad lacks verified photography.
 
 Explore uses public /api/weather for supported cities and authenticated /api/suggestions for delivery-city picks. Both share the existing Open-Meteo cache and Genie ranking. Local preview uses the running Postgres instance on 55472.
+
+After hours, optional context.later is informational only. Never copy it into an actionable Genie choice. Delivery deadlines suppress it.

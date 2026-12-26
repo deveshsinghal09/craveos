@@ -217,6 +217,13 @@ export const suggestionPage = dishesPage.extend({
   context: z.object({
     city,
     period: z.string(),
+    later: z
+      .object({
+        dish: z.string(),
+        restaurant: z.string(),
+        opens: z.string().regex(/^\d{2}:\d{2}$/),
+      })
+      .optional(),
     weather: z
       .object({
         source: z.literal("Open-Meteo"),

@@ -45,3 +45,7 @@ Checking all 500 dishes per affected city, even at closed venues, identified the
 - 34. Hyderabad has no dessert venue and its cheapest dish costs ₹184.
 
 Genie now states the applicable quantity or spending limit and asks for another dish without adding items. A generic request for a different budget was insufficient. The new catalogue test checks feasibility independently of the live scorer. The local 95% threshold requires 38 passes. With the pinned inventory and current relevance criteria, these five cases preclude reaching it.
+
+## Weather requests after closing
+
+“Suggest a meal for today’s weather” prompted a budget change when all 120 venues were closed at 03:08 IST. Genie returned the generic empty response before reading the weather context. The exact prompt at 03:00 IST now returns conditions or a weather fallback and a matching restaurant’s scheduled opening time. The live picks remain empty. No closed dish is selected, and a delivery deadline prevents later suggestions.

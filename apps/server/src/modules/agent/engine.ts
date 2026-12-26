@@ -347,25 +347,36 @@ export async function run(
       suggestionPage,
     );
     const best = page.items[0];
-    if (!best) return ask(noMatch);
+    const { city, period, weather, later } = page.context;
+    const conditions =
+      city +
+      " · " +
+      period +
+      " (IST) · " +
+      (weather
+        ? weather.temperatureC + "°C, " + weather.precipitationMm + " mm precipitation (Open-Meteo)"
+        : "Weather unavailable, using time and preferences") +
+      ". ";
+    if (!best) {
+      if (later)
+        return completed(
+          conditions +
+            "No matching restaurants are open right now. For later, try " +
+            later.dish +
+            " at " +
+            later.restaurant +
+            ". It opens at " +
+            later.opens +
+            " IST.",
+        );
+      return ask(
+        conditions +
+          "I couldn’t find an open restaurant matching your request. Would you like to browse other dishes?",
+      );
+    }
     s.choice = best;
     s.quantity = qty;
-    const { city, period, weather } = page.context;
-    return ask(
-      city +
-        " · " +
-        period +
-        " (IST) · " +
-        (weather
-          ? weather.temperatureC +
-            "°C, " +
-            weather.precipitationMm +
-            " mm precipitation (Open-Meteo)"
-          : "Weather unavailable, using time and preferences") +
-        ". " +
-        explain(best, qty) +
-        " Add this to your cart?",
-    );
+    return ask(conditions + explain(best, qty) + " Add this to your cart?");
   }
   const memory = await call("recall_preferences", {}, tasteMemory);
   const regular = plan.action === "regular";

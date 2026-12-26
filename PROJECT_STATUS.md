@@ -229,3 +229,5 @@ Explore and menus label cuisine photos while preserving official venue names. Li
 Verified the unfiltered local matches against original records for 120 restaurants. All had photo coverage. Verified 45 images and credits. Lint, types, build and 6 desktop/mobile tests passed. Paneer Tikka Salad alone falls back to text.
 
 Weather is visible on Explore. Local database readiness initially failed on default port, then passed after restoring the local connection. Verified Open-Meteo response, 120 venues, lint, typecheck, build, two weather tests and eight desktop/mobile tests.
+
+After-hours weather responses now explain closures with an informational idea when feasible. Four targeted backend and eight desktop/mobile tests passed, plus lint, types and production build.
