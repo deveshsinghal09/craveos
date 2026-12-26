@@ -23,6 +23,8 @@ it.runIf(process.env.TEST_DATABASE_URL)(
     const { token } = (await result.json()) as { token: string };
     try {
       expect(result.status).toBe(200);
+      expect(result.headers.get("cache-control")).toContain("no-store");
+      expect(result.headers.has("set-cookie")).toBe(false);
       const headers = { Authorization: "Bearer " + token };
       await client.connect(
         new StreamableHTTPClientTransport(new URL(base + "/mcp"), { requestInit: { headers } }),

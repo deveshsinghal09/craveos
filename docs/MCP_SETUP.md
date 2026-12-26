@@ -87,3 +87,7 @@ POST /api/mcp/token requires an authenticated cookie, trusted Origin, X-CraveOS 
 - create_group_order accepts restaurantId, an optional group name in name and optional budgetPaise. Keep the returned invite secret. It expires after 30 minutes. The host can rotate or revoke it in Crave Together.
 - view_group_order takes groupId and returns group-scoped activity, item contributions, host role, restrictions status and simulated delivery state. Checkout is host-only in the authenticated web flow.
 - get_contextual_suggestions accepts the search filters and returns eligible dishes, period, city and nullable weather under context. Display [Open-Meteo attribution](https://open-meteo.com/) when using weather data. A null weather value indicates an unavailable provider or stale data. Personal profile limits, cart balance and restaurant compatibility still apply.
+
+## Schema snapshot
+
+[All public tools](MCP_TOOLS.json) contains the descriptions, annotations and input and output JSON schemas returned by the local SDK server. Regenerate with `node apps/server/tools-list.mjs` followed by `pnpm exec prettier --write docs/MCP_TOOLS.json` against a seeded local API. This creates an isolated evaluation user and writes no credentials. The internal Genie registry includes additional session-scoped capabilities.
