@@ -165,3 +165,7 @@ Frontend paths are under apps/web/app. Browser test paths are under tests/e2e.
 - Shared navigation, account, cart count, typography and light/dark styling across routes — apps/web/app/layout.tsx, globals.css, pantry.css, shell.tsx, home.css, tests/e2e/account.spec.ts and product.spec.ts.
 - Reframed landing film, draggable 3D selector, reduced-motion photos and illustrations — apps/web/app/ember.tsx, ember.css, film.ts, page.tsx, scene.tsx, courses.ts, visual.tsx and illustrations.tsx. Covered by tests/e2e/story.spec.ts and tests/unit/film.test.ts.
 - Discovery, Genie, cart, orders, shared meals and settings — apps/web/app/catalog.tsx, genie/page.tsx, basket.tsx, orders/page.tsx, together/page.tsx and settings/page.tsx. Verify checkout, group approvals, discovery and MCP through tests/e2e/approval.spec.ts, genie.spec.ts and product.spec.ts.
+
+## Local storefront review
+
+- Graza reference homepage, navigation, motion, search, carousels and outbound links — apps/web/app/page.tsx, shell.tsx, store.tsx, store.css and apps/web/next.config.mjs. Verify with tests/e2e/store.spec.ts. For a dedicated test run with local assets present, build the preview with pnpm build, leave port 3000 free for Playwright, set GRAZA_LOCAL_TEST=1 and CHROME_CHANNEL=chrome and run pnpm exec playwright test store.spec.ts. The separate CraveOS landing tests target original-home.tsx with GRAZA_PREVIEW=0.

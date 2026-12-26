@@ -132,6 +132,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       clearTimeout(timer);
     };
   }, []);
+  if (path === "/" && process.env.NEXT_PUBLIC_LOCAL_STORE === "1") return <>{children}</>;
   const nav = (
     <nav aria-label="Main" className="links">
       {items.map(([href, label, Icon]) => (

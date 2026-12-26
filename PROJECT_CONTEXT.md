@@ -79,3 +79,9 @@ Use http://localhost:3000/login for email sign-in. New accounts start at /signup
 ## Food storefront
 
 The application uses Fraunces Variable and DM Sans Variable from the existing workspace dependencies. Shared components and color tokens live in globals.css, pantry.css and shell.tsx. Home and Ember handle the scrolling film and masthead. The signed-in cart count sums quantities returned by the authenticated cart endpoint. Keep discovery filters and the actual checkout review accessible independently of motion. The 3D selector renders on demand and must request a frame after a step change. Use the same coursePhotos list for the reduced-motion and WebGL renderers. The original optional Google Flow production briefs are in docs/FLOW_PROMPTS.md.
+
+## Local Graza homepage review
+
+The owner replaced the local landing experience with a standalone reproduction of the supplied [Graza homepage](https://www.graza.co/). The Next build checks for the complete local media set under apps/web/public/graza-local. Those reference assets are ignored by Git. They are third-party material with no redistribution rights established. Keep the preview local. Never publish the media or a build containing it without permission.
+
+The local root uses store.tsx and store.css without CraveOS navigation. Product pages, account, subscription and cart links lead to the official site. The local drawer does not share an external cart or accept payment details. No third-party tracking scripts or credential forms are included. Other CraveOS routes remain available by direct URL. Set GRAZA_PREVIEW=0 before a clean build for original-home.tsx, including when testing the original landing flow. A checkout without the reference assets also defaults to the original application.

@@ -1,0 +1,791 @@
+@font-face {
+  font-family: StoreType;
+  src: url(/graza-local/light.woff2);
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: StoreType;
+  src: url(/graza-local/medium.woff2);
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: StoreDisplay;
+  src: url(/graza-local/headline.woff2);
+  font-display: swap;
+}
+.graza {
+  --ink: #3c422e;
+  --cream: #f6e6d9;
+  --white: #fff4ec;
+  --lime: #d1e030;
+  --pad: 30px;
+  --rule: 1px dashed var(--ink);
+  --title: StoreDisplay, Georgia, serif;
+  font:
+    400 16px/1.5 StoreType,
+    monospace;
+  color: var(--ink);
+  background: var(--cream);
+  color-scheme: light;
+  overflow: clip;
+  min-height: 100svh;
+}
+.graza :is(h1, h2, h3) {
+  font: 400 72px/1 var(--title);
+  text-wrap: wrap;
+  letter-spacing: -0.03em;
+  word-spacing: 0;
+}
+.graza h3 {
+  font-size: 44px;
+}
+.graza :is(a, button) {
+  text-decoration: none;
+  cursor: pointer;
+}
+.graza :is(a, button, input):focus-visible {
+  outline: 3px solid #2587c4;
+  outline-offset: 3px;
+}
+.graza svg {
+  stroke-width: 1.25;
+}
+.g-logo {
+  display: block;
+  width: 132px;
+  aspect-ratio: 132/36;
+  mask: url(/graza-local/logo.svg) center/contain no-repeat;
+  background: currentColor;
+}
+.g-row,
+.g-top,
+.g-top nav,
+.g-announcement {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.g-top {
+  position: fixed;
+  z-index: 15;
+  inset: 0 0 auto;
+  color: var(--white);
+  height: 90px;
+  align-items: flex-start;
+  padding: 12px 50px 12px var(--pad);
+  gap: 18px;
+  font-weight: 500;
+  transition:
+    height 0.25s,
+    background 0.25s;
+}
+.g-top .g-logo {
+  position: absolute;
+  left: var(--pad);
+  width: 200px;
+  transition: width 0.25s;
+}
+.g-top nav {
+  gap: 36px;
+  margin-left: auto;
+  height: 36px;
+  margin-right: 18px;
+}
+.g-top nav > a:hover,
+.g-browse button:hover,
+#g-aisles a:hover,
+.g-footerLinks a:hover,
+.g-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.g-top .g-round,
+.g-cart,
+.g-motion {
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--ink);
+  border-radius: 32px;
+  height: 36px;
+  width: 36px;
+}
+.g-round svg {
+  width: 21px;
+  height: 21px;
+}
+.g-top .g-account svg {
+  width: 31px;
+  height: 31px;
+  align-self: end;
+}
+.g-cart {
+  display: flex;
+  width: 104px;
+  justify-content: center;
+  gap: 5px;
+}
+.g-mobile {
+  display: none;
+}
+.g-top.g-solid {
+  color: var(--ink);
+  background: var(--cream);
+  height: 60px;
+}
+.g-top.g-solid .g-logo {
+  width: 132px;
+}
+.g-top :is(.g-round, .g-cart):hover,
+.g-motion:hover {
+  background: var(--lime);
+}
+.g-motion {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  z-index: 12;
+  box-shadow: 0 2px 8px #0002;
+}
+.g-motion svg {
+  width: 17px;
+}
+.g-hero {
+  height: 100svh;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 40px var(--pad);
+  isolation: isolate;
+  color: var(--white);
+  background: var(--ink);
+}
+.g-hero > video,
+.g-hero > img,
+.g-hero:before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.g-hero:before {
+  content: "";
+  background: rgba(0, 0, 0, 0.4);
+  z-index: -1;
+}
+.g-hero > div {
+  width: 100%;
+}
+.g-hero :is(h1, h2) {
+  width: 58.3333%;
+}
+.g-btn {
+  font:
+    500 16px/1.2 StoreType,
+    monospace;
+  background: var(--lime);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 60px;
+  padding: 6px 24px;
+  min-height: 34px;
+  text-transform: uppercase;
+  box-shadow: 3px 4px 0 var(--ink);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.g-btn:hover {
+  box-shadow: 0 0 0 var(--ink);
+  transform: translate(3px, 4px);
+}
+.g-hero .g-btn {
+  margin-top: 24px;
+  width: 25%;
+}
+.g-announcement {
+  min-height: 112px;
+  padding: 0 var(--pad);
+}
+.g-feature,
+.g-grow,
+.g-facts,
+.g-recipes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 32px;
+  padding: 36px var(--pad);
+  border-top: var(--rule);
+  text-align: center;
+}
+.g-feature {
+  transition: background-color 0.35s;
+  border-bottom: var(--rule);
+}
+.g-feature img,
+.g-recipes img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: var(--rule);
+  border-radius: 20px;
+}
+.g-feature h2 {
+  font-size: clamp(68px, 7vw, 108px);
+  margin: 24px auto 16px;
+}
+.g-eyebrow,
+.g-notes,
+.g-photo .g-row {
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.g-feature .g-btn,
+.g-recipes .g-btn {
+  background: var(--cream);
+  margin-top: 24px;
+  min-height: 54px;
+  padding-inline: 40px;
+}
+.g-center {
+  position: relative;
+  padding-bottom: 66px;
+}
+.g-center p {
+  max-width: 480px;
+  margin: auto;
+}
+.g-arrows {
+  display: flex;
+  border: 1px solid;
+  border-radius: 8px;
+  width: 174px;
+  height: 33px;
+  margin: 38px auto 0;
+  overflow: hidden;
+}
+.g-center .g-arrows {
+  position: absolute;
+  bottom: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.g-arrows button {
+  display: grid;
+  place-items: center;
+  flex: 1;
+}
+.g-arrows button + button {
+  border-left: 1px solid;
+}
+.g-arrows button:hover {
+  background: #fff4ec80;
+}
+.g-arrows svg {
+  width: 19px;
+}
+.g-story {
+  padding: 60px var(--pad) 0;
+}
+.g-olive {
+  width: 206px;
+  aspect-ratio: 206/191;
+  background: url(/graza-local/olives.svg) center/contain no-repeat;
+  margin: auto;
+}
+.g-story h2 {
+  margin: 48px auto 0;
+  width: min(100%, 1080px);
+  font-size: clamp(76px, 8.4vw, 130px);
+}
+.g-story h2 span {
+  display: block;
+  text-align: right;
+}
+.g-grow {
+  position: relative;
+  border: none;
+  min-height: 190svh;
+  align-items: start;
+}
+.g-grow article {
+  position: sticky;
+  top: 16vh;
+  max-width: 355px;
+  margin: 0 auto;
+  padding-block: 28px;
+}
+.g-grow article + article {
+  margin-top: 76vh;
+}
+.g-grow img {
+  width: 100%;
+  height: auto;
+}
+.g-grow:before {
+  content: "";
+  position: sticky;
+  top: 46vh;
+  left: 50%;
+  grid-column: 1/-1;
+  display: block;
+  margin: auto;
+  width: 24px;
+  height: 34px;
+  background: var(--ink);
+  border-radius: 90% 0 70% 60%;
+  transform: rotate(-40deg);
+}
+.g-grow strong {
+  font-weight: 500;
+}
+.g-products {
+  padding: 50px var(--pad) 68px;
+  text-align: center;
+}
+.g-products .g-logo,
+.graza footer .g-logo {
+  width: 100%;
+}
+.g-products h2 {
+  margin: 48px 0 80px;
+}
+.g-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+}
+.g-photo {
+  position: relative;
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  border-radius: 20px;
+}
+.g-photo :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.g-photo video {
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+.g-cards a:is(:hover, :focus) video[data-running] {
+  opacity: 1;
+}
+.g-photo .g-row {
+  position: absolute;
+  inset: 20px 16px auto;
+  font-size: 14px;
+}
+.g-photo .g-row span {
+  border: 1px solid;
+  border-radius: 40px;
+  padding: 6px 16px;
+}
+.g-notes {
+  font-size: 14px;
+  margin-top: 24px;
+}
+.g-cards p {
+  margin-top: 17px;
+}
+.g-products > .g-btn {
+  width: 100%;
+  margin-top: 58px;
+  font: 400 48px/1 var(--title);
+  padding: 17px;
+  text-transform: none;
+}
+.g-facts {
+  min-height: 56vh;
+  padding-block: 68px;
+}
+.g-facts h2 {
+  text-transform: uppercase;
+  transform: rotate(-7deg);
+  margin-bottom: 40px;
+}
+.g-facts p {
+  max-width: 360px;
+  min-height: 64px;
+  margin: auto;
+}
+.g-strip {
+  background: var(--lime);
+  white-space: nowrap;
+  overflow: hidden;
+  padding: 40px 0;
+  font-weight: 500;
+  border-top: var(--rule);
+}
+.g-recipes {
+  background: var(--lime);
+  text-align: center;
+  padding-block: 40px 70px;
+  border: none;
+}
+.g-recipes > div > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.g-recipes button {
+  font: 400 clamp(42px, 5vw, 80px) var(--title);
+  border: 1px solid transparent;
+  letter-spacing: -0.04em;
+}
+.g-recipes button[aria-pressed="true"] {
+  border: var(--rule);
+  border-radius: 100%;
+  transform: rotate(-9deg);
+}
+.g-recipes img {
+  aspect-ratio: 1.65;
+}
+.g-recipes a p {
+  font: 400 36px/1.1 var(--title);
+  margin: 22px 0;
+}
+.g-trees {
+  height: 500px;
+}
+.g-trees aside {
+  position: absolute;
+  right: var(--pad);
+  top: 30px;
+  bottom: 30px;
+  width: 22%;
+  border: 1px dashed;
+  border-radius: 20px;
+  text-align: center;
+  padding: 22px;
+  font-size: 14px;
+}
+.g-trees aside p {
+  margin: 200px 0 12px;
+  font: 400 28px var(--title);
+}
+.graza footer {
+  padding: 80px var(--pad) 24px;
+}
+.g-feed {
+  display: flex;
+  overflow-x: auto;
+  gap: 22px;
+  padding: 42px 0 60px;
+  scrollbar-width: thin;
+}
+.g-feed a {
+  flex: none;
+  width: min(210px, 42vw);
+}
+.g-feed img {
+  object-fit: cover;
+  aspect-ratio: 1;
+  border-radius: 16px;
+}
+.g-footerLinks {
+  display: grid;
+  grid-template-columns: 2.4fr 1fr 1.4fr 1fr;
+  gap: 30px;
+  border-block: var(--rule);
+  padding: 52px 0;
+}
+.g-footerLinks a:not(.g-btn) {
+  display: block;
+  margin-bottom: 10px;
+}
+.g-footerLinks .g-btn {
+  margin-top: 30px;
+}
+.g-legal {
+  padding: 28px 0;
+  font-size: 13px;
+}
+body .g-dialog {
+  position: fixed;
+  inset: 0 0 auto auto;
+  margin: 0;
+  width: min(100vw, 540px);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 0;
+  border-radius: 0;
+  border: 0;
+  border-left: 1px solid;
+  color: var(--ink);
+  background: var(--cream);
+}
+.g-dialog section {
+  padding: 32px;
+  min-height: 100%;
+}
+.g-dialog::backdrop {
+  background: #242a1e77;
+}
+.g-dialog h2 {
+  font-size: 52px;
+}
+.g-dialog input {
+  margin-top: 32px;
+  width: 100%;
+  border: 1px solid;
+  border-radius: 10px;
+  padding: 10px;
+  background: var(--white);
+}
+.g-links,
+.g-picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 36px;
+  gap: 18px;
+}
+.g-picks {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  font-size: 13px;
+  text-align: center;
+}
+.g-picks img {
+  aspect-ratio: 1;
+  object-fit: cover;
+  margin-bottom: 10px;
+  border-radius: 12px;
+}
+.g-empty {
+  display: grid;
+  text-align: center;
+  gap: 25px;
+  margin-top: 12vh;
+}
+
+@media (min-width: 1024px) {
+  .g-grow article {
+    grid-area: 2/2;
+  }
+  .g-grow article + article {
+    grid-area: 2/1;
+  }
+  .g-top:has(.g-browse button[aria-expanded="true"]) {
+    background: var(--lime);
+    color: var(--ink);
+    box-shadow: 0 0 0 100vmax #f6e6d957;
+  }
+  .g-browse {
+    display: flex;
+    align-items: center;
+    height: 60px;
+  }
+  #g-aisles:not([hidden]) {
+    position: absolute;
+    top: 60px;
+    left: 0;
+    width: 100%;
+    padding: 56px var(--pad) 76px;
+    display: grid;
+    grid-template-columns: 16% 29% 55%;
+    background: var(--lime);
+  }
+  #g-aisles strong {
+    display: block;
+    font:
+      600 14px/1.5 Arial,
+      sans-serif;
+    text-transform: uppercase;
+    margin-bottom: 26px;
+  }
+  #g-aisles a {
+    display: block;
+    font-weight: 400;
+    width: fit-content;
+  }
+  #g-aisles a + a {
+    margin-top: 28px;
+  }
+  #g-aisles .g-five a {
+    margin: 0;
+    text-align: center;
+    font-weight: 500;
+    width: 100%;
+  }
+  .g-five {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.8vw;
+  }
+  .g-five img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 18px;
+  }
+}
+@media (max-width: 1023px) {
+  .graza {
+    --pad: 20px;
+    font-size: 15px;
+  }
+  .g-top,
+  .g-top.g-solid {
+    height: 60px;
+    align-items: center;
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .g-top .g-logo {
+    width: 132px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .g-mobile {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 44px;
+    margin-right: auto;
+  }
+  .g-top nav,
+  .g-top .g-account,
+  .g-cart span,
+  .g-announcement,
+  .g-trees aside {
+    display: none;
+  }
+  .g-top .g-round,
+  .g-cart {
+    color: inherit;
+    border: none;
+    background: none;
+    width: 34px;
+  }
+  .g-cart {
+    width: 42px;
+  }
+  .g-top :is(.g-round, .g-cart):hover {
+    background: none;
+  }
+  .g-hero :is(h1, h2) {
+    width: 100%;
+    font-size: clamp(42px, 6.6vw, 60px);
+  }
+  .g-hero .g-btn {
+    width: 100%;
+  }
+  .g-motion {
+    width: 40px;
+    height: 40px;
+  }
+  .g-feature,
+  .g-facts,
+  .g-recipes,
+  .g-cards,
+  .g-grow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .g-feature h2,
+  .g-products h2,
+  .g-story h2,
+  .g-facts h2 {
+    font-size: clamp(45px, 8.5vw, 74px);
+  }
+  .g-feature h2 {
+    margin: 15px 0;
+  }
+  .g-feature .g-btn {
+    min-height: 42px;
+  }
+  .g-center {
+    padding-bottom: 0;
+  }
+  .g-center .g-arrows {
+    position: static;
+    transform: none;
+    margin-top: 24px;
+  }
+  .g-grow {
+    min-height: auto;
+  }
+  .g-grow:before {
+    display: none;
+  }
+  .g-grow article,
+  .g-grow article + article {
+    margin: 0 auto;
+    position: static;
+  }
+  .g-products h2 {
+    margin: 28px auto;
+  }
+  .g-cards {
+    gap: 44px;
+  }
+  .g-photo {
+    max-height: 70vh;
+    width: 100%;
+  }
+  .g-facts {
+    min-height: auto;
+  }
+  .g-footerLinks {
+    grid-template-columns: 1fr 1fr;
+  }
+  .g-footerLinks > div:first-child {
+    grid-column: 1/-1;
+  }
+  .graza footer .g-row {
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+  .graza h3 {
+    font-size: 35px;
+  }
+  .g-story {
+    padding-inline: 12px;
+  }
+  .g-olive {
+    width: 145px;
+  }
+  .g-trees {
+    height: 410px;
+  }
+  .g-products > .g-btn {
+    font-size: 32px;
+  }
+}
+@media (max-width: 480px) {
+  .g-hero h1 {
+    font-size: clamp(35px, 11.25vw, 44px);
+  }
+  .g-btn {
+    font-size: 15px;
+  }
+  .g-dialog section {
+    padding: 22px;
+  }
+  .g-footerLinks {
+    gap: 20px;
+  }
+  .g-feature .g-eyebrow {
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  .g-top .g-logo,
+  .g-top.g-solid .g-logo {
+    width: 105px;
+  }
+}
