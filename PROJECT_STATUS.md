@@ -149,3 +149,9 @@ Production build, formatting, lint and type checks passed. All eight storefront 
 The signed-out and signed-in group page now uses the supplied cleaned four-second GIF with a stop/play control, a still for reduced motion and a hamper fallback. The original local GIF matches the served asset byte for byte. Both the GIF and poster are excluded from Git. The responsive split layout and host/join switch use the storefront typography and colours. Host form values survive switching. Opening a private invitation selects Join friends. The existing group service and confirmation checks remain unchanged.
 
 The first motion test compared a relative attribute with a browser-resolved absolute URL. Adjusted the test to compare the resolved image URL and verified that the rendered frames change. The targeted Chrome rerun passed 11 tests in 33.8 seconds, skipping the duplicate mobile tablet case. Coverage includes a host and guest sharing a cart, explicit host approval, simulated tracking, responsive layouts, reduced motion and MCP discovery. Reviewed 1440, 820, 390 and 320 pixel captures and dark mode. Lint, strict TypeScript and production build passed. Local only.
+
+## Featured burger
+
+Removed the visible lower-right mark from the supplied film in a separate full-resolution edit. The homepage uses a muted 1080-square copy with a finished-burger still. Featured meals waits for visible playback to finish, holds the assembled burger for one second and then advances. It honours pause and reduced motion. The illustration links to live paneer discovery. Media stays local and the previous slides remain available.
+
+Lint, strict type checking and production build passed. All 10 desktop and mobile Chrome storefront tests passed in 15.3 seconds with both local films required. Checked 1440 and 390 pixel screenshots with no horizontal overflow, automatic advance to the dosa spread and navigation to /explore?q=Paneer. No deployment or push.

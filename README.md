@@ -100,6 +100,12 @@ Open [CraveOS](http://localhost:3000) and choose Explore to search the restauran
 
 The local hero loops a silent masala dosa clip with a pause control. Builds without the clip cycle illustrative food photographs. For media paths and framing see [the Google Flow brief](docs/FLOW_PROMPTS.md). The typography defaults to the bundled Fraunces family and a system monospace face if the local reference fonts are absent. The supplied reference fonts are excluded from version control. Do not redistribute them without rights.
 
+### Featured paneer animation
+
+Open [Featured meals](http://localhost:3000/#featured) to see the burger assemble. The illustration links to a live search for paneer dishes. Pause animations stops playback. Reduced motion starts with the finished burger.
+
+The local build picks up a silent square clip and matching still in `apps/web/public/food/burger.mp4` and `apps/web/public/food/burger-poster.jpg`. These assets stay outside Git. If either is missing at build time, featured meals starts with the dosa spread.
+
 ### Crave Together animation
 
 Visit [Crave Together](http://localhost:3000/together). Choose Host a meal or Join friends. A private invitation opens the join form for a signed-in guest. The tiffin is illustrative. Use the stop control to show a still or play to restore animation. Reduced motion starts with the still.

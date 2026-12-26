@@ -96,3 +96,32 @@ test("local food film plays silently, pauses offscreen and respects motion contr
   await page.getByRole("button", { name: "Pause animations" }).click();
   await expect.poll(async () => (await state()).paused).toBe(true);
 });
+
+test("featured burger respects motion preferences and links to the live paneer search", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#featured");
+  const film = page.locator(".g-feature video");
+  test.skip(!(await film.count()) && !process.env.TEST_BURGER_FILM, "Optional burger film absent");
+  await expect(film).toHaveAttribute("src", "/food/burger.mp4");
+  await expect(film).toHaveAttribute("poster", "/food/burger-poster.jpg");
+  await expect(page.getByText("Illustrative burger")).toBeVisible();
+  const state = () =>
+    film.evaluate((el: HTMLVideoElement) => ({
+      paused: el.paused,
+      muted: el.muted,
+      time: el.currentTime,
+    }));
+  await expect.poll(state).toMatchObject({ paused: true, muted: true, time: 0 });
+  await page.getByRole("button", { name: "Play animations" }).click();
+  await expect.poll(async () => (await state()).time).toBeGreaterThan(0.2);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect.poll(async () => (await state()).paused).toBe(true);
+  await film.scrollIntoViewIfNeeded();
+  await expect.poll(async () => (await state()).paused).toBe(false);
+  await page.getByRole("button", { name: "Pause animations" }).click();
+  await expect.poll(async () => (await state()).paused).toBe(true);
+  await page.getByRole("link", { name: "Explore paneer dishes" }).click();
+  await expect(page.getByRole("searchbox", { name: "Search menu" })).toHaveValue("Paneer");
+});

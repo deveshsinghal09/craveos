@@ -12,6 +12,19 @@ import { Discovery } from "./discovery";
 import Draft from "./draft";
 
 const features = [
+  ...(process.env.NEXT_PUBLIC_BURGER_FILM === "1"
+    ? [
+        {
+          name: "Paneer, stacked high",
+          art: "burger-poster",
+          label: "Paneer special",
+          text: "Love paneer? Try it charred in a tandoor or simmered in a rich tomato gravy.",
+          cta: "Explore paneer dishes",
+          link: "/explore?q=Paneer",
+          bg: "#f9dd79",
+        },
+      ]
+    : []),
   {
     name: "The dosa spread",
     art: "dosa",
@@ -144,14 +157,48 @@ function Feature({ playing }: { playing: boolean }) {
     [hold, pause] = useState(false);
   const item = features[pos]!;
   const start = useRef(0);
+  const media = useRef<HTMLAnchorElement>(null);
+  const film = useRef<HTMLVideoElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const video = item.art === "burger-poster" && !failed;
+
   useEffect(() => {
-    if (!playing || hold) return;
-    const t = setInterval(() => select((i) => (i + 1) % features.length), 3000);
-    return () => clearInterval(t);
-  }, [playing, hold]);
-  const move = (n: number) => select((i) => (i + n + features.length) % features.length);
+    const target = media.current;
+    if (!target) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setVisible((entry?.intersectionRatio ?? 0) >= 0.35);
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const el = film.current;
+    if (!el || !video || ended || !playing || !visible) return;
+    void el.play().catch((error: unknown) => {
+      if (!(error instanceof DOMException && error.name === "AbortError")) setFailed(true);
+    });
+    return () => el.pause();
+  }, [playing, visible, video, ended]);
+
+  const move = (n: number) => {
+    setEnded(false);
+    select((i) => (i + n + features.length) % features.length);
+  };
+  useEffect(() => {
+    if (!playing || !visible || hold || (video && !ended)) return;
+    // Leave the assembled burger on screen briefly before the next feature.
+    const t = setTimeout(() => move(1), ended ? 1000 : 3000);
+    return () => clearTimeout(t);
+  }, [playing, visible, hold, video, ended, pos]);
   return (
     <section
+      id="featured"
       aria-label="Featured meals"
       className="g-feature"
       style={{ background: item.bg }}
@@ -176,8 +223,23 @@ function Feature({ playing }: { playing: boolean }) {
         </a>
         <Arrows name="feature" move={move} />
       </div>
-      <a href={item.link}>
-        <Photo name={item.art} alt={item.name} />
+      <a ref={media} className="g-feature-art" href={item.link} aria-label={item.name}>
+        {video ? (
+          <video
+            ref={film}
+            src="/food/burger.mp4"
+            poster="/food/burger-poster.jpg"
+            muted
+            playsInline
+            preload="none"
+            aria-hidden="true"
+            onEnded={() => setEnded(true)}
+            onError={() => setFailed(true)}
+          />
+        ) : (
+          <Photo name={item.art} alt={item.name} />
+        )}
+        {item.art === "burger-poster" && <span>Illustrative burger</span>}
       </a>
     </section>
   );

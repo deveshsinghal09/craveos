@@ -239,13 +239,24 @@ html body {
   transition: background-color 0.35s;
   border-bottom: var(--rule);
 }
-.g-feature img,
+.g-feature :is(img, video),
 .g-recipes img {
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
   border: var(--rule);
   border-radius: 20px;
+}
+.g-feature-art {
+  position: relative;
+}
+.g-feature-art span {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  font-size: 12px;
+  color: var(--cream);
+  text-shadow: 0 1px 3px black;
 }
 .g-feature h2 {
   font-size: clamp(68px, 7vw, 108px);
