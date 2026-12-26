@@ -41,7 +41,11 @@ test("Genie requires a separate high-value check and explicit browser placement"
     await page.goto("/menu/" + rid + "?city=Delhi");
     await page.getByRole("button", { name: "Add to cart" }).click();
     await expect(page.getByRole("link", { name: "Checkout ↗" })).toBeVisible();
+    const second = page.waitForResponse(
+      (r) => r.url().endsWith("/api/cart/items") && r.request().method() === "POST",
+    );
     await page.getByRole("button", { name: "Add to cart" }).click();
+    expect((await second).ok()).toBe(true);
     await page.goto("/");
     await expect(page.getByRole("link", { name: "Account", exact: true })).toBeVisible();
     const cart = page.locator("header .g-cart");

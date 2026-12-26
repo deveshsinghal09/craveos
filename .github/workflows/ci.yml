@@ -36,4 +36,6 @@ jobs:
           TEST_DATASET: "1"
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm e2e
+      # Separate processes keep per-IP counters independent across browser projects.
+      - run: pnpm exec playwright test --project=desktop --workers=1
+      - run: pnpm exec playwright test --project=mobile --workers=1
