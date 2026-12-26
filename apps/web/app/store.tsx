@@ -95,7 +95,7 @@ const facts = [
 function useDishes() {
   const { meat, seafood } = useFoodDiscovery();
   return [
-    ["Paneer", "Paneer", "paneer.webp"],
+    ["Paneer", "Paneer"],
     ...(meat ? chickenCourses.map(({ name, q, photo }) => [name, q, photo] as const) : []),
     meat
       ? (["Chicken", "Butter Chicken", "curry.jpg"] as const)
@@ -107,7 +107,7 @@ function useDishes() {
     ["Sweets", "Desserts"],
     seafood
       ? (["Prawns", "Prawn Curry", "seafood.jpg"] as const)
-      : (["Biryani", "Biryani", "hero.png"] as const),
+      : (["Biryani", "Biryani"] as const),
   ] as const;
 }
 function Photo({ name, alt = "" }: { name: string; alt?: string }) {

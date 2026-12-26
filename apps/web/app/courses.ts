@@ -2,7 +2,7 @@ export const chickenCourses = [
   {
     name: "Chicken biryani",
     q: "Chicken Biryani",
-    photo: process.env.NEXT_PUBLIC_BIRYANI_FILM === "1" ? "biryani-poster.jpg" : "curry.jpg",
+    photo: process.env.NEXT_PUBLIC_BIRYANI_FILM === "1" ? "biryani-poster.jpg" : "hero.png",
   },
   {
     name: "Chicken tikka",
@@ -12,7 +12,7 @@ export const chickenCourses = [
 ] as const;
 export const courses = [
   { name: "Biryani", q: "Biryani", photo: "hero.png" },
-  { name: "Paneer", q: "Paneer", photo: "curry.jpg" },
+  { name: "Paneer", q: "Paneer", photo: "paneer.webp" },
   { name: "Chinese", q: "Chinese", photo: "noodles.jpg" },
   { name: "Street Food", q: "Street Food", photo: "street.jpg" },
   { name: "South Indian", q: "South Indian", photo: "dosa.jpg" },

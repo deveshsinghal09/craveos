@@ -195,7 +195,9 @@ export function Modal({
     </dialog>
   );
 }
-export function Food({ name }: { name: string }) {
+function foodPhoto(name: string) {
+  if (/biryani/i.test(name)) return "hero.png";
+  if (/paneer/i.test(name)) return "paneer.webp";
   const file = /dosa|idli|south indian|vada|upma/i.test(name)
     ? "dosa"
     : /seafood|fish|prawn/i.test(name)
@@ -209,10 +211,13 @@ export function Food({ name }: { name: string }) {
             : /chinese|noodle|manchurian|schezwan|momo/i.test(name)
               ? "noodles"
               : "curry";
+  return file + ".jpg";
+}
+export function Food({ name }: { name: string }) {
   return (
     <Image
       className="food"
-      src={"/food/" + file + ".jpg"}
+      src={"/food/" + foodPhoto(name)}
       width={940}
       height={720}
       alt="Illustrative food photography"

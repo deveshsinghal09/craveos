@@ -219,3 +219,5 @@ Restored the steaming dosa opener and added an independent chicken specials sect
 Added a Non-veg row under Browse the menu and search shortcuts. Lint, types, build and 8 desktop/mobile tests passed.
 
 Updated meal artwork and profile hero. Local lint, types, build and 14 desktop/mobile Chrome checks passed with films enabled.
+
+Separated paneer, curry and biryani artwork. Local build, lint, type checks and 14 Chrome tests passed.

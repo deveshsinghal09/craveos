@@ -17,6 +17,7 @@ test("registers, saves preferences and signs out", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".g-feed img")).toHaveCount(8);
   await expectUniqueMeals(page);
+  await checkCuisinePhotos(page);
   await page.goto("/settings");
   await expect(page.getByLabel("Preferred cuisine")).toBeVisible();
   await expect(page.getByLabel("Usual dish")).toHaveCount(0);
@@ -78,6 +79,7 @@ test("homepage login rejects wrong passwords, restores a session and signs out",
   await page.goto("/");
   await expect(page.locator(".g-recipes").getByText("Chicken", { exact: true })).toBeVisible();
   await expectUniqueMeals(page);
+  await checkCuisinePhotos(page);
   if (process.env.TEST_CHICKEN_FILMS)
     await expect(page.locator(".g-hero video")).toHaveAttribute("src", "/food/biryani.mp4");
   await expect(page.locator(".flavours")).not.toContainText("Seafood");
@@ -107,4 +109,23 @@ async function expectUniqueMeals(page: import("@playwright/test").Page) {
     .locator(".g-feed img")
     .evaluateAll((images) => images.map((image) => image.getAttribute("src")));
   expect(new Set(photos).size).toBe(photos.length);
+}
+
+async function checkCuisinePhotos(page: import("@playwright/test").Page) {
+  const panel = page.locator(".g-recipes");
+  for (const [name, photo] of [
+    ["Paneer", "paneer.webp"],
+    ["Curry", "curry.jpg"],
+    ["Chicken", "curry.jpg"],
+    ["Biryani", "hero.png"],
+  ] as const) {
+    const choice = panel.getByRole("button", { name, exact: true });
+    if (!(await choice.count())) continue;
+    await choice.click();
+    const image = panel.locator("img");
+    await expect(image).toHaveAttribute("src", "/food/" + photo);
+    await expect
+      .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+  }
 }
