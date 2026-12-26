@@ -173,3 +173,7 @@ Lint, types and production build passed. Five backend tests passed with isolated
 The hosted Auth settings endpoint returned HTTP 200 with email and signup enabled and Google and phone disabled. The local API matches these settings. Added same-browser PKCE links alongside email codes. No email was sent. External SMTP, actual inbox delivery and completed provider sign-in remain unverified. The connector lacks provider configuration and the dashboard browser failed to start.
 
 Lint, types, production build, six isolated backend checks including stubbed provider responses and four desktop/mobile password checks passed. Chrome displayed the email form and rejected a callback missing its browser verifier. Project settings remain in the ignored local environment.
+
+## Automatic provider discovery
+
+Enabled automatic Google and SMS provider discovery locally. Lint, strict types and seven authentication tests passed, including cached settings, changes and outage handling. The restarted API reported ready and the frontend proxy returned email enabled, Google and phone disabled. Live consent and SMS delivery remain blocked on upstream credentials. No SMS sent.

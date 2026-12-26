@@ -31,6 +31,41 @@ export function provider(origin: string) {
     phone: process.env.SUPABASE_SMS === "true",
     email: process.env.SUPABASE_EMAIL === "true",
   };
+  const autoGoogle = process.env.SUPABASE_GOOGLE === "auto";
+  const autoPhone = process.env.SUPABASE_SMS === "auto";
+  let nextCheck = 0;
+  let checking: Promise<void> | undefined;
+  async function refresh() {
+    if (!autoGoogle && !autoPhone) return;
+    if (checking) return checking;
+    if (Date.now() < nextCheck) return;
+    checking = (async () => {
+      try {
+        const response = await fetch(base + "/settings", {
+          headers: { apikey },
+          redirect: "error",
+          signal: AbortSignal.timeout(3000),
+        });
+        const settings = z
+          .object({
+            external: z.object({ google: z.boolean().optional(), phone: z.boolean().optional() }),
+          })
+          .parse(response.ok ? await response.json() : null);
+        if (autoGoogle) methods.google = settings.external.google === true;
+        if (autoPhone) methods.phone = settings.external.phone === true;
+      } catch {
+        if (autoGoogle) methods.google = false;
+        if (autoPhone) methods.phone = false;
+      } finally {
+        nextCheck = Date.now() + 30000;
+      }
+    })();
+    try {
+      await checking;
+    } finally {
+      checking = undefined;
+    }
+  }
   async function post(path: string, body: object) {
     const response = await fetch(base + path, {
       method: "POST",
@@ -50,6 +85,7 @@ export function provider(origin: string) {
   }
   return {
     methods,
+    refresh,
     google() {
       if (!methods.google) throw failure(503);
       const verifier = secret();

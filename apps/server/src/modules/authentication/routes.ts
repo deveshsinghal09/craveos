@@ -29,12 +29,13 @@ export function authRoutes(app: FastifyInstance, pool: Pool, secure: boolean, or
   const auth = provider(origin);
   const setup = name + "-setup",
     pkce = name + "-pkce";
-  app.get(
-    "/api/auth/providers",
-    async () => auth?.methods ?? { google: false, email: false, phone: false },
-  );
+  app.get("/api/auth/providers", async () => {
+    await auth?.refresh();
+    return auth?.methods ?? { google: false, email: false, phone: false };
+  });
   if (auth) {
     app.post("/api/auth/google", limit, async (_, reply) => {
+      await auth.refresh();
       const { redirect, verifier } = auth.google();
       return reply
         .setCookie(pkce, verifier, { ...cookie, sameSite: "lax", maxAge: 600 })
@@ -44,12 +45,14 @@ export function authRoutes(app: FastifyInstance, pool: Pool, secure: boolean, or
       "/api/auth/code",
       { config: { rateLimit: { max: 5, timeWindow: 60000 } } },
       async (req, reply) => {
+        await auth.refresh();
         const verifier = await auth.send(req.body);
         if (verifier) reply.setCookie(pkce, verifier, { ...cookie, sameSite: "lax", maxAge: 600 });
         return reply.code(204).send();
       },
     );
     app.post("/api/auth/verify", limit, async (req, reply) => {
+      await auth.refresh();
       const key = await auth.verify(req.body, req.cookies[pkce]);
       reply.clearCookie(pkce, cookie).clearCookie(setup, cookie);
       const found = await transaction(pool, async (c) => {

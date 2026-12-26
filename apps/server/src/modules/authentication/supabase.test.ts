@@ -105,3 +105,31 @@ it("binds email links to the originating browser without enabling Google", async
     "https://example.supabase.co/" + id,
   );
 });
+
+it("detects enabled providers once per window and hides them if settings fail", async () => {
+  configure();
+  vi.stubEnv("SUPABASE_GOOGLE", "auto");
+  vi.stubEnv("SUPABASE_SMS", "auto");
+  const auth = provider("https://app.example")!;
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ external: { google: true, phone: false } }))
+    .mockResolvedValueOnce(Response.json({ external: { google: true, phone: true } }))
+    .mockRejectedValue(new Error("offline"));
+  vi.stubGlobal("fetch", fetcher);
+  vi.useFakeTimers();
+  try {
+    await Promise.all([auth.refresh(), auth.refresh()]);
+    await auth.refresh();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(auth.methods).toEqual({ google: true, phone: false, email: true });
+    vi.advanceTimersByTime(31000);
+    await auth.refresh();
+    expect(auth.methods.phone).toBe(true);
+    vi.advanceTimersByTime(31000);
+    await auth.refresh();
+    expect(auth.methods).toEqual({ google: false, phone: false, email: true });
+  } finally {
+    vi.useRealTimers();
+  }
+});
