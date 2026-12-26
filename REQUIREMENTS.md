@@ -217,3 +217,5 @@ Dish-specific Explore images — apps/web/app/menu-photos.ts and JSON, catalog.t
 Contextual picks — server commerce.ts and catalogue/context.ts, weather.ts, web weather-picks.tsx, catalog.tsx and genie/page.tsx. Covered by weather.test.ts, account.spec.ts and store.spec.ts.
 
 Weather after hours — contracts/commerce.ts, catalogue/context.ts, agent/engine.ts and weather-picks.tsx. Verified in agent/chat.test.ts and e2e/account.spec.ts.
+
+G1 customer presentation update — genie/page.tsx, timeline.tsx and genie.css remove the expandable trace by request. weather-picks.tsx links the timestamp. tests/e2e/account.spec.ts and genie.spec.ts check chat copy.

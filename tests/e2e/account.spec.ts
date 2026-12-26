@@ -17,6 +17,14 @@ test("registers, saves preferences and signs out", async ({ page }) => {
   await weather.getByRole("button", { name: /Show .*picks/ }).click();
   await expect(weather).toContainText(/preferences|No matching/);
   await weather.getByRole("button", { name: "Hide picks" }).click();
+  await expect(weather).not.toContainText("Open-Meteo");
+  await page.goto("/genie");
+  await page.getByRole("button", { name: "Suggest a meal for today’s weather" }).click();
+  const log = page.getByRole("log", { name: "Conversation" });
+  await expect(log).toContainText(/precipitation|Weather unavailable/, { timeout: 20000 });
+  await expect(page.getByLabel("Message Genie")).toBeEnabled();
+  await expect(log).not.toContainText(/Open-Meteo|Genie’s steps/);
+  await page.goto("/explore");
   await expect(page.locator(".categoryRail")).not.toContainText(/Chicken|Mutton|Seafood/);
   await expect(page.locator(".menu-meat")).toHaveCount(0);
   await page.goto("/");

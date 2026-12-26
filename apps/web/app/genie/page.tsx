@@ -7,15 +7,9 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Bowl } from "../bowl";
 import { ArrowUp, Check, ChefHat, MapPin, ShieldCheck, Square, ShoppingBag } from "lucide-react";
-import {
-  type ActivityEvent,
-  savedAddress,
-  streamEvent,
-  transcript,
-  type Address,
-} from "@craveos/contracts";
+import { savedAddress, streamEvent, transcript, type Address } from "@craveos/contracts";
 import { useProfile, useLive } from "../live";
-import { Timeline, activityName } from "./timeline";
+import { activityName } from "./timeline";
 import Voice from "./voice";
 import { Basket } from "../basket";
 import { DishCard, Venue } from "../catalog";
@@ -38,6 +32,29 @@ function RestaurantOption({ id, city }: { id: string; city: string }) {
 }
 type Chat = ReturnType<typeof transcript.parse>;
 const price = (amount: number) => "₹" + (amount / 100).toFixed(2);
+function cleanReply(text: string) {
+  return text.replace(/mm precipitation \(Open-Meteo\)/g, "mm precipitation");
+}
+function replyText(text: string) {
+  const match = /(-?\d+(?:\.\d+)?°C), [\d.]+ mm precipitation \(Open-Meteo\)/.exec(text);
+  if (!match) return text.replace(/(mm precipitation) \([A-Za-z-]*$/, "$1");
+  const temperature = match[1]!;
+  return (
+    <>
+      {text.slice(0, match.index)}
+      <a
+        className="underline"
+        href="https://open-meteo.com/"
+        title="Open-Meteo"
+        target="_blank"
+        rel="noreferrer"
+      >
+        {temperature}
+      </a>
+      {cleanReply(text.slice(match.index + temperature.length))}
+    </>
+  );
+}
 const endpoint = "/api/genie/chat";
 const suggestions = [
   "Something spicy under ₹300",
@@ -51,8 +68,7 @@ export default function Genie() {
 
   const latest = live?.orders[0];
   const [mobile, isMobile] = useState(false),
-    [drawer, setDrawer] = useState(false),
-    [tools, setTools] = useState<ActivityEvent[]>([]);
+    [drawer, setDrawer] = useState(false);
   useEffect(() => {
     if (new URLSearchParams(location.search).get("sample") === "spicy") setDraft(suggestions[0]!);
     const media = matchMedia("(max-width:1000px)");
@@ -114,7 +130,6 @@ export default function Genie() {
     const c = new AbortController();
     cancel.current = c;
     setBusy(true);
-    setTools([]);
     setRequest(text);
     setNotice("");
     setDraft("");
@@ -150,9 +165,6 @@ export default function Genie() {
           const event = streamEvent.parse(JSON.parse(line));
           if (event.type === "tool") {
             setActivity(activityName(event.name));
-          }
-          if (event.type === "activity") {
-            setTools((list) => [...list, event]);
           }
           if (event.type === "phase")
             setActivity(event.phase === "SEARCHING" ? "Finding dishes" : "Checking your request");
@@ -312,7 +324,8 @@ export default function Genie() {
           <p className="hint">Starting over keeps your cart, budget, diet and allergies.</p>
           {chat.messages.map((m, i) => (
             <p className="historyRow" key={i}>
-              <strong>{m.role === "user" ? "You" : "Genie"}</strong> {m.content}
+              <strong>{m.role === "user" ? "You" : "Genie"}</strong>{" "}
+              {m.role === "assistant" ? replyText(m.content) : m.content}
             </p>
           ))}
         </Modal>
@@ -404,11 +417,11 @@ export default function Genie() {
             )}
             {recent.map((m, i) => (
               <p key={i} className={m.role}>
-                {m.content}
+                {m.role === "assistant" ? replyText(m.content) : m.content}
               </p>
             ))}
             {request && <p className="user">{request}</p>}
-            {answer && <p className="assistant">{answer}</p>}
+            {answer && <p className="assistant">{replyText(answer)}</p>}
             {state?.choice && !busy && (
               <div className="option stack">
                 <DishCard d={state.choice} available={state.choice.available}>
@@ -450,17 +463,6 @@ export default function Genie() {
                 Simulated delivery · {latest.events.at(-1)?.status.replaceAll("_", " ")} ↗
               </Link>
             )}
-            {chat?.messages.at(-1)?.content.includes("Open-Meteo") && (
-              <a
-                className="underline hint"
-                href="https://open-meteo.com/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Weather data by Open-Meteo ↗
-              </a>
-            )}
-            <Timeline events={tools} busy={busy} />
             {busy && <small role="status">{activity}…</small>}
           </div>
           {notice && notice !== "Sign in to start a conversation." && (
@@ -499,7 +501,9 @@ export default function Genie() {
             <>
               {" "}
               <Voice
-                answer={chat?.messages.filter((m) => m.role === "assistant").at(-1)?.content ?? ""}
+                answer={cleanReply(
+                  chat?.messages.filter((m) => m.role === "assistant").at(-1)?.content ?? "",
+                )}
                 write={(s) => {
                   setDraft((current) =>
                     [current.trim(), s].filter(Boolean).join(" ").slice(0, 1000),

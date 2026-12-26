@@ -135,3 +135,5 @@ Restaurant names can conflict with menus. Use menu-photos.ts to select from elig
 Explore uses public /api/weather for supported cities and authenticated /api/suggestions for delivery-city picks. Both share the existing Open-Meteo cache and Genie ranking. Local preview uses the running Postgres instance on 55472.
 
 After hours, optional context.later is informational only. Never copy it into an actionable Genie choice. Delivery deadlines suppress it.
+
+Customer chat shows brief progress only. Source links are on the temperature and Explore timestamp. Server activity events remain available.

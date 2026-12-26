@@ -46,18 +46,17 @@ export function WeatherPicks({
                 <a
                   className="underline"
                   href="https://open-meteo.com/"
+                  title="Open-Meteo"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Open-Meteo
-                </a>{" "}
-                ·{" "}
-                {new Date(w.asOf).toLocaleTimeString("en-IN", {
-                  timeZone: "Asia/Kolkata",
-                  hour: "numeric",
-                  minute: "2-digit",
-                })}{" "}
-                IST
+                  {new Date(w.asOf).toLocaleTimeString("en-IN", {
+                    timeZone: "Asia/Kolkata",
+                    hour: "numeric",
+                    minute: "2-digit",
+                  })}{" "}
+                  IST
+                </a>
               </div>
             )}
           </div>

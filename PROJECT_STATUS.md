@@ -231,3 +231,5 @@ Verified the unfiltered local matches against original records for 120 restauran
 Weather is visible on Explore. Local database readiness initially failed on default port, then passed after restoring the local connection. Verified Open-Meteo response, 120 venues, lint, typecheck, build, two weather tests and eight desktop/mobile tests.
 
 After-hours weather responses now explain closures with an informational idea when feasible. Four targeted backend and eight desktop/mobile tests passed, plus lint, types and production build.
+
+Removed the customer steps panel and standalone weather credit. Lint, types, production build and six desktop/mobile tests passed.
