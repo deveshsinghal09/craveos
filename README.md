@@ -75,7 +75,7 @@ Browser speech recognition depends on device support and permission. Your browse
 
 ### Voice ordering
 
-In /genie, select English (India) or Hindi and press Dictate message. Allow the microphone, edit the transcript and send it through the same Genie chat. Cancel recording discards the current recording. Read reply and Stop playback use the browser's speech synthesizer. Recognition and installed voices vary by device. Use localhost or HTTPS and allow permissions only if you accept the browser provider's audio processing. Typed input remains available. A dictated approval cannot place an order. Review the receipt and approve on screen.
+In /genie, select English (India) or Hindi and press Dictate message. Allow microphone access, speak, then pause or select Done. Check the editable draft and press Send. Dictation may send audio to the browser speech service. Cancel recording discards the current recording. Read reply and Stop playback use the browser's speech synthesizer. Recognition and installed voices vary by device. Use localhost or HTTPS and allow permissions only if you accept the browser provider's audio processing. Typed input remains available. A dictated approval cannot place an order. Review the receipt and approve on screen.
 
 ### Multilingual ordering
 

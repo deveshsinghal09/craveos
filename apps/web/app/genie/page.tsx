@@ -501,7 +501,9 @@ export default function Genie() {
               <Voice
                 answer={chat?.messages.filter((m) => m.role === "assistant").at(-1)?.content ?? ""}
                 write={(s) => {
-                  setDraft(s);
+                  setDraft((current) =>
+                    [current.trim(), s].filter(Boolean).join(" ").slice(0, 1000),
+                  );
                   dictated(true);
                 }}
                 disabled={busy || !chat}

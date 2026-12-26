@@ -50,8 +50,20 @@ test("Genie streams recommendations, persists edits and requires preview consent
       // Browser API fixture only. Requests still pass through the real application.
       class SpeechFixture {
         onresult?: (e: unknown) => void;
+        onstart?: () => void;
+        onend?: () => void;
+        onerror?: (e: { error: string }) => void;
         start() {
-          setTimeout(() => this.onresult?.({ results: [[{ transcript: "Show my cart" }]] }), 100);
+          this.onstart?.();
+          const action = sessionStorage.getItem("speech-test");
+          if (action === "blocked") return this.onerror?.({ error: "not-allowed" });
+          if (action === "silent") return this.onend?.();
+          this.onresult?.({
+            results: [{ 0: { transcript: "Show my cart" }, isFinal: action !== "partial" }],
+          });
+        }
+        stop() {
+          this.onend?.();
         }
         abort() {}
       }
@@ -73,8 +85,26 @@ test("Genie streams recommendations, persists edits and requires preview consent
     if (info.project.name === "mobile")
       await expect(page.getByText(/Dictation unavailable/)).toBeVisible();
     if (info.project.name === "desktop") {
-      page.once("dialog", (d) => d.accept());
-      await page.getByRole("button", { name: "Dictate message" }).click();
+      const dictate = page.getByRole("button", { name: "Dictate message" });
+      const mode = (value: string) =>
+        page.evaluate((v) => sessionStorage.setItem("speech-test", v), value);
+      await mode("blocked");
+      await dictate.click();
+      await expect(page.getByText(/Microphone blocked/)).toBeVisible();
+      await mode("silent");
+      await dictate.click();
+      await expect(page.getByText(/No speech detected/)).toBeVisible();
+      await mode("partial");
+      await input.fill("Please");
+      await dictate.click();
+      await page.getByRole("button", { name: "Cancel recording" }).click();
+      await expect(input).toHaveValue("Please");
+      await dictate.click();
+      await page.getByRole("button", { name: "Done" }).click();
+      await expect(input).toHaveValue("Please Show my cart");
+      await input.clear();
+      await mode("final");
+      await dictate.click();
       await expect(input).toHaveValue("Show my cart");
       await send("Show my cart please");
       await page.getByRole("button", { name: "Read reply" }).click();
