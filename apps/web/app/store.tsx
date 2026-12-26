@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { restaurantsPage } from "@craveos/contracts";
 import { Brand, browse, resources } from "./shell";
@@ -382,7 +382,6 @@ function Footer() {
       </div>
       <div className="g-row g-legal">
         <span>CraveOS · Powered by Twiggy</span>
-        <span>Illustrative photography</span>
         <a href="#start">Back to top ↑</a>
       </div>
       <Brand />
@@ -408,10 +407,6 @@ export default function Store() {
     <div className="storefront" id="start" data-moving={playing}>
       <main>
         <Hero playing={playing} />
-        <div className="g-announcement">
-          <span>CraveOS · Powered by Twiggy</span>
-          <span>Simulated delivery</span>
-        </div>
         <Feature playing={playing} />
         <section className="g-story" id="how">
           <div className="g-art">
@@ -457,13 +452,6 @@ export default function Store() {
         <Draft />
       </main>
       <Footer />
-      <button
-        className="g-motion"
-        aria-label={playing ? "Pause animations" : "Play animations"}
-        onClick={() => play(!playing)}
-      >
-        {playing ? <Pause /> : <Play />}
-      </button>
     </div>
   );
 }

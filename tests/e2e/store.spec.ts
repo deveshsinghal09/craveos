@@ -7,10 +7,16 @@ test("CraveOS browsing, motion and cart keep the storefront inside the app", asy
   await expect(page.locator(".g-hero a").first()).toHaveAttribute("href", "/genie");
   await expect(page.locator("body")).not.toContainText(/graza|olive oil/i);
   await expect(page.locator('a[href*="graza.co"]')).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /play animations|pause animations/i })).toHaveCount(
+    0,
+  );
+  await expect(page.locator(".storefront")).not.toContainText(
+    /simulated delivery|illustrative photography/i,
+  );
   const button = (name: string) => page.getByRole("button", { name, exact: true });
-  await button("Play animations").click();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(page.locator(".storefront")).toHaveAttribute("data-moving", "true");
-  await button("Pause animations").click();
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator(".storefront")).toHaveAttribute("data-moving", "false");
   const dialog = page.getByRole("dialog");
   if (await button("Open navigation").isVisible()) {
@@ -87,13 +93,13 @@ test("local food film plays silently, pauses offscreen and respects motion contr
     }));
   await expect(film).toHaveAttribute("src", "/food/craveos.mp4");
   await expect.poll(state).toMatchObject({ paused: true, muted: true, loop: true, time: 0 });
-  await page.getByRole("button", { name: "Play animations" }).click();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect.poll(async () => (await state()).time).toBeGreaterThan(0.2);
   await page.locator(".g-story").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
   await expect.poll(async () => (await state()).paused).toBe(true);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await expect.poll(async () => (await state()).paused).toBe(false);
-  await page.getByRole("button", { name: "Pause animations" }).click();
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(async () => (await state()).paused).toBe(true);
 });
 
@@ -114,13 +120,13 @@ test("featured burger respects motion preferences and links to the live paneer s
       time: el.currentTime,
     }));
   await expect.poll(state).toMatchObject({ paused: true, muted: true, time: 0 });
-  await page.getByRole("button", { name: "Play animations" }).click();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect.poll(async () => (await state()).time).toBeGreaterThan(0.2);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await expect.poll(async () => (await state()).paused).toBe(true);
   await film.scrollIntoViewIfNeeded();
   await expect.poll(async () => (await state()).paused).toBe(false);
-  await page.getByRole("button", { name: "Pause animations" }).click();
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(async () => (await state()).paused).toBe(true);
   await page.getByRole("link", { name: "Explore paneer dishes" }).click();
   await expect(page.getByRole("searchbox", { name: "Search menu" })).toHaveValue("Paneer");
@@ -144,16 +150,21 @@ test("dosa plate transitions from a still to a full turn and opens South Indian 
   await expect
     .poll(() => plate.evaluate((el: HTMLVideoElement) => [el.paused, el.muted, el.currentTime]))
     .toEqual([true, true, 0]);
-  await page.getByRole("button", { name: "Play animations" }).click();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect
     .poll(() => plate.evaluate((el: HTMLVideoElement) => el.currentTime))
     .toBeGreaterThan(0.2);
-  await page.getByRole("button", { name: "Pause animations" }).click();
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(() => plate.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
+  // The carousel holds its position while the previous control has focus or hover.
+  await page.mouse.move(1, 1);
+  await page.locator(":focus").evaluateAll((nodes) => {
+    for (const node of nodes) if (node instanceof HTMLElement) node.blur();
+  });
   await plate.evaluate((el: HTMLVideoElement) => {
     el.currentTime = el.duration - 0.5;
   });
-  await page.getByRole("button", { name: "Play animations" }).click();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(page.getByRole("heading", { name: "One table, one cart" })).toBeVisible();
   await page.getByRole("button", { name: "Previous feature" }).click();
   await page.getByRole("link", { name: "Explore South Indian" }).click();
