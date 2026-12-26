@@ -5,7 +5,8 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { restaurantsPage } from "@craveos/contracts";
 import { Brand, browse, resources } from "./shell";
-import { CuisinePhoto, Food, useData, money, illustration } from "./kit";
+import { restaurantPhotos, menuLink } from "./menu-photos";
+import { RestaurantPhoto, Food, useData, money, illustration } from "./kit";
 import { Bowl } from "./bowl";
 import { Hamper, Courier } from "./illustrations";
 import { Discovery } from "./discovery";
@@ -380,13 +381,10 @@ function Restaurants() {
       <Brand />
       <h2>Open for orders</h2>
       <div className="g-cards">
-        {value?.items.map((r) => (
-          <Link
-            href={"/menu/" + encodeURIComponent(r.id) + "?city=" + encodeURIComponent(r.city)}
-            key={r.id}
-          >
+        {restaurantPhotos(value?.items ?? []).map(({ r, photo }) => (
+          <Link href={menuLink(r, photo)} key={r.id}>
             <div className="g-photo">
-              <CuisinePhoto cuisine={r.cuisine} />
+              <RestaurantPhoto photo={photo} cuisine={r.cuisine} />
               <div className="g-row">
                 <span>{r.cuisine}</span>
                 <span>From {money(r.minPricePaise)}</span>
@@ -524,6 +522,7 @@ function Footer() {
       </div>
       <div className="g-row g-legal">
         <span>CraveOS · Powered by Twiggy</span>
+        <a href="/food/menu/credits.html">Photo credits</a>
         <a href="#start">Back to top ↑</a>
       </div>
       <Brand />

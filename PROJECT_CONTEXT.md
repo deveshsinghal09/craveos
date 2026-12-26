@@ -130,4 +130,4 @@ The homepage uses the local biryani film for saved nonveg profiles and dosa for 
 
 Browse cuisines uses the supplied paneer-tikka.webp for Paneer only, preserving shared artwork elsewhere. Chicken biryani retains its dedicated poster when available.
 
-Restaurant names can conflict with menus. CuisinePhoto uses the eight catalogue cuisines and labels unknown categories without defaulting to curry. No restaurant photographs are provided.
+Restaurant names can conflict with menus. Use menu-photos.ts to select from eligible matches only. The dish slug is checked against the menu. Commons photos are illustrative and credited under public/food/menu. Paneer Tikka Salad lacks verified photography.

@@ -344,27 +344,40 @@ test("restaurant photos follow the menu cuisine from Explore to the restaurant",
   page,
 }) => {
   test.skip(!process.env.TEST_DATASET);
-  for (const [cuisine, file] of Object.entries({
-    Biryani: "hero.png",
-    Chinese: "noodles.jpg",
-    Desserts: "dessert.jpg",
-    Healthy: "greens.jpg",
-    "North Indian": "curry.jpg",
-    Seafood: "seafood.jpg",
-    "South Indian": "dosa.jpg",
-    "Street Food": "street.jpg",
-  })) {
+  const seen = new Set<string>();
+  for (const cuisine of [
+    "Biryani",
+    "Chinese",
+    "Desserts",
+    "Healthy",
+    "North Indian",
+    "Seafood",
+    "South Indian",
+    "Street Food",
+  ]) {
     await page.goto("/explore?q=" + encodeURIComponent(cuisine));
     const card = page
       .locator(".venue")
       .filter({ has: page.getByText(cuisine, { exact: true }) })
       .first();
     await expect(card.locator(".dishPhoto small")).toHaveText(cuisine);
-    await expect(card.locator("img")).toHaveAttribute("src", "/food/" + file);
+    const img = card.locator("img");
+    const dish = await img.getAttribute("alt");
+    const src = await img.getAttribute("src");
+    expect(src).toMatch(/^\/food\/menu\/[a-z-]+\.jpg$/);
+    await expect
+      .poll(() => img.evaluate((node: HTMLImageElement) => node.naturalWidth))
+      .toBeGreaterThan(0);
+    for (const url of await page
+      .locator(".venue img")
+      .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("src")!)))
+      seen.add(url);
     const title = await card.locator("h3").innerText();
     await card.click();
     await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
-    await expect(page.locator(".venueHero img")).toHaveAttribute("src", "/food/" + file);
+    await expect(page.locator(".venueHero img")).toHaveAttribute("src", src!);
+    await expect(page.locator(".dishCard h3").filter({ hasText: dish! }).first()).toBeVisible();
     await expect(page.locator(".venueHero small")).toHaveText(cuisine);
   }
+  expect(seen.size).toBeGreaterThan(8);
 });

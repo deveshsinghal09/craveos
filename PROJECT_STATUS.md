@@ -225,3 +225,5 @@ Separated paneer, curry and biryani artwork. Local build, lint, type checks and 
 Paneer photo verified for both diets. Build, lint, types and four Chrome checks passed.
 
 Explore and menus label cuisine photos while preserving official venue names. Lint, types, build and six desktop/mobile browser checks passed.
+
+Verified the unfiltered local matches against original records for 120 restaurants. All had photo coverage. Verified 45 images and credits. Lint, types, build and 6 desktop/mobile tests passed. Paneer Tikka Salad alone falls back to text.

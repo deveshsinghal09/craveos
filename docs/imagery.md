@@ -13,3 +13,5 @@ Sources under the [Unsplash License](https://unsplash.com/license), downloaded f
 - [seafood.jpg](https://images.unsplash.com/photo-1559847844-5315695dadae)
 - [pizza.jpg](https://unsplash.com/photos/pizza-on-chopping-board-MqT0asuoIcU)
 - [lemonade.jpg by Helen Van](https://unsplash.com/photos/a-glass-of-lemonade-with-ice-and-lemon-slices-rJWJLdOgLzA)
+
+Restaurant dishes use 45 Wikimedia Commons photographs, separate from the project MIT license. See [the file-by-file authors, sources and licenses](../apps/web/public/food/menu/credits.html). Names match catalogue dishes after stripping size suffixes. Photos illustrate dishes, not individual restaurants or guaranteed ingredients.

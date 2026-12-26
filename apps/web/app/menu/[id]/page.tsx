@@ -4,7 +4,13 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ city?: string }>;
+  searchParams: Promise<{ city?: string; dish?: string }>;
 }) {
-  return <Menu id={(await params).id} town={(await searchParams).city ?? ""} />;
+  return (
+    <Menu
+      dish={(await searchParams).dish}
+      id={(await params).id}
+      town={(await searchParams).city ?? ""}
+    />
+  );
 }

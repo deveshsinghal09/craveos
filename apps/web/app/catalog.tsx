@@ -1,4 +1,5 @@
 "use client";
+import { menuPhotos, restaurantPhotos, menuLink, type MenuPhoto } from "./menu-photos";
 import { foodLabel } from "./kit";
 import { useState, useEffect } from "react";
 import { useProfile, useFoodDiscovery } from "./live";
@@ -17,12 +18,18 @@ import {
 import { Star, Clock, ArrowUpRight, Plus, ShoppingBag } from "lucide-react";
 import { Viewer } from "./visual";
 import { Title } from "./shell";
-import { api, notify, problem, CuisinePhoto, illustration, useData, Wait, money } from "./kit";
-export function Venue({ r }: { r: Restaurant }) {
+import { api, notify, problem, RestaurantPhoto, illustration, useData, Wait, money } from "./kit";
+export function Venue({
+  r,
+  photo = menuPhotos(r.matches)[0],
+}: {
+  r: Restaurant;
+  photo?: MenuPhoto | undefined;
+}) {
   return (
-    <Link href={"/menu/" + r.id + "?city=" + r.city} className="stack venue">
+    <Link href={menuLink(r, photo)} className="stack venue">
       <div className="dishPhoto">
-        <CuisinePhoto cuisine={r.cuisine} />
+        <RestaurantPhoto photo={photo} cuisine={r.cuisine} />
         <small>{r.cuisine}</small>
       </div>
       <div>
@@ -283,8 +290,8 @@ export function Explore() {
         </button>
       </div>
       <p className="hint">
-        {illustration} Delivery estimates are for the city centre.{" "}
-        {!person && "Sign in to use your preferences."}
+        <a href="/food/menu/credits.html">Photo credits</a> · {illustration} Delivery estimates are
+        for the city centre. {!person && "Sign in to use your preferences."}
       </p>
       {!value ? (
         <Wait error={error} />
@@ -296,8 +303,8 @@ export function Explore() {
               : "No results. Try another dish or change your filters."}
           </p>
           <div className="tiles">
-            {value.items.map((r) => (
-              <Venue r={r} key={r.id} />
+            {restaurantPhotos(value.items).map(({ r, photo }) => (
+              <Venue photo={photo} r={r} key={r.id} />
             ))}
           </div>
           {(value.total > 12 || page > 1) && (
@@ -351,7 +358,7 @@ export function DishCard({
     </article>
   );
 }
-export function Menu({ id, town }: { id: string; town: string }) {
+export function Menu({ id, town, dish }: { id: string; town: string; dish?: string | undefined }) {
   const params = new URLSearchParams({
     availability: "all",
     limit: "50",
@@ -365,6 +372,8 @@ export function Menu({ id, town }: { id: string; town: string }) {
     "restaurants?venueId=" + encodeURIComponent(id) + "&" + params,
     restaurantsPage.parse,
   ).value?.items[0];
+  const photos = menuPhotos(value?.items ?? r?.matches ?? []);
+  const photo = photos.find((p) => p.slug === dish) ?? photos[0];
   const [term, search] = useState(""),
     [category, select] = useState(""),
     [counts, count] = useState<Record<string, number>>({});
@@ -410,7 +419,7 @@ export function Menu({ id, town }: { id: string; town: string }) {
       <Link href="/explore">← Restaurants</Link>
       {r && (
         <div className="venueHero">
-          <CuisinePhoto cuisine={r.cuisine} />
+          <RestaurantPhoto photo={photo} cuisine={r.cuisine} />
           <small>{r.cuisine}</small>
         </div>
       )}
