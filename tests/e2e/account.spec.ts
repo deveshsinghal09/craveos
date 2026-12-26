@@ -53,3 +53,17 @@ test("homepage login rejects wrong passwords, restores a session and signs out",
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   expect((await page.request.get("/api/profile")).status()).toBe(401);
 });
+
+test("account pages ignore stale phone provider flags", async ({ page }) => {
+  await page.route("**/api/auth/providers", (route) =>
+    route.fulfill({ json: { google: true, email: true, phone: true } }),
+  );
+  for (const path of ["/login", "/signup"]) {
+    await page.goto(path);
+    await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /mobile|phone|sms/i })).toHaveCount(0);
+    await page.getByRole("button", { name: "Email sign-in" }).click();
+    await expect(page.getByRole("button", { name: "Send sign-in email" })).toBeVisible();
+    await expect(page.locator('input[type="tel"]')).toHaveCount(0);
+  }
+});

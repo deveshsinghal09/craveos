@@ -177,3 +177,7 @@ Lint, types, production build, six isolated backend checks including stubbed pro
 ## Automatic provider discovery
 
 Enabled automatic Google and SMS provider discovery locally. Lint, strict types and seven authentication tests passed, including cached settings, changes and outage handling. The restarted API reported ready and the frontend proxy returned email enabled, Google and phone disabled. Live consent and SMS delivery remain blocked on upstream credentials. No SMS sent.
+
+## Email and Google only
+
+Removed phone codes, SMS settings and phone controls from both account screens and API. The running provider endpoint returned Google and email enabled. No live consent or inbox test was performed. Seven authentication tests and six desktop/mobile Chrome tests passed, including rejection of phone requests and hiding stale phone settings. Lint, types and production build passed.

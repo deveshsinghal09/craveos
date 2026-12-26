@@ -31,7 +31,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, secure: boolean, or
     pkce = name + "-pkce";
   app.get("/api/auth/providers", async () => {
     await auth?.refresh();
-    return auth?.methods ?? { google: false, email: false, phone: false };
+    return auth?.methods ?? { google: false, email: false };
   });
   if (auth) {
     app.post("/api/auth/google", limit, async (_, reply) => {

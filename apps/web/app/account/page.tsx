@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import "./account.css";
-import { Mail, Smartphone, Eye, EyeOff } from "lucide-react";
+import { Mail, Eye, EyeOff } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -71,11 +71,11 @@ export default function Account() {
   const [message, setMessage] = useState("");
   const [initializing, setInitializing] = useState(true);
   const [busy, setBusy] = useState(true);
-  const [methods, setMethods] = useState({ google: false, email: false, phone: false });
-  const [mode, choose] = useState<"password" | "email" | "phone" | "setup">("password");
-  const [target, setTarget] = useState<{ email: string } | { phone: string }>();
+  const [methods, setMethods] = useState({ google: false, email: false });
+  const [mode, choose] = useState<"password" | "email" | "setup">("password");
+  const [target, setTarget] = useState<{ email: string }>();
   const [show, toggle] = useState(false);
-  const external = methods.google || methods.phone || methods.email;
+  const external = methods.google || methods.email;
   async function verify(data: object) {
     const result = (await request("auth/verify", "POST", data)) as { setup: boolean };
     if (result.setup) {
@@ -197,9 +197,7 @@ export default function Account() {
             : mode === "setup"
               ? "Finish your profile"
               : target
-                ? mode === "email"
-                  ? "Check your inbox"
-                  : "Check your code"
+                ? "Check your inbox"
                 : signup
                   ? "Create account"
                   : "Sign in"}
@@ -218,9 +216,7 @@ export default function Account() {
             {mode === "setup"
               ? "Choose your city and diet before you order."
               : target
-                ? "phone" in target
-                  ? "Enter the code sent to " + target.phone
-                  : "Open the link in this browser within 10 minutes. If the email contains a code, enter it below."
+                ? "Open the link in this browser within 10 minutes. If the email contains a code, enter it below."
                 : external
                   ? "Use the same sign-in method each time to find your saved orders."
                   : signup
@@ -241,19 +237,6 @@ export default function Account() {
                 }
               >
                 <strong aria-hidden="true">G</strong> Continue with Google
-              </button>
-            )}
-            {methods.phone && (
-              <button
-                aria-pressed={mode === "phone"}
-                disabled={busy}
-                onClick={() => {
-                  choose(mode === "phone" ? "password" : "phone");
-                  setMessage("");
-                }}
-              >
-                <Smartphone size={18} />
-                Mobile number
               </button>
             )}
             {methods.email && (
@@ -298,10 +281,7 @@ export default function Account() {
                   return;
                 }
                 if (target) return verify({ destination: target, token: data.get("token") });
-                const address =
-                  mode === "phone"
-                    ? { phone: String(data.get("phone")).replace(/[ ()-]/g, "") }
-                    : { email: String(data.get("email")).trim() };
+                const address = { email: String(data.get("email")).trim() };
                 await request("auth/code", "POST", address);
                 setTarget(address);
               });
@@ -320,18 +300,6 @@ export default function Account() {
                   pattern="[0-9]{6,10}"
                 />
               </label>
-            ) : mode === "phone" ? (
-              <label>
-                Mobile number with country code
-                <input
-                  name="phone"
-                  type="tel"
-                  required
-                  autoComplete="tel"
-                  placeholder="+91 98765 43210"
-                  pattern={String.raw`\+[0-9 ]{8,20}`}
-                />
-              </label>
             ) : (
               <label>
                 Email
@@ -339,13 +307,7 @@ export default function Account() {
               </label>
             )}
             <Button disabled={busy}>
-              {mode === "setup"
-                ? "Save profile"
-                : target
-                  ? "Verify code"
-                  : mode === "email"
-                    ? "Send sign-in email"
-                    : "Send code"}
+              {mode === "setup" ? "Save profile" : target ? "Verify code" : "Send sign-in email"}
             </Button>
             <button
               type="button"

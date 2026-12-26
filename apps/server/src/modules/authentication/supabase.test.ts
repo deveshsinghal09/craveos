@@ -6,7 +6,7 @@ import { fixture } from "../../test-db.js";
 function configure() {
   vi.stubEnv("SUPABASE_URL", "https://example.supabase.co");
   vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test");
-  for (const flag of ["EMAIL", "SMS", "GOOGLE"]) vi.stubEnv("SUPABASE_" + flag, "true");
+  for (const flag of ["EMAIL", "GOOGLE"]) vi.stubEnv("SUPABASE_" + flag, "true");
   return provider("https://app.example")!;
 }
 afterEach(() => {
@@ -22,7 +22,7 @@ it("requires a browser verifier and generates a fresh Google PKCE challenge", as
   );
   await expect(auth.verify({ code: "unbound" })).rejects.toMatchObject({ statusCode: 401 });
 });
-it("rejects unconfirmed phones and client-supplied identities", async () => {
+it("rejects phone requests and client-supplied identities", async () => {
   const auth = configure();
   const fetcher = vi.fn().mockResolvedValue(
     Response.json({
@@ -32,9 +32,16 @@ it("rejects unconfirmed phones and client-supplied identities", async () => {
   );
   vi.stubGlobal("fetch", fetcher);
   const attempt = { destination: { phone: "+919000000000" }, token: "123456" };
-  await expect(auth.verify({ ...attempt, userId: randomUUID() })).rejects.toThrow();
+  await expect(
+    auth.verify({
+      destination: { email: "test@example.org" },
+      token: "123456",
+      userId: randomUUID(),
+    }),
+  ).rejects.toThrow();
+  await expect(auth.send(attempt.destination)).rejects.toThrow();
+  await expect(auth.verify(attempt)).rejects.toThrow();
   expect(fetcher).not.toHaveBeenCalled();
-  await expect(auth.verify(attempt)).rejects.toMatchObject({ statusCode: 401 });
 });
 it.runIf(process.env.TEST_DATABASE_URL)(
   "exchanges a stubbed verified identity for a single-use onboarding ticket and a real session",
@@ -109,7 +116,7 @@ it("binds email links to the originating browser without enabling Google", async
 it("detects enabled providers once per window and hides them if settings fail", async () => {
   configure();
   vi.stubEnv("SUPABASE_GOOGLE", "auto");
-  vi.stubEnv("SUPABASE_SMS", "auto");
+
   const auth = provider("https://app.example")!;
   const fetcher = vi
     .fn()
@@ -122,13 +129,13 @@ it("detects enabled providers once per window and hides them if settings fail", 
     await Promise.all([auth.refresh(), auth.refresh()]);
     await auth.refresh();
     expect(fetcher).toHaveBeenCalledTimes(1);
-    expect(auth.methods).toEqual({ google: true, phone: false, email: true });
+    expect(auth.methods).toEqual({ google: true, email: true });
     vi.advanceTimersByTime(31000);
     await auth.refresh();
-    expect(auth.methods.phone).toBe(true);
+    expect(auth.methods).toEqual({ google: true, email: true });
     vi.advanceTimersByTime(31000);
     await auth.refresh();
-    expect(auth.methods).toEqual({ google: false, phone: false, email: true });
+    expect(auth.methods).toEqual({ google: false, email: true });
   } finally {
     vi.useRealTimers();
   }
