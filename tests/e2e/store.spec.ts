@@ -91,7 +91,8 @@ test("local food film plays silently, pauses offscreen and respects motion contr
       loop: el.loop,
       time: el.currentTime,
     }));
-  await expect(film).toHaveAttribute("src", /\/food\/[a-z-]+\.mp4$/);
+  await expect(film).toHaveAttribute("src", "/food/craveos.mp4");
+  await expect(film).toHaveJSProperty("loop", true);
   await expect.poll(state).toMatchObject({ paused: true, muted: true, time: 0 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect.poll(async () => (await state()).time).toBeGreaterThan(0.2);
@@ -193,6 +194,8 @@ test("group order panel loops silently without controls", async ({ page }) => {
   const panel = page.locator(".g-trees aside");
   await panel.scrollIntoViewIfNeeded();
   await expect(panel).toBeVisible();
+  await expect(panel).toHaveCSS("border-top-style", "none");
+  expect((await panel.boundingBox())!.width).toBeGreaterThan(page.viewportSize()!.width * 0.48);
   const clip = panel.locator("video");
   if (!process.env.TEST_TOGETHER_FILM && !(await clip.count())) {
     await expect(panel.locator("img")).toBeVisible();
@@ -261,7 +264,8 @@ for (const [film, term] of [
   });
 }
 
-for (const selector of [".g-hero > video", ".g-feature video"]) {
+{
+  const selector = ".g-feature video";
   test(selector + " advances on each actual video end and returns to burger", async ({ page }) => {
     test.skip(
       !process.env.TEST_CHICKEN_FILMS ||
@@ -270,7 +274,7 @@ for (const selector of [".g-hero > video", ".g-feature video"]) {
       "Requires local meal videos",
     );
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto(selector.includes("feature") ? "/#featured" : "/");
+    await page.goto("/#featured");
     await expect(page.locator(".g-recipes").getByText("Chicken", { exact: true })).toBeVisible();
     const video = page.locator(selector);
     await expect(video).toHaveAttribute("src", "/food/burger.mp4");
@@ -290,3 +294,20 @@ for (const selector of [".g-hero > video", ".g-feature video"]) {
     await expect(video).toHaveJSProperty("paused", false);
   });
 }
+
+test("chicken specials, cuisines and flavour wheel open catalogue searches", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  for (const [dish, query] of [
+    ["Chicken biryani", "Chicken Biryani"],
+    ["Chicken tikka", "Chicken"],
+  ] as const) {
+    const href = "/explore?q=" + encodeURIComponent(query);
+    await expect(page.locator(".chicken-specials a[href='" + href + "']")).toBeVisible();
+    await page.locator(".g-recipes").getByRole("button", { name: dish, exact: true }).click();
+    await expect(page.locator(".g-recipes > a")).toHaveAttribute("href", href);
+    await page.locator(".flavours").getByRole("button", { name: dish, exact: true }).click();
+    await expect(page.locator(".specials a.btn")).toHaveAttribute("href", href);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+});

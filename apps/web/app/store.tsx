@@ -10,6 +10,7 @@ import { Bowl } from "./bowl";
 import { Hamper, Courier } from "./illustrations";
 import { Discovery } from "./discovery";
 import { useFoodDiscovery } from "./live";
+import { chickenCourses } from "./courses";
 import Draft from "./draft";
 
 const hasPlate = process.env.NEXT_PUBLIC_DOSA_PLATE === "1";
@@ -94,13 +95,17 @@ const facts = [
 function useDishes() {
   const { meat, seafood } = useFoodDiscovery();
   return [
-    meat ? (["Chicken", "Butter Chicken"] as const) : (["Curry", "North Indian"] as const),
+    ["Paneer", "Paneer", "curry.jpg"],
+    ...(meat ? chickenCourses.map(({ name, q, photo }) => [name, q, photo] as const) : []),
+    meat
+      ? (["Chicken", "Butter Chicken", "curry.jpg"] as const)
+      : (["Curry", "North Indian", "curry.jpg"] as const),
     ["Noodles", "Chinese"],
     ["Dosa", "South Indian"],
     ["Salad", "Healthy"],
     ["Street food", "Street Food"],
     ["Sweets", "Desserts"],
-    seafood ? (["Prawns", "Prawn Curry"] as const) : (["Paneer", "Paneer"] as const),
+    seafood ? (["Prawns", "Prawn Curry"] as const) : (["Biryani", "Biryani"] as const),
   ] as const;
 }
 function Photo({ name, alt = "" }: { name: string; alt?: string }) {
@@ -161,69 +166,21 @@ function featuredMeals(meat: boolean) {
   );
 }
 
-function HeroClip({
-  playing,
-  src,
-  poster,
-  advance,
-  repeat,
-}: {
-  playing: boolean;
-  src: string;
-  poster: string;
-  advance: () => void;
-  repeat: boolean;
-}) {
-  const { ref, video, fail } = useVisibleFilm(playing, true);
-  return video ? (
-    <video
-      muted
-      playsInline
-      preload="metadata"
-      poster={poster}
-      ref={ref}
-      src={src}
-      loop={repeat}
-      onEnded={advance}
-      onError={() => fail(true)}
-      aria-hidden="true"
-    />
-  ) : (
-    <Image unoptimized src={poster} alt="" width={1280} height={720} />
-  );
-}
-
 function Hero({ playing }: { playing: boolean }) {
-  const { meat } = useFoodDiscovery();
-  const clips = featuredMeals(meat).flatMap((item) =>
-    "film" in item && item.film
-      ? [{ src: "/food/" + item.film + ".mp4", poster: "/food/" + item.art + ".jpg" }]
-      : [],
-  );
-  if (!clips.length && process.env.NEXT_PUBLIC_FOOD_FILM === "1")
-    clips.push({
-      src: "/food/craveos.mp4",
-      poster: process.env.NEXT_PUBLIC_FOOD_POSTER ?? "/food/dosa.jpg",
-    });
-  const [current, setCurrent] = useState("");
-  const idx = Math.max(
-    0,
-    clips.findIndex((clip) => clip.src === current),
-  );
-  const clip = clips[idx];
+  const { ref, video, fail } = useVisibleFilm(playing, process.env.NEXT_PUBLIC_FOOD_FILM === "1");
   return (
-    <section
-      className="g-hero"
-      data-film={clip?.src}
-      style={clip ? ({ "--still": "url(" + clip.poster + ")" } as React.CSSProperties) : undefined}
-    >
-      {clip ? (
-        <HeroClip
-          key={clip.src}
-          {...clip}
-          playing={playing}
-          repeat={clips.length === 1}
-          advance={() => setCurrent(clips[(idx + 1) % clips.length]!.src)}
+    <section className="g-hero">
+      {video ? (
+        <video
+          muted
+          playsInline
+          loop
+          preload="metadata"
+          poster={process.env.NEXT_PUBLIC_FOOD_POSTER}
+          ref={ref}
+          src="/food/craveos.mp4"
+          onError={() => fail(true)}
+          aria-hidden="true"
         />
       ) : (
         <div className="food-reel" aria-hidden="true">
@@ -358,11 +315,6 @@ function Feature({ playing }: { playing: boolean }) {
         <a className="g-btn" href={item.link}>
           {item.cta}
         </a>
-        {meat && item.art === "burger-poster" && (
-          <a className="g-chicken-link" href="/explore?q=Chicken">
-            Explore chicken dishes →
-          </a>
-        )}
         <Arrows name="feature" move={move} />
       </div>
       <a
@@ -390,6 +342,27 @@ function Feature({ playing }: { playing: boolean }) {
           <Photo name={item.art} alt={item.name} />
         )}
       </a>
+    </section>
+  );
+}
+function ChickenSpecials() {
+  const { meat } = useFoodDiscovery();
+  if (!meat) return null;
+  return (
+    <section className="chicken-specials" aria-label="Non-vegetarian specials">
+      <div>
+        <span className="g-eyebrow">Non-vegetarian</span>
+        <h2>Chicken specials</h2>
+      </div>
+      {chickenCourses.map(({ name, photo, q }) => (
+        <Link key={name} href={"/explore?q=" + encodeURIComponent(q)}>
+          <Image unoptimized src={"/food/" + photo} width={960} height={540} alt="" />
+          <span>
+            {name === "Chicken tikka" ? "Tikka & more chicken" : name}
+            <ArrowRight aria-hidden="true" />
+          </span>
+        </Link>
+      ))}
     </section>
   );
 }
@@ -443,7 +416,7 @@ function Facts() {
   const dishes = useDishes();
   const [fact, change] = useState(0),
     [index, set] = useState(0);
-  const dish = dishes[index]!;
+  const dish = dishes[index] ?? dishes[0]!;
   return (
     <>
       <section className="g-facts">
@@ -480,8 +453,19 @@ function Facts() {
           </Link>
         </div>
         <a href={"/explore?q=" + encodeURIComponent(dish[1])}>
-          <Food name={dish[1]} />
-          <p>{dish[1]}</p>
+          {dish[2] ? (
+            <Image
+              unoptimized
+              className="food"
+              src={"/food/" + dish[2]}
+              width={960}
+              height={540}
+              alt=""
+            />
+          ) : (
+            <Food name={dish[1]} />
+          )}
+          <p>{dish[0] === "Chicken tikka" ? "Chicken dishes" : dish[1]}</p>
           <span>FIND RESTAURANTS →</span>
         </a>
       </section>
@@ -497,9 +481,20 @@ function Footer() {
         <Link href="/explore">EXPLORE ↗</Link>
       </div>
       <div className="g-feed">
-        {dishes.map(([name, q]) => (
+        {dishes.map(([name, q, photo]) => (
           <a key={q} href={"/explore?q=" + encodeURIComponent(q)} aria-label={"Find " + name}>
-            <Food name={q} />
+            {photo ? (
+              <Image
+                unoptimized
+                className="food"
+                src={"/food/" + photo}
+                width={420}
+                height={420}
+                alt=""
+              />
+            ) : (
+              <Food name={q} />
+            )}
           </a>
         ))}
       </div>
@@ -551,6 +546,7 @@ export default function Store() {
       <main>
         <Hero playing={playing} />
         <Feature playing={playing} />
+        <ChickenSpecials />
         <section className="g-story" id="how">
           <div className="g-art">
             <Bowl />
@@ -578,22 +574,17 @@ export default function Store() {
         <div className="home">
           <Discovery />
         </div>
-        <section className="g-hero g-trees">
-          <Photo name="street" />
+        <section className="g-trees">
           <div>
+            <span className="g-eyebrow">Crave Together</span>
             <h2>Order with friends.</h2>
+            <p>Pick one restaurant, share a budget and let everyone choose their own dishes.</p>
             <Link href="/together" className="g-btn">
               Start a group order
             </Link>
           </div>
           <aside>
-            <span>CRAVE TOGETHER</span>
             <TogetherFilm playing={playing} />
-            <div>
-              <p>One restaurant</p>Individual preferences
-              <br />
-              Shared budget
-            </div>
           </aside>
         </section>
         <Draft />

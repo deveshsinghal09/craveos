@@ -218,8 +218,10 @@ function City({ step = 0, play }: SceneProps) {
     </group>
   );
 }
-function Wheel({ step = 0 }: SceneProps) {
-  const textures = useLoader(T.TextureLoader, coursePhotos);
+function Wheel({ step = 0, photos = coursePhotos }: SceneProps) {
+  const textures = useLoader(T.TextureLoader, photos);
+  // Keep adjacent plates apart while preserving the front plate's distance to the camera.
+  const radius = 0.76 / Math.tan(Math.PI / textures.length);
   const requestFrame = useThree((state) => state.invalidate);
   // The idle canvas needs an explicit first frame when only the selected index changes.
   useEffect(() => {
@@ -241,7 +243,7 @@ function Wheel({ step = 0 }: SceneProps) {
   useFrame(({ invalidate }, dt) => {
     if (!g.current) return;
     const ring = g.current;
-    const delta = (-step * 2 * Math.PI) / 7 - ring.rotation.y;
+    const delta = (-step * 2 * Math.PI) / textures.length - ring.rotation.y;
     const distance = Math.atan2(Math.sin(delta), Math.cos(delta));
     ring.rotation.y +=
       Math.abs(distance) < 0.001 ? distance : distance * (1 - Math.exp(-8 * Math.min(dt, 0.08)));
@@ -252,10 +254,10 @@ function Wheel({ step = 0 }: SceneProps) {
     if (Math.abs(distance) >= 0.001) invalidate();
   });
   return (
-    <group ref={g}>
+    <group ref={g} position-z={1.57 - radius}>
       {textures.map((map, i) => (
-        <group key={i} rotation={[0, (i * 2 * Math.PI) / 7, 0]}>
-          <group position={[0, 0, 1.57]}>
+        <group key={i} rotation={[0, (i * 2 * Math.PI) / textures.length, 0]}>
+          <group position={[0, 0, radius]}>
             <mesh rotation-x={Math.PI / 2}>
               <cylinderGeometry args={[0.71, 0.58, 0.095, 96]} />
               <meshStandardMaterial color="#fff4d9" roughness={0.3} />

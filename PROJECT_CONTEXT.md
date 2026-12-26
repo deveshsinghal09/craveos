@@ -120,4 +120,6 @@ Browser English/Hindi recognition remains available. With Gemini configured, the
 
 Guest and nonveg featured carousel uses optional local biryani.mp4 and tikka.mp4 plus matching -poster.jpg files in apps/web/public/food. Rebuild after adding them. Tikka links to general chicken discovery because there is no exact dish in the supplied dataset.
 
-Hero and featured videos advance at each clip end in burger, biryani, dosa, tikka order. Guests and nonveg profiles see the full cycle. Keep the media local.
+The opening hero loops the original steaming dosa. Featured meals below advance in burger, biryani, dosa, tikka order. Guests and nonveg profiles see the full cycle. Keep the media local.
+
+Use courses.ts for shared chicken discovery artwork and search terms. Crave Together now has a borderless widescreen video beside the group action on desktop and above it on mobile.

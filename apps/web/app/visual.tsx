@@ -9,6 +9,7 @@ import { coursePhotos } from "./courses";
 export type SceneProps = {
   kind: "burger" | "network" | "shield" | "city" | "wheel";
   step?: number;
+  photos?: string[];
   zoom?: number;
   angle?: number;
   story?: boolean;
@@ -26,6 +27,7 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
 }
 let webgl: boolean | undefined;
 export function Visual(props: SceneProps) {
+  const photos = props.photos ?? coursePhotos;
   const [ready, set] = useState(false);
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
@@ -71,12 +73,7 @@ export function Visual(props: SceneProps) {
           width={420}
           height={420}
           className="fallback dishStill"
-          src={
-            coursePhotos[
-              (((props.step ?? 0) % coursePhotos.length) + coursePhotos.length) %
-                coursePhotos.length
-            ]!
-          }
+          src={photos[(((props.step ?? 0) % photos.length) + photos.length) % photos.length]!}
         />
       )}
       {props.kind === "city" && (

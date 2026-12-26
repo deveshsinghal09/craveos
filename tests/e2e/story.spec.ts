@@ -49,10 +49,9 @@ test("storefront links and draggable plate work with motion disabled", async ({ 
   );
   await expect(image).toHaveAttribute("src", /curry.jpg/);
   await page.getByRole("button", { name: "Previous category" }).click();
-  await expect(page.getByRole("button", { name: "Biryani", exact: true })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(
+    page.locator(".flavours").getByRole("button", { name: "Biryani", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
 });
 
 test("changing the category wakes the idle 3D plate", async ({ page }) => {

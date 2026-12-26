@@ -199,3 +199,5 @@ Hindi and Hinglish voice input — apps/web/app/genie/{voice.tsx,record.ts}, app
 Chicken video features — apps/web/app/store.tsx, store.css and apps/web/next.config.mjs. Run tests/e2e/store.spec.ts with TEST_CHICKEN_FILMS=1 and both local clips and posters available at build time.
 
 Automatic hero rotation — apps/web/app/store.tsx and store.css, tests/e2e/store.spec.ts checks both hero and featured sequences.
+
+Dosa opening, chicken discovery and enlarged group film — apps/web/app/{store.tsx,store.css,courses.ts,discovery.tsx,visual.tsx,scene.tsx}. See tests/e2e/store.spec.ts and story.spec.ts.

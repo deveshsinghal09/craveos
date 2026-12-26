@@ -451,34 +451,66 @@ html body {
   font: 400 36px/1.1 var(--title);
   margin: 22px 0;
 }
+.chicken-specials,
 .g-trees {
-  height: 500px;
+  display: grid;
+  align-items: center;
+  gap: clamp(20px, 3vw, 54px);
+  padding: clamp(32px, 5vw, 80px) var(--pad);
+  color: var(--ink);
+}
+.chicken-specials {
+  grid-template-columns: 0.85fr 1fr 1fr;
+  background: var(--cream);
+}
+.chicken-specials h2,
+.g-trees h2 {
+  font: 400 clamp(52px, 6vw, 112px)/0.98 var(--title);
+  letter-spacing: -0.035em;
+  margin: 18px 0;
+}
+.chicken-specials img,
+.g-trees aside :is(video, img) {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 18px;
+}
+.chicken-specials a span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 400 clamp(24px, 2.5vw, 44px)/1.1 var(--title);
+  margin-top: 12px;
+}
+.chicken-specials a:hover span {
+  text-decoration: underline;
+}
+.g-trees {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  background: #e2edb3;
+  color: #303b23;
 }
 .g-trees aside {
-  position: absolute;
-  right: var(--pad);
-  top: 30px;
-  bottom: 30px;
-  width: clamp(260px, 26%, 400px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  border: 1px dashed;
-  border-radius: 20px;
-  text-align: center;
-  padding: 22px;
-  font-size: 14px;
+  border: none;
 }
-.g-trees aside :is(video, img) {
-  width: 100%;
-  aspect-ratio: 16/9;
-  height: auto;
-  object-fit: cover;
-  border-radius: 12px;
+.g-trees > div {
+  padding-left: 2vw;
 }
-.g-trees aside p {
-  margin: 0 0 12px;
-  font: 400 28px var(--title);
+.g-trees p {
+  max-width: 34ch;
+  line-height: 1.55;
+  margin: 20px 0 30px;
+}
+.g-trees .g-btn {
+  background: #303b23;
+  color: #fff4ec;
+  border: 0;
+}
+.g-trees .g-btn:hover {
+  background: #111713;
 }
 .storefront footer {
   padding: 80px var(--pad) 24px;
@@ -757,23 +789,23 @@ body .shop-drawer dialog {
   .g-art {
     width: 145px;
   }
-  .g-trees {
-    height: auto;
-    flex-direction: column-reverse;
-    align-items: center;
-    gap: 28px;
+  .g-trees,
+  .chicken-specials {
+    grid-template-columns: 1fr;
+  }
+  .g-trees > div {
+    padding: 0;
     text-align: center;
   }
-  .g-trees aside {
-    position: static;
-    width: min(100%, 340px);
-    gap: 16px;
-    padding: 16px;
-  }
-  .g-trees h2 {
+  .g-trees p {
     margin-inline: auto;
   }
-
+  .g-trees aside {
+    grid-row: 1;
+  }
+  .g-recipes button {
+    overflow-wrap: anywhere;
+  }
   .g-products > .g-btn {
     font-size: 32px;
   }
@@ -1018,7 +1050,9 @@ html:has(dialog[open]) {
   aspect-ratio: 1.65;
 }
 .storefront .g-recipes button {
-  font-size: clamp(32px, 4.1vw, 80px);
+  font-size: clamp(28px, 3.4vw, 66px);
+  line-height: 1.15;
+  min-height: 1.7em;
 }
 .storefront .home .specials {
   background: var(--paper);
@@ -1067,16 +1101,13 @@ html:has(dialog[open]) {
     font-size: 14px;
   }
   .g-hero > video {
-    object-position: center;
+    object-position: 65% center;
   }
   .g-hero .food-reel img {
     object-position: 54% 50%;
   }
   .g-grow .inkDrawing {
     margin-bottom: 20px;
-  }
-  .g-hero.g-trees .g-btn {
-    white-space: normal;
   }
 }
 @media (max-width: 480px) {
@@ -1096,7 +1127,7 @@ html:has(dialog[open]) {
     width: min(33vw, 132px);
   }
   .storefront .g-recipes button {
-    font-size: clamp(28px, 7vw, 35px);
+    font-size: clamp(25px, 7vw, 30px);
     padding: 3px;
   }
   .g-hero h1 {
@@ -1522,42 +1553,6 @@ html[data-theme="dark"] .g-top:has(.g-browse button[aria-expanded="true"]) {
   }
 }
 
-.g-feature .g-chicken-link {
-  display: block;
-  width: fit-content;
-  margin: 14px auto;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-/* Keep the entire dish visible in portrait windows. */
-@media (max-aspect-ratio: 1/1) {
-  .g-hero[data-film] {
-    overflow: hidden;
-  }
-  .g-hero[data-film]::after {
-    content: "";
-    position: absolute;
-    inset: -32px;
-    z-index: -3;
-    background: var(--still) center/cover;
-    filter: blur(24px);
-  }
-  .g-hero[data-film] > video {
-    object-fit: contain;
-    object-position: center 38%;
-  }
-}
-
-@media (min-aspect-ratio: 1/1) {
-  .g-hero[data-film="/food/burger.mp4"] {
-    background: #321d12;
-  }
-  .g-hero[data-film="/food/burger.mp4"] > video {
-    width: 100svh;
-    left: 62%;
-    transform: translateX(-62%);
-    object-fit: contain;
-    mask-image: linear-gradient(to right, transparent, black 13%, black 87%, transparent);
-  }
+.storefront {
+  --rule: 1px solid var(--edge);
 }
