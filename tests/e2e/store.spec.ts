@@ -54,3 +54,16 @@ test("feature, food categories and tips respond to navigation", async ({ page })
   await page.locator("footer").scrollIntoViewIfNeeded();
   await expect(page.locator("footer .g-logo")).toBeVisible();
 });
+
+test("food hero keeps a visible poster without CSS animation", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.addStyleTag({ content: "* { animation: none !important }" });
+  const poster = page.locator(".food-reel img").first();
+  if (await poster.count()) {
+    await poster.evaluate((image: HTMLImageElement) => image.decode());
+    await expect(poster).toHaveCSS("opacity", "1");
+  } else {
+    await expect(page.locator(".g-hero video")).toHaveAttribute("poster", "/food/dosa.jpg");
+  }
+});

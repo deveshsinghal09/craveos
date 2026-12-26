@@ -896,7 +896,9 @@ html:has(dialog[open]) {
   animation-play-state: paused;
   opacity: 0;
 }
+/* Keep the poster visible when animations are disabled independently of prefers-reduced-motion. */
 .food-reel img:nth-child(1) {
+  opacity: 1;
   animation-delay: -1.5s;
 }
 .food-reel img:nth-child(2) {

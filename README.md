@@ -28,7 +28,7 @@ Stop the apps with Ctrl+C and run `docker compose --profile cache down` to stop 
 
 ## Verify
 
-Use a separate disposable database. Tests insert synthetic users and import the catalogue. Stop local apps to free ports 3000 and 4000. Run the createdb command once. On PowerShell use the following environment variables. On POSIX use export instead of $env:. Without TEST_DATABASE_URL the database and account tests are skipped.
+Use a separate disposable database. The running preview must never share a database with Vitest. The preview advances simulated orders against wall time every five seconds, while several integration tests pin their own clock. Tests insert synthetic users and import the catalogue. Stop local apps to free ports 3000 and 4000. Run the createdb command once. On PowerShell use the following environment variables. On POSIX use export instead of $env:. Without TEST_DATABASE_URL the database and account tests are skipped.
 
 ```powershell
 docker compose exec -T postgres createdb -U craveos craveos_test
