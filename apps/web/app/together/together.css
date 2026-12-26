@@ -1,0 +1,255 @@
+.together {
+  --gap: clamp(24px, 4vw, 72px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.tiffin-spread {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 1fr 1.25fr;
+  grid-template-areas: "title art" "actions art";
+  align-items: center;
+  column-gap: var(--gap);
+  text-align: center;
+  padding-bottom: clamp(30px, 3vw, 54px);
+}
+.tiffin-intro {
+  grid-area: title;
+  align-self: end;
+}
+.tiffin-intro .g-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  font-size: 14px;
+}
+.tiffin-intro .g-eyebrow span {
+  font-size: 21px;
+}
+body .canvas .tiffin-intro h1 {
+  font-size: clamp(64px, 8.2vw, 124px);
+  line-height: 0.98;
+  margin: 20px auto 22px;
+}
+.tiffin-frame {
+  grid-area: art;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--peach);
+  border: var(--rule);
+  border-radius: 20px;
+  aspect-ratio: 1.08;
+  width: 100%;
+}
+.tiffin-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tiffin-frame button {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--ink);
+  background: var(--white);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.tiffin-frame button:hover {
+  background: var(--lime);
+  transform: scale(1.06);
+}
+.tiffin-frame .inkDrawing {
+  width: 70%;
+  height: auto;
+  max-width: 370px;
+}
+.tiffin-actions {
+  grid-area: actions;
+  align-self: start;
+  justify-self: center;
+  width: min(100%, 460px);
+  font-size: 16px;
+}
+.tiffin-links {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  margin-top: 32px;
+}
+.tiffin-links .g-btn {
+  min-height: 54px;
+  padding-inline: 42px;
+  text-decoration: none;
+}
+.tiffin-links a:not(.g-btn) {
+  font-size: 14px;
+  text-underline-offset: 5px;
+}
+.meal-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--edge);
+  border-radius: 50px;
+  background: var(--card);
+  padding: 4px;
+}
+.meal-switch button {
+  border-radius: 40px;
+  min-height: 42px;
+  padding: 8px;
+  font-size: 15px;
+  transition: background 0.2s;
+}
+.meal-switch button[aria-pressed="true"] {
+  background: var(--lime);
+  color: var(--ink);
+}
+.meal-forms {
+  min-height: 338px;
+  text-align: left;
+  padding: 18px 2px 8px;
+}
+.meal-forms form[hidden] {
+  display: none;
+}
+.meal-forms form {
+  gap: 14px;
+}
+.meal-forms label {
+  font-size: 14px;
+  min-width: 0;
+}
+.meal-forms .field {
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 16px;
+}
+.meal-forms .btn {
+  min-height: 48px;
+  margin-top: 6px;
+}
+.meal-forms #join-meal {
+  padding-top: 14px;
+}
+.tiffin-spread:has(.meal-switch) {
+  grid-template-rows: auto 1fr;
+}
+.tiffin-spread:has(.meal-switch) .tiffin-intro {
+  align-self: center;
+}
+body .canvas .tiffin-spread:has(.meal-switch) h1 {
+  font-size: clamp(54px, 5.8vw, 88px);
+  margin: 12px 0 24px;
+}
+.shared-table {
+  padding: 38px 0;
+  border-top: var(--rule);
+  scroll-margin-top: 74px;
+  min-width: 0;
+}
+.shared-table:focus {
+  outline: none;
+}
+.meal-rules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: var(--rule);
+  padding: 36px 0;
+  text-align: center;
+}
+.meal-rules > div {
+  padding: 6px clamp(20px, 3vw, 55px);
+}
+.meal-rules > div + div {
+  border-left: var(--rule);
+}
+.meal-rules p {
+  max-width: 38ch;
+  margin: 12px auto 0;
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tiffin-intro,
+  .tiffin-actions {
+    animation: meal-arrival 0.46s ease-out both;
+  }
+  .tiffin-actions {
+    animation-delay: 0.07s;
+  }
+  .meal-forms form {
+    animation: meal-arrival 0.25s ease-out;
+  }
+  @keyframes meal-arrival {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+}
+@media (max-width: 800px) {
+  .tiffin-spread {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "art" "actions";
+    grid-template-rows: auto auto auto;
+    row-gap: 22px;
+  }
+  .tiffin-spread:has(.meal-switch) {
+    grid-template-rows: auto auto auto;
+  }
+  .tiffin-frame {
+    width: min(100%, 520px);
+    aspect-ratio: 1.42;
+    justify-self: center;
+  }
+  .tiffin-spread:has(.meal-switch) .tiffin-frame {
+    width: min(100%, 400px);
+    aspect-ratio: 16/9;
+  }
+  body .canvas .tiffin-spread .tiffin-intro h1,
+  body .canvas .tiffin-spread:has(.meal-switch) h1 {
+    font-size: clamp(51px, 14vw, 82px);
+    margin: 9px auto 0;
+  }
+  .tiffin-intro .g-eyebrow {
+    font-size: 12px;
+  }
+  .tiffin-frame button {
+    bottom: 10px;
+    left: 10px;
+  }
+  .tiffin-links {
+    gap: 18px;
+    margin-top: 22px;
+  }
+  .tiffin-actions {
+    font-size: 15px;
+  }
+  .meal-forms {
+    min-height: 0;
+  }
+  .meal-rules {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 8px 0;
+  }
+  .meal-rules > div {
+    padding: 24px 0;
+  }
+  .meal-rules > div + div {
+    border-left: none;
+    border-top: var(--rule);
+  }
+}

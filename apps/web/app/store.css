@@ -1383,9 +1383,6 @@ body .canvas .join-us h2 {
   gap: 24px;
   flex-wrap: wrap;
 }
-.join-group {
-  background: var(--peach);
-}
 .join-memory {
   grid-column: 1/-1;
   background: var(--lemon);

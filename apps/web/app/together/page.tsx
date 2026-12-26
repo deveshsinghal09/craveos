@@ -1,7 +1,9 @@
 "use client";
-import { Hamper } from "../illustrations";
+import Link from "next/link";
+import { Tiffin } from "./tiffin";
+import "./together.css";
 import { useProfile, useLive } from "../live";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   menuPage,
   restaurantsPage,
@@ -11,7 +13,7 @@ import {
   type Cart,
 } from "@craveos/contracts";
 import { useRouter } from "next/navigation";
-import { Title } from "../shell";
+
 import { api, notify, problem, Wait, useData, money } from "../kit";
 type Group = {
   name: string;
@@ -320,13 +322,21 @@ export default function Together() {
   const groups = useData("groups", (v) => v as { id: string; name: string }[]);
   const restaurants = useData("restaurants?limit=50", restaurantsPage.parse);
   const [incoming, setIncoming] = useState("");
+  const [joining, setJoining] = useState(false);
+  const table = useRef<HTMLElement>(null);
   useEffect(() => {
     const value = location.hash.slice(1);
-    if (/^[-a-f0-9]{36}\.[a-zA-Z0-9_-]{43}$/.test(value)) setIncoming(value);
+    if (/^[-a-f0-9]{36}\.[a-zA-Z0-9_-]{43}$/.test(value)) {
+      setIncoming(value);
+      setJoining(true);
+    }
   }, []);
   const [id, select] = useState(""),
     [invite, save] = useState(""),
     [busy, wait] = useState(false);
+  useEffect(() => {
+    if (id) table.current?.focus();
+  }, [id]);
   async function start(form: HTMLFormElement, join = false) {
     wait(true);
     try {
@@ -356,94 +366,134 @@ export default function Together() {
       wait(false);
     }
   }
+  const guest = groups.error === "Sign in to continue.";
   return (
-    <main className="stack">
-      <Title title="Crave Together" tag="Shared ordering" />
-      <p>
-        One restaurant, one delivery address. Every member’s dietary and allergen limits apply to
-        the full order. Only the host can confirm.
-      </p>
-      {incoming && (
-        <p>
-          Private invitation ready. Sign in first if needed, then open the link and select Join
-          group.
-        </p>
-      )}
-      {groups.error ? (
-        <Wait area="group" error={groups.error} />
-      ) : (
-        <>
-          <div className="tiles groupForms">
-            <form
-              className="panel stack"
-              onSubmit={(e) => {
-                e.preventDefault();
-                void start(e.currentTarget);
-              }}
-            >
-              <h2>Host a meal</h2>
-              <label>
-                Group name
-                <input
-                  className="field"
-                  name="name"
-                  required
-                  maxLength={60}
-                  defaultValue="Shared meal"
-                />
-              </label>
-              <label>
-                Shared budget in ₹ (optional)
-                <input type="number" min="1" max="21474836" className="field" name="budget" />
-              </label>
-              {!restaurants.value ? (
-                <Wait error={restaurants.error} />
-              ) : restaurants.value.items.length ? (
-                <>
+    <main className="together">
+      <section className="tiffin-spread" aria-labelledby="together-title">
+        <div className="tiffin-intro">
+          <span className="g-eyebrow">
+            <span aria-hidden="true">☼</span> Group ordering <span aria-hidden="true">☼</span>
+          </span>
+          <h1 id="together-title">Crave Together</h1>
+        </div>
+        <Tiffin />
+        <div className="tiffin-actions">
+          {guest ? (
+            <>
+              <p>
+                {incoming
+                  ? "You have a private invitation. Sign in, then reopen your link to join the group."
+                  : "Choose a restaurant, invite your friends and build one shared cart. Everyone picks their own dishes."}
+              </p>
+              <div className="tiffin-links">
+                <Link className="g-btn" href="/login">
+                  Sign in to order
+                </Link>
+                <Link href="/signup">Create an account ↗</Link>
+              </div>
+            </>
+          ) : groups.error || (!groups.value && !id) ? (
+            <Wait error={groups.error} />
+          ) : (
+            <>
+              <div className="meal-switch" role="group" aria-label="Group ordering options">
+                <button
+                  type="button"
+                  aria-controls="host-meal"
+                  aria-pressed={!joining}
+                  onClick={() => setJoining(false)}
+                >
+                  Host a meal
+                </button>
+                <button
+                  type="button"
+                  aria-controls="join-meal"
+                  aria-pressed={joining}
+                  onClick={() => setJoining(true)}
+                >
+                  Join friends
+                </button>
+              </div>
+              <div className="meal-forms">
+                <form
+                  id="host-meal"
+                  hidden={joining}
+                  className="stack"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void start(e.currentTarget);
+                  }}
+                >
                   <label>
-                    Open restaurant
-                    <select name="restaurant" className="field">
-                      {restaurants.value.items.map((r) => (
-                        <option key={r.id} value={r.id}>
-                          {r.name}
-                        </option>
-                      ))}
-                    </select>
+                    Group name
+                    <input
+                      className="field"
+                      name="name"
+                      required
+                      maxLength={60}
+                      defaultValue="Shared meal"
+                    />
+                  </label>
+                  <label>
+                    Shared budget in ₹ (optional)
+                    <input type="number" min="1" max="21474836" className="field" name="budget" />
+                  </label>
+                  {!restaurants.value ? (
+                    <Wait error={restaurants.error} />
+                  ) : restaurants.value.items.length ? (
+                    <>
+                      <label>
+                        Open restaurant
+                        <select name="restaurant" className="field">
+                          {restaurants.value.items.map((r) => (
+                            <option key={r.id} value={r.id}>
+                              {r.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <button disabled={busy} className="btn primary">
+                        Create group
+                      </button>
+                    </>
+                  ) : (
+                    <p>No eligible restaurants open in your city.</p>
+                  )}
+                </form>
+                <form
+                  id="join-meal"
+                  hidden={!joining}
+                  className="stack"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void start(e.currentTarget, true);
+                  }}
+                >
+                  <p>Paste the private invitation link from your host.</p>
+                  <label>
+                    Private invite
+                    <input
+                      className="field"
+                      type="password"
+                      name="invite"
+                      value={incoming}
+                      onChange={(e) => setIncoming(e.target.value.split("#").at(-1) ?? "")}
+                      autoComplete="off"
+                      required
+                    />
                   </label>
                   <button disabled={busy} className="btn primary">
-                    Create group
+                    Join group
                   </button>
-                </>
-              ) : (
-                <p>No eligible restaurants open in your city.</p>
-              )}
-            </form>
-            <form
-              className="panel stack"
-              onSubmit={(e) => {
-                e.preventDefault();
-                void start(e.currentTarget, true);
-              }}
-            >
-              <h2>Join friends</h2>
-              <label>
-                Private invite
-                <input
-                  className="field"
-                  type="password"
-                  name="invite"
-                  value={incoming}
-                  onChange={(e) => setIncoming(e.target.value.split("#").at(-1) ?? "")}
-                  autoComplete="off"
-                  required
-                />
-              </label>
-              <button disabled={busy} className="btn">
-                Join group
-              </button>
-              <Hamper />
-            </form>
-          </div>
+                </form>
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+      {!groups.error && (id || !!groups.value?.length) && (
+        <section ref={table} tabIndex={-1} aria-label="Your groups" className="shared-table stack">
+          <h2>Your groups</h2>
           {invite && (
             <div className="row">
               <button
@@ -476,8 +526,22 @@ export default function Together() {
             ))}
           </div>
           {id && <Shared save={save} key={id} id={id} />}
-        </>
+        </section>
       )}
+      <section className="meal-rules" aria-label="How group orders work">
+        <div>
+          <h2>One kitchen</h2>
+          <p>Pick one restaurant and a single delivery address for the group.</p>
+        </div>
+        <div>
+          <h2>Every preference</h2>
+          <p>Everyone’s dietary and allergen limits apply to the whole cart.</p>
+        </div>
+        <div>
+          <h2>One checkout</h2>
+          <p>Only the host can review and confirm the final simulated order.</p>
+        </div>
+      </section>
     </main>
   );
 }

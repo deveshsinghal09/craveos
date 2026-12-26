@@ -91,6 +91,12 @@ test("Genie requires a separate high-value check and explicit browser placement"
         });
         expect(signup.status()).toBe(201);
         await page.goto("/together");
+        await expect(page.locator(".tiffin-frame")).toBeVisible();
+        await page.getByLabel("Group name").fill("Friday lunch");
+        await page.getByRole("button", { name: "Join friends" }).click();
+        await expect(page.getByLabel("Private invite")).toBeVisible();
+        await page.getByRole("button", { name: "Host a meal" }).click();
+        await expect(page.getByLabel("Group name")).toHaveValue("Friday lunch");
         await page.getByLabel("Open restaurant").selectOption(rid);
         const created = page.waitForResponse(
           (r) => r.url().endsWith("/api/groups") && r.request().method() === "POST",

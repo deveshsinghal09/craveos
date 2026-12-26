@@ -100,6 +100,12 @@ Open [CraveOS](http://localhost:3000) and choose Explore to search the restauran
 
 The local hero loops a silent masala dosa clip with a pause control. Builds without the clip cycle illustrative food photographs. For media paths and framing see [the Google Flow brief](docs/FLOW_PROMPTS.md). The typography defaults to the bundled Fraunces family and a system monospace face if the local reference fonts are absent. The supplied reference fonts are excluded from version control. Do not redistribute them without rights.
 
+### Crave Together animation
+
+Visit [Crave Together](http://localhost:3000/together). Choose Host a meal or Join friends. A private invitation opens the join form for a signed-in guest. The tiffin is illustrative. Use the stop control to show a still or play to restore animation. Reduced motion starts with the still.
+
+For the local animation, place the cleaned GIF and open-frame still at `apps/web/public/food/tiffin.gif` and `apps/web/public/food/tiffin-open.jpg` before building. Both stay out of version control. Without them, the group page uses the illustrated hamper and retains the same ordering controls.
+
 ### Optional local burger film
 
 For the Ember & Bun illustration, run `node tools/ember.mjs` from the repository root with Node, curl and FFmpeg with libwebp installed. Restart the web dev server or rebuild the web app afterwards. The script downloads the supplied clips, two stills and fonts to the ignored `apps/web/public/ember` directory. It extracts 295 WebP frames. Without the prepared media the build selects the original paneer story. Check rights to the supplied films and stills before any public use.

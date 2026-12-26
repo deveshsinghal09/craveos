@@ -3,6 +3,11 @@ import process from "node:process";
 import { existsSync } from "node:fs";
 export default {
   env: {
+    NEXT_PUBLIC_TIFFIN: ["tiffin.gif", "tiffin-open.jpg"].every((file) =>
+      existsSync(new URL("./public/food/" + file, import.meta.url)),
+    )
+      ? "1"
+      : "0",
     NEXT_PUBLIC_FOOD_POSTER: existsSync(
       new URL("./public/food/craveos-poster.jpg", import.meta.url),
     )

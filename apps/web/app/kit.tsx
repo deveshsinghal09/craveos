@@ -67,7 +67,7 @@ export function Wait({
   area,
 }: {
   error: string;
-  area?: "cart" | "orders" | "group" | "memory" | undefined;
+  area?: "cart" | "orders" | "memory" | undefined;
 }) {
   if (area && error === "Sign in to continue.") {
     const titles = {
@@ -78,10 +78,6 @@ export function Wait({
       orders: [
         "From kitchen to doorstep",
         "Sign in to see your past orders and follow a simulated delivery.",
-      ],
-      group: [
-        "Bring everyone to the table",
-        "Sign in to create a shared cart or join a friend’s order.",
       ],
       memory: ["Your usual, remembered", "Sign in to see, edit or clear your taste preferences."],
     } as const;
