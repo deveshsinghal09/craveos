@@ -56,51 +56,8 @@ body
   text-transform: uppercase;
   letter-spacing: 0.075em;
 }
-body .wordmark {
-  display: inline-grid;
-  justify-items: start;
-  gap: 0;
-  letter-spacing: 0;
-  font-family: var(--display);
-  color: inherit;
-}
-body .wordmark .brandType {
-  display: block;
-  font: 900 42px/0.95 var(--display);
-  letter-spacing: -0.068em;
-  font-variation-settings:
-    "opsz" 120,
-    "SOFT" 100,
-    "WONK" 1;
-  transform: scaleY(1.14);
-  transform-origin: left center;
-}
-body .wordmark small {
-  margin: 8px 0 0 3px;
-  color: inherit;
-  font: 550 10px var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-body :is(.btn, .icon, .chip, .cartPill, .signin, [data-slot="button"], .ember .gold) {
-  border: 1px solid var(--edge);
-  border-radius: 99px;
-  font:
-    550 14px/1.2 "DM Sans Variable",
-    sans-serif;
-  text-decoration: none;
-  transition:
-    transform 0.18s,
-    box-shadow 0.18s,
-    background 0.18s;
-}
 body .chip {
   font-size: 13px;
-}
-body :is(.btn, .cartPill, .ember .gold, [data-slot="button"].bg-ink) {
-  font: 600 13px/1.2 var(--mono);
-  letter-spacing: 0.025em;
-  text-transform: uppercase;
 }
 body :is(.primary, .solid, .ember .gold, [data-slot="button"].bg-ink) {
   box-shadow: var(--shadow);
@@ -109,13 +66,6 @@ body .primary,
 body [data-slot="button"].bg-ink {
   color: #30351e;
   background: var(--lime);
-}
-body :is(.btn, .icon, .chip, .cartPill, .signin, [data-slot="button"], .ember .gold):enabled:hover,
-body a:is(.btn, .cartPill, .signin, .gold, .chip):hover {
-  background: var(--leaf);
-  color: var(--fg);
-  box-shadow: var(--shadow);
-  transform: translate(-1px, -2px);
 }
 body :is(.btn, .icon, .chip, [data-slot="button"]):active {
   transform: translate(2px, 2px);
@@ -153,43 +103,6 @@ body .kicker:before {
 }
 body .title h1 {
   margin-top: 12px;
-}
-body .rail {
-  background: var(--paper);
-  border-right: 2px dotted var(--edge);
-  gap: 26px;
-}
-body .rail .wordmark {
-  padding: 0 0 21px 10px;
-  border-bottom: 2px dotted var(--edge);
-}
-body .links a {
-  font: 530 16px/1.2 var(--display);
-  letter-spacing: -0.02em;
-  border: 1px solid transparent;
-  border-radius: 36px;
-}
-body .links a:hover,
-body .links a[aria-current] {
-  border-color: var(--edge);
-}
-body .links a[aria-current] {
-  background: var(--leaf);
-  color: var(--fg);
-}
-body .rail .links a:nth-child(7):not(:hover):not([aria-current]) {
-  border-color: transparent;
-  margin-top: 8px;
-}
-body .mobilebar,
-body .dock {
-  background: var(--paper);
-  border-color: var(--edge);
-}
-body .dock a[aria-current] {
-  background: var(--leaf);
-  color: var(--fg);
-  border-radius: 34px;
 }
 body .canvas {
   padding-inline: clamp(20px, 4.2vw, 70px);
@@ -413,12 +326,6 @@ body .menuBar {
   border-color: var(--edge);
 }
 @media (max-width: 1000px) {
-  body .wordmark .brandType {
-    font-size: 32px;
-  }
-  body .wordmark small {
-    font-size: 9px;
-  }
   body .cartSide {
     border: none;
   }
@@ -508,17 +415,6 @@ body .menuBar {
 .emptyBasket p {
   font: 480 23px var(--display);
   letter-spacing: -0.025em;
-}
-body .groupForms {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.groupForms form:nth-child(2) {
-  background: var(--leaf);
-}
-.groupForms .inkDrawing {
-  margin-top: 10px;
-  max-width: 190px;
 }
 body .settingsList {
   max-width: 950px;
@@ -648,12 +544,8 @@ body .platter:active {
   cursor: grabbing;
 }
 @media (max-width: 720px) {
-  body .groupForms,
   body .settingsList {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .groupForms .inkDrawing {
-    max-width: 134px;
   }
 }
 @media (max-width: 540px) {

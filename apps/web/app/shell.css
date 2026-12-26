@@ -11,102 +11,6 @@
 #content:focus {
   outline: none;
 }
-.wordmark {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font:
-    850 23px/1 "Plus Jakarta Sans Variable",
-    sans-serif;
-  letter-spacing: -1.4px;
-  white-space: nowrap;
-}
-.wordmark:hover {
-  text-decoration: none;
-}
-.wordmark small {
-  display: block;
-  font:
-    550 10px/1.2 "Inter Variable",
-    sans-serif;
-  letter-spacing: 0;
-  color: var(--muted);
-  margin-top: 4px;
-}
-.topline,
-.mobilebar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 22px 0;
-  max-width: 1300px;
-  width: 90%;
-  margin: auto;
-}
-.topline nav {
-  display: flex;
-  gap: clamp(16px, 3vw, 44px);
-  align-items: center;
-  font-weight: 550;
-  font-size: 14px;
-}
-.topline .icon,
-.topline .btn {
-  border-radius: 40px;
-}
-.topline .btn {
-  padding-inline: 24px;
-}
-.workspace {
-  --rail: 225px;
-  display: grid;
-  grid-template-columns: var(--rail) minmax(0, 1fr);
-  min-height: 100dvh;
-}
-.rail {
-  height: 100dvh;
-  position: sticky;
-  top: 0;
-  overflow-y: auto;
-  padding: 28px 16px 20px;
-  border-right: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  background: var(--card);
-}
-.rail .wordmark {
-  padding-left: 8px;
-}
-.links {
-  display: grid;
-  gap: 4px;
-}
-.links a {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 12px 14px;
-  border-radius: 9px;
-  font-weight: 550;
-  font-size: 14px;
-}
-.links a:nth-child(7) {
-  margin-top: 12px;
-  border-top: 1px solid var(--line);
-}
-.links a:hover {
-  background: var(--soft);
-  text-decoration: none;
-}
-.links a[aria-current] {
-  color: #111713;
-  background: var(--lime);
-}
-.mobilebar,
-.compact {
-  display: none;
-}
 .canvas {
   padding: clamp(20px, 4vw, 60px);
   max-width: 1440px;
@@ -120,52 +24,6 @@
 .title h1 {
   margin-top: 7px;
 }
-@media (max-width: 1000px) {
-  .rail,
-  .topline nav {
-    display: none;
-  }
-  .compact {
-    display: inline-flex;
-  }
-  .mobilebar {
-    display: flex;
-    padding: 12px 5%;
-    border-bottom: 1px solid var(--line);
-    width: 100%;
-    height: 70px;
-  }
-  .workspace {
-    display: block;
-  }
-  .topline {
-    padding: 14px 0;
-  }
-}
-@media (max-width: 520px) {
-  .topline .row,
-  .mobilebar .row {
-    gap: 5px;
-  }
-  .topline .btn {
-    padding: 9px 12px;
-    font-size: 13px;
-  }
-  .topline .icon {
-    width: 38px;
-    min-height: 38px;
-  }
-  .wordmark {
-    font-size: 20px;
-    gap: 6px;
-  }
-  .wordmark svg {
-    width: 34px;
-  }
-}
-.dock {
-  display: none;
-}
 .threadTools {
   display: flex;
   gap: 7px;
@@ -176,28 +34,6 @@
   white-space: nowrap;
 }
 @media (max-width: 1000px) {
-  .dock {
-    display: flex;
-    position: fixed;
-    inset: auto 0 0;
-    background: var(--card);
-    border-top: 1px solid var(--line);
-    z-index: 7;
-    padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
-  }
-  .dock a {
-    display: grid;
-    justify-items: center;
-    gap: 3px;
-    width: 25%;
-    font-size: 11px;
-    font-weight: 650;
-    padding: 6px;
-  }
-  .dock a[aria-current] {
-    color: var(--green);
-    background: var(--soft);
-  }
   .canvas {
     padding-bottom: calc(108px + env(safe-area-inset-bottom));
   }

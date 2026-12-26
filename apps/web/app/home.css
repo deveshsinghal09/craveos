@@ -1,23 +1,6 @@
 .home {
   overflow: clip;
 }
-.topline {
-  position: sticky;
-  top: 0;
-  background: var(--paper);
-  z-index: 10;
-  width: 100%;
-  max-width: none;
-  padding: 18px 5vw;
-  border-bottom: 1px solid var(--line);
-}
-.topline .compact {
-  display: none;
-}
-.signin {
-  font-weight: 600;
-  padding: 10px;
-}
 #journey {
   overflow: clip;
   position: relative;
@@ -196,21 +179,6 @@
   border-top: 1px solid var(--line);
 }
 @media (max-width: 1000px) {
-  .topline .compact {
-    display: flex;
-  }
-  .topline {
-    padding: 12px 4vw;
-  }
-  .topline .signin {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 4px;
-    white-space: nowrap;
-    letter-spacing: 0.06em;
-  }
-
   .chapter {
     padding: 5vw;
   }
@@ -289,18 +257,6 @@
   .ticket {
     transform: none;
   }
-  .topline .row {
-    flex-wrap: nowrap;
-  }
-  .topline .btn {
-    padding-inline: 12px;
-  }
-}
-
-@media (max-width: 420px) {
-  .topline .btn {
-    display: none;
-  }
 }
 @media (max-height: 580px) and (max-width: 800px) {
   .plinth {
@@ -312,65 +268,7 @@
   }
 }
 
-/* Storefront masthead */
-body header.topline {
-  position: fixed;
-  inset: 0 0 auto;
-  background: var(--paper);
-  padding: 15px 3vw;
-  border-bottom: 1.5px dotted var(--edge);
-  gap: 2.4vw;
-  color: var(--fg);
-}
-body:has(#journey[data-active]) header.topline {
-  background: transparent;
-  border-color: transparent;
-  color: #fff4e6;
-  text-shadow: 0 2px 6px #110e09a0;
-}
-body header.topline .wordmark .brandType {
-  font-size: clamp(40px, 4vw, 66px);
-}
-body header.topline .wordmark small {
-  display: none;
-}
-body header.topline nav {
-  margin-left: auto;
-  font: 550 16px var(--display);
-  gap: 2.3vw;
-}
-body header.topline .row {
-  gap: 9px;
-}
-body header.topline :is(.icon, .signin, .cartPill) {
-  text-transform: none;
-  letter-spacing: 0;
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  color: #343c26;
-  background: #fff4e6;
-  text-shadow: none;
-  border-color: #343c26;
-  font: 550 15px/1 var(--display);
-  min-height: 40px;
-  padding: 9px 16px;
-}
-body header.topline .icon {
-  width: 40px;
-  padding: 8px;
-}
-body header.topline .compact {
-  display: none;
-}
-body header.topline .cartPill span {
-  font: 550 13px var(--mono);
-}
-body header.topline a:is(.cartPill, .signin):hover,
-body header.topline .icon:hover {
-  background: #d1e030;
-}
+/* Food story chapters */
 body .home .chapter {
   border-block-start: 2px dotted var(--edge);
   padding: clamp(36px, 5vw, 84px) 5vw;
@@ -470,14 +368,6 @@ body .home footer {
 body .home footer span {
   font-weight: 750;
 }
-@media (max-width: 1000px) {
-  body header.topline .compact {
-    display: flex;
-  }
-  body header.topline .wordmark .brandType {
-    font-size: 36px;
-  }
-}
 @media (max-width: 800px) {
   body .home .chapter.split {
     grid-template-columns: 1fr;
@@ -496,42 +386,10 @@ body .home footer span {
   }
 }
 @media (max-width: 530px) {
-  body header.topline {
-    padding: 13px 3vw;
-    gap: 4px;
-  }
-  body header.topline .row {
-    gap: 4px;
-  }
-  body header.topline :is(.icon, .signin, .cartPill) {
-    min-height: 37px;
-    padding: 7px 9px;
-    font-size: 13px;
-  }
-  body header.topline .icon {
-    width: 37px;
-    padding: 6px;
-  }
-  body header.topline .wordmark .brandType {
-    font-size: clamp(24px, 7.4vw, 34px);
-  }
   body .home .specials > div:last-child .row {
     gap: 8px;
   }
   body .home .specials .btn {
     padding-inline: 12px;
-  }
-}
-@media (max-width: 380px) {
-  body header.topline .row > .icon:not(.compact) {
-    width: 30px;
-    padding: 4px;
-  }
-  body header.topline :is(.signin, .cartPill) {
-    padding: 6px;
-    font-size: 12px;
-  }
-  body header.topline .cartPill span {
-    font-size: 11px;
   }
 }

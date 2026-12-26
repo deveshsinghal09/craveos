@@ -213,7 +213,6 @@ input[type="checkbox"] {
 .good {
   color: var(--green);
 }
-.bad,
 [role="alert"] {
   color: var(--danger);
 }
@@ -500,22 +499,6 @@ dialog::backdrop {
   .menuBar {
     gap: 6px;
   }
-}
-.orb {
-  display: grid;
-  place-items: center;
-  width: 74px;
-  height: 74px;
-  margin: 0 auto 24px;
-  background: radial-gradient(circle at 32% 25%, #fffcd0, #d1e030 36%, #278c68 92%);
-  color: #343c26;
-  border-radius: 50%;
-  animation: bob 5s ease-in-out infinite;
-  box-shadow: 0 14px 25px #278c682a;
-}
-.orb svg {
-  width: 35px;
-  height: 35px;
 }
 @keyframes bob {
   50% {
