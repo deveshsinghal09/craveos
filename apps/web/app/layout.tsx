@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/fraunces/full.css";
 
+import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import "./pantry.css";
 import "./store.css";

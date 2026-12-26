@@ -156,6 +156,7 @@ export const delivery = z.object({
   source: z.enum(["saved_address", "city_centroid"]),
 });
 export const quote = z.object({
+  origin: z.object({ lat: z.number(), lng: z.number() }).optional(),
   effectiveBudgetPaise: cap.nullable().optional(),
   cartVersion: version,
   restaurantId: z.string(),

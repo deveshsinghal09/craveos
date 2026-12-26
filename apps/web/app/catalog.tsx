@@ -1,4 +1,7 @@
 "use client";
+import { FoodMap, Directions, type Point } from "./map";
+import { Locate } from "./locate";
+import { savedAddress } from "@craveos/contracts";
 import { WeatherPicks } from "./weather-picks";
 import { menuPhotos, restaurantPhotos, menuLink, type MenuPhoto } from "./menu-photos";
 import { foodLabel } from "./kit";
@@ -23,8 +26,10 @@ import { api, notify, problem, RestaurantPhoto, illustration, useData, Wait, mon
 export function Venue({
   r,
   photo = menuPhotos(r.matches)[0],
+  distance = false,
 }: {
   r: Restaurant;
+  distance?: boolean;
   photo?: MenuPhoto | undefined;
 }) {
   return (
@@ -42,7 +47,8 @@ export function Venue({
           </strong>
         </div>
         <p className="muted my-1">
-          {r.city} · {r.eligibleDishCount} {r.eligibleDishCount === 1 ? "dish" : "dishes"} ·{" "}
+          {r.city} · {distance && r.distanceKm.toFixed(1) + " km · "}
+          {r.eligibleDishCount} {r.eligibleDishCount === 1 ? "dish" : "dishes"} ·{" "}
           {r.available ? "Open" : "Closed"}
         </p>
         <div className="between">
@@ -59,6 +65,20 @@ export function Venue({
 export function Explore() {
   const person = useProfile();
   const { meat, seafood } = useFoodDiscovery();
+  const [map, showMap] = useState(false);
+  const [position, locate] = useState<Point>();
+  const [addressId, choose] = useState("");
+  const [radius, within] = useState("");
+  const addresses = useData("addresses", (v) => savedAddress.array().parse(v)).value;
+  const selected = addresses?.find((a) => a.id === addressId);
+  const origin = selected ?? position;
+  function useOrigin(point?: Point, address = "") {
+    locate(point);
+    choose(address);
+    within("");
+    go(1);
+    order(point || address ? "distance" : "rating");
+  }
   const memory = useData("memory", tasteMemory.parse).value;
   const [search, setSearch] = useState(""),
     [filters, setFilters] = useState<Record<string, string>>({});
@@ -82,7 +102,14 @@ export function Explore() {
     [open, toggle] = useState(false);
   const params = new URLSearchParams({
     page: String(page),
-    limit: "12",
+    limit: map ? "50" : "12",
+    ...(origin
+      ? {
+          lat: String(origin.lat),
+          lng: String(origin.lng),
+          ...(radius ? { maxDistanceKm: radius } : {}),
+        }
+      : {}),
     ...Object.fromEntries(Object.entries(filters).filter(([, v]) => !!v)),
     sort,
     availability: open ? "open" : "all",
@@ -245,6 +272,7 @@ export function Explore() {
           aria-label="City"
           value={town}
           onChange={(e) => {
+            if (addressId) useOrigin();
             setTown(e.target.value);
             go(1);
           }}
@@ -277,6 +305,7 @@ export function Explore() {
             go(1);
           }}
         >
+          {origin && <option value="distance">Nearest first</option>}
           <option value="rating">Top rated</option>
           <option value="eta">Fastest first</option>
           <option value="price">Lowest price</option>
@@ -292,6 +321,59 @@ export function Explore() {
           Open now
         </button>
       </div>
+      <div className="mapTools">
+        <button
+          className="chip"
+          aria-pressed={map}
+          onClick={() => {
+            showMap(!map);
+            go(1);
+          }}
+        >
+          {map ? "Hide map" : "Show map"}
+        </button>
+        <Locate onPoint={(p) => useOrigin(p)} />
+        {person && addresses?.length ? (
+          <select
+            aria-label="Distance from saved address"
+            value={addressId}
+            onChange={(e) => {
+              const a = addresses.find((a) => a.id === e.target.value);
+              if (a) setTown(a.city);
+              useOrigin(undefined, e.target.value);
+            }}
+          >
+            <option value="">Saved addresses</option>
+            {addresses.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.label} · {a.city}
+              </option>
+            ))}
+          </select>
+        ) : null}
+        {origin && (
+          <>
+            <select
+              aria-label="Nearby radius"
+              value={radius}
+              onChange={(e) => {
+                within(e.target.value);
+                go(1);
+              }}
+            >
+              <option value="">Any distance</option>
+              {[2, 5, 10, 20].map((n) => (
+                <option key={n} value={n}>
+                  Within {n} km
+                </option>
+              ))}
+            </select>
+            <button className="chip" onClick={() => useOrigin()}>
+              Clear location
+            </button>
+          </>
+        )}
+      </div>
       {weatherCity ? (
         <WeatherPicks
           key={weatherCity + params.toString()}
@@ -305,8 +387,13 @@ export function Explore() {
         </label>
       )}
       <p className="hint">
-        <a href="/food/menu/credits.html">Photo credits</a> · {illustration} Delivery estimates are
-        for the city centre. {!person && "Sign in to use your preferences."}
+        <a href="/food/menu/credits.html">Photo credits</a> · {illustration}{" "}
+        {origin
+          ? "Straight-line distances and estimated times from " +
+            (selected?.label ?? "your location") +
+            "."
+          : "Delivery estimates are for the city centre."}{" "}
+        {!person && "Sign in to use your preferences."}
       </p>
       {!value ? (
         <Wait error={error} />
@@ -317,12 +404,21 @@ export function Explore() {
               ? value.total + (value.total === 1 ? " match" : " matches")
               : "No results. Try another dish or change your filters."}
           </p>
+          {map && !!value.items.length && (
+            <div>
+              <FoodMap venues={value.items} location={origin} />
+              <small>
+                {origin ? "Green dot · Your location · " : ""}Showing {value.items.length} of{" "}
+                {value.total} restaurants · Catalogue locations
+              </small>
+            </div>
+          )}
           <div className="tiles">
             {restaurantPhotos(value.items).map(({ r, photo }) => (
-              <Venue photo={photo} r={r} key={r.id} />
+              <Venue distance={!!origin} photo={photo} r={r} key={r.id} />
             ))}
           </div>
-          {(value.total > 12 || page > 1) && (
+          {(value.total > value.limit || page > 1) && (
             <div className="between">
               <button className="btn" disabled={page === 1} onClick={() => go(page - 1)}>
                 Previous
@@ -330,7 +426,7 @@ export function Explore() {
               Page {page}
               <button
                 className="btn"
-                disabled={value.total <= page * 12}
+                disabled={value.total <= page * value.limit}
                 onClick={() => go(page + 1)}
               >
                 Next
@@ -399,6 +495,7 @@ export function Menu({ id, town, dish }: { id: string; town: string; dish?: stri
   );
   const [busy, set] = useState(false),
     [failure, fail] = useState("");
+  const [added, addedCart] = useState(false);
   async function add(dishId: string) {
     set(true);
     fail("");
@@ -422,6 +519,7 @@ export function Menu({ id, town, dish }: { id: string; town: string; dish?: stri
           replaceCart,
         }),
       );
+      addedCart(true);
       notify("Added · Cart total " + money(cart.totalPaise));
     } catch (e) {
       fail(problem(e));
@@ -446,6 +544,17 @@ export function Menu({ id, town, dish }: { id: string; town: string; dish?: stri
           Cart <ArrowUpRight size={17} />
         </Link>
       </Title>
+      {r && (
+        <div className="mapTools">
+          <Directions point={r} />
+          {r.available && (
+            <Link className="chip" href={"/together?restaurant=" + encodeURIComponent(r.id)}>
+              Order together
+            </Link>
+          )}
+          <small>Catalogue location · Verify before travelling</small>
+        </div>
+      )}
       <div className="menuBar row">
         <input
           type="search"
@@ -505,6 +614,14 @@ export function Menu({ id, town, dish }: { id: string; town: string; dish?: stri
         </div>
       ) : (
         <p>No dishes found. Try another search or category.</p>
+      )}
+      {added && (
+        <div className="checkoutBar">
+          <Link href="/cart">View cart</Link>
+          <Link className="btn primary" href="/genie/checkout">
+            Checkout ↗
+          </Link>
+        </div>
       )}
     </main>
   );

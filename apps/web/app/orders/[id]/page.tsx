@@ -5,6 +5,7 @@ import { useLive } from "../../live";
 import { useState } from "react";
 import { eventsView, orderView, cartView } from "@craveos/contracts";
 import { useData, Wait, money, api, notify, problem } from "../../kit";
+import { DeliveryMap } from "../../map";
 import { Visual } from "../../visual";
 import { Title } from "../../shell";
 export default function Track() {
@@ -77,14 +78,27 @@ export default function Track() {
         </div>
         {state !== "CANCELLED" && (
           <>
-            <div className="deliveryArt">
-              <Visual
-                kind="city"
-                step={["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"].indexOf(
-                  state,
-                )}
+            {o.snapshot?.origin ? (
+              <DeliveryMap
+                snapshot={o.snapshot}
+                state={state}
+                start={o.createdAt}
+                rate={t.simulationRate}
               />
-            </div>
+            ) : (
+              <div className="deliveryArt">
+                <Visual
+                  kind="city"
+                  step={[
+                    "PLACED",
+                    "ACCEPTED",
+                    "PREPARING",
+                    "OUT_FOR_DELIVERY",
+                    "DELIVERED",
+                  ].indexOf(state)}
+                />
+              </div>
+            )}
             <p className="hint">
               {o.snapshot &&
                 state !== "DELIVERED" &&

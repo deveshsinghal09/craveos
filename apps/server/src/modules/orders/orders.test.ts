@@ -43,6 +43,7 @@ dbTest(
       expect((await confirm(token)).json().error.code).toBe("STALE_CART");
       const quote = (await preview()).json();
       expect(quote).toMatchObject({
+        origin: { lat: 13.04221, lng: 77.61355 },
         totalPaise: 62900,
         prepMinutes: 30,
         travelMinutes: 0,

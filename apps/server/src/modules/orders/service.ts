@@ -63,6 +63,7 @@ async function price(
     cartVersion: row.version,
     effectiveBudgetPaise: ceiling(p, row.budget_paise),
     restaurantId: r.id,
+    origin: { lat: r.lat, lng: r.lng },
     totalPaise,
     delivery,
     prepMinutes,

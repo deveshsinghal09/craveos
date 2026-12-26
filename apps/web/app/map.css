@@ -1,0 +1,101 @@
+.craveMapBox {
+  min-width: 0;
+  max-width: 100%;
+}
+.craveMap {
+  isolation: isolate;
+  height: clamp(280px, 46vh, 470px);
+  background: var(--soft);
+  border: var(--rule);
+  border-radius: 18px;
+  overflow: hidden;
+  color: #111713;
+  font-family: inherit;
+}
+.craveMap .leaflet-tile {
+  max-width: none;
+  max-height: none;
+}
+.craveMap .cravePin {
+  border-radius: 50%;
+  background: #d9fa78;
+  color: #111713;
+  border: 2px solid #111713;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 8px #11171333;
+  font-size: 14px;
+  font-weight: 800;
+}
+.craveMap .cravePin.closed {
+  background: #f6f5ee;
+}
+.craveMap .cravePin.end {
+  background: #278c68;
+  color: white;
+}
+.craveMap .cravePin.rider {
+  background: #e6a23c;
+}
+.craveMap .mapVenue {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 8px;
+  font: 14px/1.4 var(--mono);
+}
+.mapVenue strong,
+.mapVenue span {
+  grid-column: 1/-1;
+}
+.mapVenue strong {
+  font-size: 18px;
+}
+.craveMap .mapVenue a {
+  color: #18533c;
+  text-decoration: underline;
+}
+.craveMap .leaflet-control-attribution {
+  font-size: 11px;
+  color: #111713;
+}
+.craveMap .leaflet-control-attribution a {
+  color: #18533c;
+}
+.mapTools {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.mapTools select,
+.addressEntry select,
+.addressEntry input {
+  max-width: 100%;
+  min-width: 0;
+}
+.mapTools .chip[aria-pressed="true"] {
+  background: #d9fa78;
+  color: #111713;
+}
+.addressEntry {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.addressEntry .craveMap {
+  height: 265px;
+}
+.checkoutBar {
+  position: sticky;
+  bottom: 10px;
+  z-index: 3;
+  background: var(--card);
+  border: var(--rule);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
