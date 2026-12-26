@@ -19,7 +19,6 @@ export const browse = [
 export const resources = [
   ["/shield", "Crave Shield"],
   ["/settings", "Preferences"],
-  ["/story", "Our food story"],
 ] as const;
 const picks = ["South Indian", "Chinese", "Street Food", "Healthy", "Desserts"];
 export function Brand() {
@@ -277,15 +276,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       <div
         id="content"
         tabIndex={-1}
-        className={
-          path === "/"
-            ? ""
-            : path === "/genie"
-              ? "chatspace"
-              : path === "/story"
-                ? "story-page"
-                : "canvas"
-        }
+        className={path === "/" ? "" : path === "/genie" ? "chatspace" : "canvas"}
       >
         {children}
       </div>

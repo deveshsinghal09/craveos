@@ -31,11 +31,6 @@ export default {
     )
       ? "1"
       : "0",
-    NEXT_PUBLIC_EMBER: ["a105.webp", "b105.webp", "c82.webp", "plate.webp"].every((file) =>
-      existsSync(new URL("./public/ember/" + file, import.meta.url)),
-    )
-      ? "1"
-      : "0",
   },
   async headers() {
     return [

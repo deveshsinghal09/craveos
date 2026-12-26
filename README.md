@@ -123,12 +123,6 @@ Visit [Crave Together](http://localhost:3000/together). Choose Host a meal or Jo
 
 For the local animation, place the cleaned GIF and open-frame still at `apps/web/public/food/tiffin.gif` and `apps/web/public/food/tiffin-open.jpg` before building. Both stay out of version control. Without them, the group page uses the illustrated hamper and retains the same ordering controls.
 
-### Optional local burger film
-
-For the Ember & Bun illustration, run `node tools/ember.mjs` from the repository root with Node, curl and FFmpeg with libwebp installed. Restart the web dev server or rebuild the web app afterwards. The script downloads the supplied clips, two stills and fonts to the ignored `apps/web/public/ember` directory. It extracts 295 WebP frames. Without the prepared media the build selects the original paneer story. Check rights to the supplied films and stills before any public use.
-
-Visit [the food story](http://localhost:3000/story). Scroll or use the three stage buttons to move between the drop, labelled layers and line-up. Reduced motion skips the timed intro. The six burgers are illustrative. The menu link opens a live catalogue search, and the chat icon opens Genie. Neither places an order.
-
 ### Google and email sign-in
 
 The password form remains available for existing accounts. [Configure Supabase Auth](docs/SUPABASE.md) to enable Google sign-in and passwordless email for Gmail or other addresses. Use the same method on return visits. Local password profiles are separate.

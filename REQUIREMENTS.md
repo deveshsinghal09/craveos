@@ -183,3 +183,5 @@ Frontend paths are under apps/web/app. Browser test paths are under tests/e2e.
 - Customer copy, first-use preferences and navigation cleanup — apps/web/app/{shell,kit,catalog,basket,store}.tsx, account, settings, orders, genie, together and apps/server/src/modules/agent/engine.ts. Verify with chat.test.ts and the account, approval, story and customer Playwright suites. Removed legacy CSS and unused dependencies are covered by lint, type checking, production build and desktop/mobile browser checks.
 
 Homepage motion and labels — apps/web/app/store.tsx and store.css, verified by tests/e2e/store.spec.ts.
+
+Retired food story — apps/web/app/shell.tsx and tests/e2e/{story,customer}.spec.ts verify route removal, navigation and homepage discovery.

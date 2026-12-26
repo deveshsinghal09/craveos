@@ -107,3 +107,5 @@ Keep developer destinations out of shared navigation, both footers and the food 
 Keep diet and allergen codes in request values and use foodLabel for customer text. Show spending summaries and favourite selectors only when the corresponding data exists. The three authentication entry routes reuse the account component. Keep login callbacks and onboarding links intact. The public food files include dynamically selected fallbacks and story images. Check courses.ts, store.tsx, kit.tsx, scene.tsx and browser tests before pruning them. Active fonts are DM Sans and Fraunces. Internal tools require a private deployment with restricted access. The environment switch controls availability and does not authenticate administrators.
 
 Home motion follows device reduced-motion preferences without a floating toggle. Keep simulation disclosures in the ordering flow.
+
+The /story route is retired. Category discovery and the draggable plate live on the homepage. Keep them independent of the old Ember film.

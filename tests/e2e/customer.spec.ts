@@ -1,11 +1,13 @@
 import { expect, test } from "@playwright/test";
 
 test("customer navigation stays in the food and account experience", async ({ page }) => {
-  for (const path of ["/", "/story", "/login", "/signup", "/shield"]) {
+  for (const path of ["/", "/login", "/signup", "/shield"]) {
     await page.goto(path);
     await expect(page.locator("main h1").first()).toBeVisible();
     await expect(
-      page.locator('a[href="/connect"], a[href="/evaluations"], a[href*="github.com"]'),
+      page.locator(
+        'a[href="/story"], a[href="/connect"], a[href="/evaluations"], a[href*="github.com"]',
+      ),
     ).toHaveCount(0);
   }
 });

@@ -1099,8 +1099,7 @@ html:has(dialog[open]) {
 
 /* Shared type and paper across accounts, menus, Genie and checkout. */
 #content.canvas,
-#content.chatspace,
-#content.story-page {
+#content.chatspace {
   margin-top: 60px;
 }
 body .canvas {
