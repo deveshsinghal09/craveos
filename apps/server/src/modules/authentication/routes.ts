@@ -44,7 +44,8 @@ export function authRoutes(app: FastifyInstance, pool: Pool, secure: boolean, or
       "/api/auth/code",
       { config: { rateLimit: { max: 5, timeWindow: 60000 } } },
       async (req, reply) => {
-        await auth.send(req.body);
+        const verifier = await auth.send(req.body);
+        if (verifier) reply.setCookie(pkce, verifier, { ...cookie, sameSite: "lax", maxAge: 600 });
         return reply.code(204).send();
       },
     );

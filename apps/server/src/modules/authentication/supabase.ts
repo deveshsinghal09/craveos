@@ -64,13 +64,23 @@ export function provider(origin: string) {
     async send(input: unknown) {
       const target = destination.parse(input);
       check(target);
+      if ("email" in target) {
+        const verifier = secret();
+        await post("/otp?redirect_to=" + encodeURIComponent(origin + "/login"), {
+          ...target,
+          create_user: true,
+          code_challenge: digest(verifier).toString("base64url"),
+          code_challenge_method: "s256",
+        });
+        return verifier;
+      }
       await post("/otp", { ...target, create_user: true });
     },
     async verify(input: unknown, verifier?: string) {
       const data = proof.parse(input);
       let response: Response;
       if ("code" in data) {
-        if (!methods.google || !verifier) throw failure(401);
+        if ((!methods.google && !methods.email) || !verifier) throw failure(401);
         response = await post("/token?grant_type=pkce", {
           auth_code: data.code,
           code_verifier: verifier,

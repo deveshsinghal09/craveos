@@ -167,3 +167,9 @@ Verified automatic advance from the burger through the full turn to the group sl
 Added Google PKCE, SMS and email code flows, a single-use profile setup step, provider-specific identities and the responsive account forms. Local migration 012 applied. Existing password login remains available. The first four Chrome checks failed because the password visibility control also matched the input locator. Switched to visible button text and reran successfully.
 
 Lint, types and production build passed. Five backend tests passed with isolated PostgreSQL, including stubbed provider checks. Four Chrome password tests passed on desktop and mobile in 13 seconds. Inspected provider controls using a configuration fixture at 1440 and 390px. No project was configured. Live OAuth, email and SMS remain unverified and disabled. See docs/SUPABASE.md.
+
+## Connected Supabase email
+
+The hosted Auth settings endpoint returned HTTP 200 with email and signup enabled and Google and phone disabled. The local API matches these settings. Added same-browser PKCE links alongside email codes. No email was sent. External SMTP, actual inbox delivery and completed provider sign-in remain unverified. The connector lacks provider configuration and the dashboard browser failed to start.
+
+Lint, types, production build, six isolated backend checks including stubbed provider responses and four desktop/mobile password checks passed. Chrome displayed the email form and rejected a callback missing its browser verifier. Project settings remain in the ignored local environment.

@@ -109,7 +109,7 @@ export default function Account() {
       }
       setMessage(
         code === "cancelled"
-          ? "Google sign-in was cancelled. Please try again."
+          ? "Sign-in was interrupted. Please try again."
           : code === "401" && (mode !== "password" || (path === "/login" && initializing))
             ? "Verification failed or expired. Start again or request another code."
             : code === "503"
@@ -197,7 +197,9 @@ export default function Account() {
             : mode === "setup"
               ? "Finish your profile"
               : target
-                ? "Check your code"
+                ? mode === "email"
+                  ? "Check your inbox"
+                  : "Check your code"
                 : signup
                   ? "Create account"
                   : "Sign in"}
@@ -216,7 +218,9 @@ export default function Account() {
             {mode === "setup"
               ? "Choose your city and diet before you order."
               : target
-                ? "Enter the code sent to " + ("phone" in target ? target.phone : target.email)
+                ? "phone" in target
+                  ? "Enter the code sent to " + target.phone
+                  : "Open the link in this browser within 10 minutes. If the email contains a code, enter it below."
                 : external
                   ? "Use the same sign-in method each time to find your saved orders."
                   : signup
@@ -262,7 +266,7 @@ export default function Account() {
                 }}
               >
                 <Mail size={18} />
-                Email code
+                Email sign-in
               </button>
             )}
             {mode !== "password" && (
@@ -335,7 +339,13 @@ export default function Account() {
               </label>
             )}
             <Button disabled={busy}>
-              {mode === "setup" ? "Save profile" : target ? "Verify code" : "Send code"}
+              {mode === "setup"
+                ? "Save profile"
+                : target
+                  ? "Verify code"
+                  : mode === "email"
+                    ? "Send sign-in email"
+                    : "Send code"}
             </Button>
             <button
               type="button"

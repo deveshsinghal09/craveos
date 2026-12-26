@@ -394,6 +394,12 @@ function Footer() {
 export default function Store() {
   const [playing, play] = useState(false);
   useEffect(() => {
+    // Supabase can return to its configured site root instead of /login.
+    const code = new URLSearchParams(location.search).get("code");
+    if (code) {
+      location.replace("/login?code=" + encodeURIComponent(code));
+      return;
+    }
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => play(!media.matches);
     update();

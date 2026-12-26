@@ -96,4 +96,4 @@ The second featured meal uses the supplied 6-second plate film after the burger.
 
 ## Supabase sign-in
 
-The API exchanges PKCE and OTP proofs directly with the configured Supabase project. Only the local session reaches the browser. New identities need a short-lived profile ticket and explicit city and diet selection. Never merge a verified identity into an existing password profile by email. See docs/SUPABASE.md. Real provider configuration and live verification remain pending.
+The API exchanges PKCE and OTP proofs directly with the configured Supabase project. Only the local session reaches the browser. New identities need a short-lived profile ticket and explicit city and diet selection. Never merge a verified identity into an existing password profile by email. See docs/SUPABASE.md. The local API uses the existing hosted CraveOS project for email. Google and phone are disabled upstream. Email delivery and live consent remain unverified. Keep the ignored environment file private.

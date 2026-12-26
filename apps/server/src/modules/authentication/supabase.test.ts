@@ -24,14 +24,12 @@ it("requires a browser verifier and generates a fresh Google PKCE challenge", as
 });
 it("rejects unconfirmed phones and client-supplied identities", async () => {
   const auth = configure();
-  const fetcher = vi
-    .fn()
-    .mockResolvedValue(
-      Response.json({
-        access_token: "test",
-        user: { id: randomUUID(), email_confirmed_at: "confirmed" },
-      }),
-    );
+  const fetcher = vi.fn().mockResolvedValue(
+    Response.json({
+      access_token: "test",
+      user: { id: randomUUID(), email_confirmed_at: "confirmed" },
+    }),
+  );
   vi.stubGlobal("fetch", fetcher);
   const attempt = { destination: { phone: "+919000000000" }, token: "123456" };
   await expect(auth.verify({ ...attempt, userId: randomUUID() })).rejects.toThrow();
@@ -86,3 +84,24 @@ it.runIf(process.env.TEST_DATABASE_URL)(
     }
   },
 );
+
+it("binds email links to the originating browser without enabling Google", async () => {
+  configure();
+  vi.stubEnv("SUPABASE_GOOGLE", "false");
+  const auth = provider("https://app.example")!;
+  const id = randomUUID();
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({}))
+    .mockResolvedValueOnce(
+      Response.json({ access_token: "test", user: { id, email_confirmed_at: "confirmed" } }),
+    );
+  vi.stubGlobal("fetch", fetcher);
+  const verifier = await auth.send({ email: "diner@example.org" });
+  expect(verifier).toBeTruthy();
+  expect(fetcher.mock.calls[0]?.[1].body).not.toContain(verifier);
+  expect(() => auth.google()).toThrow();
+  await expect(auth.verify({ code: "test" }, verifier)).resolves.toBe(
+    "https://example.supabase.co/" + id,
+  );
+});
