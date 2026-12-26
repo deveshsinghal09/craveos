@@ -65,12 +65,19 @@ function Hero({ playing }: { playing: boolean }) {
   useEffect(() => {
     const el = ref.current;
     if (!el || !playing) return;
+    let active = true;
     const obs = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) void el.play().catch(() => fail(true));
+      if (!active) return;
+      if (entry?.isIntersecting)
+        void el.play().catch((error: unknown) => {
+          // A quick pause or scroll can interrupt play while the video is buffering.
+          if (active && !(error instanceof DOMException && error.name === "AbortError")) fail(true);
+        });
       else el.pause();
     });
     obs.observe(el);
     return () => {
+      active = false;
       obs.disconnect();
       el.pause();
     };
@@ -83,7 +90,7 @@ function Hero({ playing }: { playing: boolean }) {
           playsInline
           loop
           preload="metadata"
-          poster="/food/dosa.jpg"
+          poster={process.env.NEXT_PUBLIC_FOOD_POSTER}
           ref={ref}
           src="/food/craveos.mp4"
           onError={() => fail(true)}

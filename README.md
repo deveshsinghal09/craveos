@@ -98,7 +98,7 @@ See [the evaluation guide](docs/EVALUATION.md) for the disposable database, loca
 
 Open [CraveOS](http://localhost:3000) and choose Explore to search the restaurant catalogue or Genie for guided ordering. The header cart opens the signed-in basket. Review checkout shows the current total and asks for explicit approval before a simulated order. Group orders have their own host review. Use the menu for order history, Crave Shield, MCP setup, evaluations and settings.
 
-The hero cycles illustrative food photographs with a pause control. For optional original video footage see [the Google Flow brief](docs/FLOW_PROMPTS.md). The typography defaults to the bundled Fraunces family and a system monospace face if the local reference fonts are absent. The supplied reference fonts are excluded from version control. Do not redistribute them without rights.
+The local hero loops a silent masala dosa clip with a pause control. Builds without the clip cycle illustrative food photographs. For media paths and framing see [the Google Flow brief](docs/FLOW_PROMPTS.md). The typography defaults to the bundled Fraunces family and a system monospace face if the local reference fonts are absent. The supplied reference fonts are excluded from version control. Do not redistribute them without rights.
 
 ### Optional local burger film
 

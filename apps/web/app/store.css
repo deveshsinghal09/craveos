@@ -1060,6 +1060,10 @@ html:has(dialog[open]) {
   .g-top .g-cart {
     font-size: 14px;
   }
+  .g-hero > video {
+    /* Keep the sambar and the rising steam in the portrait crop. */
+    object-position: 65% center;
+  }
   .g-hero .food-reel img {
     object-position: 54% 50%;
   }

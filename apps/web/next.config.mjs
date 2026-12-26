@@ -3,6 +3,11 @@ import process from "node:process";
 import { existsSync } from "node:fs";
 export default {
   env: {
+    NEXT_PUBLIC_FOOD_POSTER: existsSync(
+      new URL("./public/food/craveos-poster.jpg", import.meta.url),
+    )
+      ? "/food/craveos-poster.jpg"
+      : "/food/dosa.jpg",
     NEXT_PUBLIC_FOOD_FILM: existsSync(new URL("./public/food/craveos.mp4", import.meta.url))
       ? "1"
       : "0",

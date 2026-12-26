@@ -137,3 +137,9 @@ Chrome screenshots covered desktop and mobile pages. An initial overlapping scre
 Chrome captures with CSS animation disabled revealed that the first food photograph had zero base opacity. It now stays visible when CSS animations are unavailable. Added a regression for that mode. The final production build, lint and type checks passed. Chrome passed 33 tests in 57 seconds, skipping the duplicate tablet run. Reviewed the latest desktop, tablet and mobile hero screenshots, navigation, drawer, theme and signed-out flows.
 
 The first full Vitest run passed 127 of 128. The Genie cancellation test received a closed cancellation window after placing an order on a fixed test clock. The running preview shared that test database and sweeps all due orders using wall time. Moved Vitest to a separate local database and reran the same suite. All 128 tests across 30 files passed in 71.32 seconds with a 30 second test timeout. No lifecycle rule or assertion changed. Keep the database separation documented in README.md.
+
+## Local dosa film
+
+Integrated the supplied eight-second 1920 x 1080, 24 fps MP4 into the homepage. The local web copy uses a feathered patch of adjacent wood grain over the visible lower-right mark, preserves all 192 frames, omits audio and has a matching first-frame poster. Source download untouched. Both edited assets are local and ignored by Git. Desktop uses centre framing and smaller screens favour the sambar and steam. Interrupted playback no longer switches to the photo fallback on a quick pause.
+
+Production build, formatting, lint and type checks passed. All eight storefront tests passed in Chrome across desktop and mobile, including reduced motion, muted looping playback, pausing on scroll and resuming on return. Inspected rendered 1440 x 900 and 390 x 844 views and sampled the edited region once per second. No backend changes, push or deployment.

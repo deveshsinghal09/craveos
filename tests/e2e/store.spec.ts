@@ -64,6 +64,35 @@ test("food hero keeps a visible poster without CSS animation", async ({ page }) 
     await poster.evaluate((image: HTMLImageElement) => image.decode());
     await expect(poster).toHaveCSS("opacity", "1");
   } else {
-    await expect(page.locator(".g-hero video")).toHaveAttribute("poster", "/food/dosa.jpg");
+    await expect(page.locator(".g-hero video")).toHaveAttribute(
+      "poster",
+      /^\/food\/(craveos-poster|dosa)\.jpg$/,
+    );
   }
+});
+
+test("local food film plays silently, pauses offscreen and respects motion controls", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const film = page.locator(".g-hero video");
+  test.skip(!(await film.count()) && !process.env.TEST_FOOD_FILM, "Optional local film absent");
+  const state = () =>
+    film.evaluate((el: HTMLVideoElement) => ({
+      paused: el.paused,
+      muted: el.muted,
+      loop: el.loop,
+      time: el.currentTime,
+    }));
+  await expect(film).toHaveAttribute("src", "/food/craveos.mp4");
+  await expect.poll(state).toMatchObject({ paused: true, muted: true, loop: true, time: 0 });
+  await page.getByRole("button", { name: "Play animations" }).click();
+  await expect.poll(async () => (await state()).time).toBeGreaterThan(0.2);
+  await page.locator(".g-story").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+  await expect.poll(async () => (await state()).paused).toBe(true);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect.poll(async () => (await state()).paused).toBe(false);
+  await page.getByRole("button", { name: "Pause animations" }).click();
+  await expect.poll(async () => (await state()).paused).toBe(true);
 });
