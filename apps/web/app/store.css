@@ -584,21 +584,40 @@ body .shop-drawer dialog {
 }
 .g-links,
 .g-picks {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: 36px;
-  gap: 18px;
+  margin-top: 24px;
 }
-.g-picks {
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vw, 24px);
+}
+.menu-grid a {
+  text-align: center;
+  line-height: 1.25;
+}
+.menu-grid img,
+.menu-grid img.food {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.4;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 9px;
+}
+.menu-meat {
+  margin-top: 24px;
+}
+.menu-meat .menu-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.g-picks strong {
+  display: block;
+  margin-bottom: 12px;
+}
+.g-picks .menu-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   font-size: 13px;
-  text-align: center;
-}
-.g-picks img {
-  aspect-ratio: 1;
-  object-fit: cover;
-  margin-bottom: 10px;
-  border-radius: 12px;
 }
 .g-empty {
   display: grid;
@@ -629,7 +648,10 @@ body .shop-drawer dialog {
     top: 60px;
     left: 0;
     width: 100%;
-    padding: 56px var(--pad) 76px;
+    padding: 32px var(--pad);
+    max-height: calc(100dvh - 60px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     display: grid;
     grid-template-columns: 16% 29% 55%;
     background: var(--lime);
@@ -650,23 +672,11 @@ body .shop-drawer dialog {
   #g-aisles a + a {
     margin-top: 28px;
   }
-  #g-aisles .g-five a {
+  #g-aisles .menu-grid a {
     margin: 0;
     text-align: center;
     font-weight: 500;
     width: 100%;
-  }
-  .g-five {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 1.8vw;
-  }
-  .g-five img {
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: 12px;
-    margin-bottom: 18px;
   }
 }
 @media (max-width: 1023px) {

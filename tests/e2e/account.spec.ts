@@ -13,6 +13,7 @@ test("registers, saves preferences and signs out", async ({ page }) => {
   await page.goto("/explore");
   await expect(page.locator(".categoryRail").getByText("Paneer")).toBeVisible();
   await expect(page.locator(".categoryRail")).not.toContainText(/Chicken|Mutton|Seafood/);
+  await expect(page.locator(".menu-meat")).toHaveCount(0);
   await page.goto("/settings");
   await expect(page.getByLabel("Preferred cuisine")).toBeVisible();
   await expect(page.getByLabel("Usual dish")).toHaveCount(0);
@@ -74,6 +75,7 @@ test("homepage login rejects wrong passwords, restores a session and signs out",
   await page.goto("/");
   await expect(page.locator(".g-recipes").getByText("Chicken", { exact: true })).toBeVisible();
   await expect(page.locator(".flavours")).not.toContainText("Seafood");
+  await expect(page.locator(".menu-meat")).not.toContainText("Seafood");
   await page.getByRole("link", { name: "Account", exact: true }).click();
   await logout.click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();

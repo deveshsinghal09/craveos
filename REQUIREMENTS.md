@@ -201,3 +201,5 @@ Chicken video features — apps/web/app/store.tsx, store.css and apps/web/next.c
 Automatic hero rotation — apps/web/app/store.tsx and store.css, tests/e2e/store.spec.ts checks both hero and featured sequences.
 
 Dosa opening, chicken discovery and enlarged group film — apps/web/app/{store.tsx,store.css,courses.ts,discovery.tsx,visual.tsx,scene.tsx}. See tests/e2e/store.spec.ts and story.spec.ts.
+
+Non-veg menu shortcuts — apps/web/app/shell.tsx and store.css. tests/e2e/store.spec.ts and account.spec.ts cover navigation and preferences.

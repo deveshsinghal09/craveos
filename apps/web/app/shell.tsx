@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
+import { chickenCourses } from "./courses";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Moon, Sun, Menu, Search, UserRound, ArrowRight } from "lucide-react";
@@ -20,15 +22,45 @@ export const resources = [
   ["/shield", "Crave Shield"],
   ["/settings", "Preferences"],
 ] as const;
-function usePicks() {
+const picks = ["South Indian", "Chinese", "Street Food", "Healthy", "Desserts"];
+function MenuPicks() {
   const { meat, seafood } = useFoodDiscovery();
-  return [
-    "South Indian",
-    meat ? "Chicken" : "Street Food",
-    "Chinese",
-    seafood ? "Seafood" : "Healthy",
-    "Desserts",
-  ];
+  return (
+    <>
+      <strong>Browse the menu</strong>
+      <div className="menu-grid">
+        {picks.map((label) => (
+          <a key={label} href={"/explore?q=" + encodeURIComponent(label)}>
+            <Food name={label} />
+            {label}
+          </a>
+        ))}
+      </div>
+      {meat && (
+        <div className="menu-meat">
+          <strong>Non-veg</strong>
+          <div className="menu-grid">
+            {chickenCourses.map(({ name, q, photo }) => (
+              <a key={name} href={"/explore?q=" + encodeURIComponent(q)}>
+                <Image unoptimized src={"/food/" + photo} alt="" width={180} height={110} />
+                {name === "Chicken tikka" ? "Tikka & more chicken" : name}
+              </a>
+            ))}
+            <a href="/explore?q=Mutton%20Biryani">
+              <Food name="Mutton Biryani" />
+              Mutton biryani
+            </a>
+            {seafood && (
+              <a href="/explore?q=Seafood">
+                <Food name="Seafood" />
+                Seafood
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
 }
 export function Brand() {
   return (
@@ -58,7 +90,6 @@ function MenuLinks({ group }: { group: readonly (readonly [string, string])[] })
   );
 }
 function Browse() {
-  const picks = usePicks();
   const [open, show] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   return (
@@ -99,15 +130,7 @@ function Browse() {
           <MenuLinks group={resources} />
         </div>
         <div>
-          <strong>Browse the menu</strong>
-          <div className="g-five">
-            {picks.map((label) => (
-              <a key={label} href={"/explore?q=" + encodeURIComponent(label)}>
-                <Food name={label} />
-                {label}
-              </a>
-            ))}
-          </div>
+          <MenuPicks />
         </div>
       </div>
     </div>
@@ -122,7 +145,7 @@ function Count({ version }: { version: number }) {
   return <>{value ? "[" + value.items.reduce((n, i) => n + i.quantity, 0) + "]" : "[…]"}</>;
 }
 function Navigation({ path }: { path: string }) {
-  const picks = usePicks();
+  const { meat, seafood } = useFoodDiscovery();
   const [scrolled, set] = useState(false),
     [panel, open] = useState<"Search" | "Your cart" | "Navigation" | null>(null),
     [version, update] = useState(0);
@@ -206,12 +229,7 @@ function Navigation({ path }: { path: string }) {
                   <MenuLinks group={resources} />
                 </div>
                 <div className="g-picks">
-                  {picks.slice(0, 3).map((name) => (
-                    <a href={"/explore?q=" + encodeURIComponent(name)} key={name}>
-                      <Food name={name} />
-                      {name}
-                    </a>
-                  ))}
+                  <MenuPicks />
                 </div>
               </>
             ) : panel === "Search" ? (
@@ -232,7 +250,11 @@ function Navigation({ path }: { path: string }) {
                   </button>
                 </form>
                 <div className="g-links">
-                  {picks.map((name) => (
+                  {[
+                    ...picks,
+                    ...(meat ? ["Chicken", "Chicken Biryani", "Mutton Biryani"] : []),
+                    ...(seafood ? ["Seafood"] : []),
+                  ].map((name) => (
                     <a href={"/explore?q=" + encodeURIComponent(name)} key={name}>
                       {name}
                     </a>

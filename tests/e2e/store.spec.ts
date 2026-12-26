@@ -311,3 +311,25 @@ test("chicken specials, cuisines and flavour wheel open catalogue searches", asy
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
+
+test("Browse the menu shows non-veg searches on desktop and mobile", async ({ page }) => {
+  await page.goto("/");
+  const mobile = page.getByRole("button", { name: "Open navigation" });
+  if (await mobile.isVisible()) await mobile.click();
+  else await page.getByRole("button", { name: "Explore", exact: true }).click();
+  const section = page.locator(".menu-meat:visible");
+  await expect(section.getByText("Non-veg", { exact: true })).toBeVisible();
+  for (const [label, term] of [
+    ["Chicken biryani", "Chicken Biryani"],
+    ["Tikka & more chicken", "Chicken"],
+    ["Mutton biryani", "Mutton Biryani"],
+    ["Seafood", "Seafood"],
+  ] as const) {
+    await expect(section.getByRole("link", { name: label })).toHaveAttribute(
+      "href",
+      "/explore?q=" + encodeURIComponent(term),
+    );
+  }
+  await section.getByRole("link", { name: "Chicken biryani" }).click();
+  await expect(page.getByRole("searchbox", { name: "Search menu" })).toHaveValue("Chicken Biryani");
+});
