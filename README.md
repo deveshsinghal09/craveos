@@ -4,9 +4,38 @@
 
 Safety-first conversational food commerce platform with universal MCP connectivity, deterministic ordering guardrails and real-time collaboration.
 
-Use the [commerce API](docs/commerce.md) to find eligible dishes, manage a cart, confirm simulated orders and track delivery. The [account and evaluation API](docs/phase-2.md) handles sign-in, preferences, addresses and MCP credentials. The web draft editor remains independent. Use [Crave Shield](docs/shield.md) for approval rules, group carts and reorders. [Genie checkout](http://localhost:3000/genie/checkout) reviews an existing cart. Open [Genie chat](http://localhost:3000/genie) for conversational ordering. See [configuration, consent and verification](docs/genie.md). Crave Together supports shared carts.
+Use the [commerce API](docs/commerce.md) to find eligible dishes, manage a cart, confirm simulated orders and track delivery. The [account and evaluation API](docs/phase-2.md) handles sign-in, preferences, addresses and MCP credentials. Use [Crave Shield](docs/shield.md) for approval rules, group carts and reorders. [Genie checkout](http://localhost:3000/genie/checkout) reviews an existing cart. Open [Genie chat](http://localhost:3000/genie) for conversational ordering. See [configuration, consent and verification](docs/genie.md). Crave Together supports shared carts.
 
 See [MCP setup and client verification](docs/MCP_SETUP.md) for the authenticated Streamable HTTP endpoint, tool schemas and reproducible Inspector checks.
+
+## Submission status
+
+No public deployment is verified. Local web runs at http://localhost:3000 and Streamable HTTP at http://127.0.0.1:4000/mcp. See [hosting](docs/DEPLOYMENT.md), [security](docs/SECURITY.md), [architecture](ARCHITECTURE.md), [score audit](docs/SUBMISSION_AUDIT.md), [walkthrough and interview](docs/WALKTHROUGH.md) and [MIT license](LICENSE). AI assistance was used for implementation, testing and documentation.
+
+```mermaid
+flowchart LR
+ Web[Next.js storefront] --> API[Fastify REST]
+ API --> Genie
+ Genie --> MCP
+ Assistants --> MCP
+ MCP --> Commerce
+ API --> Commerce
+ Commerce --> Shield --> DB[(PostgreSQL)]
+ DB --> Simulator --> SSE --> Web
+```
+
+[Explore on desktop](docs/screenshots/explore.png) · [Genie on mobile](docs/screenshots/genie.png). These local screenshots show the guest experience.
+
+### Evaluation access
+
+With the seeded API running, issue a fresh evaluation token in PowerShell. Keep the result in memory. Supply Authorization with the Bearer scheme on every MCP request. See [client setup](docs/MCP_SETUP.md) and the [19 tools and schemas](docs/MCP_TOOLS.json).
+
+```powershell
+$base = 'http://127.0.0.1:4000'
+$token = (Invoke-RestMethod -Method Post -Uri "$base/api/eval/token" -ContentType 'application/json' -Body '{"diet":"veg","allergens":["peanuts"],"city":"Bangalore","budget":500}').token
+```
+
+[Latest local Qwen report](docs/results/latest.md) and [JSON](docs/results/dashboard.json) recorded 35/40 successful tasks, zero observed violations, 4.925 mean calls and 4,997 ms P95. The five [synthetic checks](docs/FAILURE_ANALYSIS.md) are separate. See [reproduction](docs/EVALUATION.md). No live Gemini benchmark, microphone hardware or external provider login is certified by these results.
 
 ## Run locally
 
@@ -22,7 +51,7 @@ pnpm db:seed --download
 pnpm dev
 ```
 
-Open [your account](http://localhost:3000/account) or [the editor](http://localhost:3000). Read the [live commerce specification](http://127.0.0.1:4000/openapi.json). Check [liveness](http://127.0.0.1:4000/health) and [database readiness](http://127.0.0.1:4000/ready). A 503 means the database probe failed. Check `docker compose ps`, port 5432 and DATABASE_URL. The Compose password is for loopback development only. No model key or organizer files are needed. Optional Redis starts with `docker compose --profile cache up -d`.
+Open [your account](http://localhost:3000/account) or [the storefront](http://localhost:3000). Read the [live commerce specification](http://127.0.0.1:4000/openapi.json). Check [liveness](http://127.0.0.1:4000/health) and [database readiness](http://127.0.0.1:4000/ready). A 503 means the database probe failed. Check `docker compose ps`, port 5432 and DATABASE_URL. The Compose password is for loopback development only. No model key or organizer files are needed. Optional Redis starts with `docker compose --profile cache up -d`.
 
 Stop the apps with Ctrl+C and run `docker compose --profile cache down` to stop containers while retaining PostgreSQL data.
 

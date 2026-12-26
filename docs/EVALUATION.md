@@ -53,3 +53,9 @@ The [sanitized case report](EVALUATION_RESULT.md) covers all 40 official inputs 
 Vitest passed 121 distinct tests across 28 files. The adversarial command passed 101 tests across 16 of those files. These tests include adapter and positive control cases. The subset is not an additional 101 independent attacks.
 
 The [clean rerun](EVALUATION_RERUN.md) at cad63c8 passed 35/40 with zero observed violations. All 40 initial turns used Qwen. See the catalogue feasibility section in the failure analysis.
+
+## Submission run
+
+See [all measured cases](results/latest.md) and [dashboard JSON](results/dashboard.json). Local Qwen at 4f7eca1 on Windows and Node 22.14.0 reached 35/40, all 40 model-backed, at 2026-12-26 22:25:57 UTC. The working tree was dirty with staging, test and documentation work. The clock was fixed at noon IST. Mean calls 4.925, mean 3,730.475 ms, median 3,673.5 ms, P95 4,997 ms. Usage 23,921 input and 3,253 output tokens. Estimated API spend USD 0 for local inference excludes hardware and energy. The provider reported no cost figure. Observed violations 0/40. The separate rules run passed 35/40 with mean 373.825 ms, median 336.5 ms and P95 843 ms.
+
+The five synthetic scenarios run only with TEST_DATABASE_URL and TEST_DATASET=1 in the agent suite. They are deterministic integration checks and have no effect on the measured inventory or official expectations. The dashboard uses the local ignored report. For a fresh clone with no report, run the evaluation or copy the reviewed JSON from docs/results to evals/reports/dashboard.json before starting the private server. Never publish raw run inputs.

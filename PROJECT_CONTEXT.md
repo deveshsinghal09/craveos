@@ -141,3 +141,7 @@ Customer chat shows brief progress only. Source links are on the temperature and
 Delivery status labels use plain language. Keep the simulation disclosure at final order approval.
 
 Leaflet uses the current results page and actual restaurant coordinates. Distance filtering reuses the commerce API. Only an explicit browser location request or selected address changes the origin. New orders snapshot restaurant coordinates, old orders retain the city illustration. Group and personal checkout share DeliveryAddress.
+
+## Submission handoff
+
+Use docs/SUBMISSION_AUDIT.md, docs/results/latest.md and docs/WALKTHROUGH.md. Never substitute synthetic fixtures for official inventory. Keep internal routes local. Production requires writable Space access and persistent Neon configuration. No verified public app or release tag.

@@ -237,3 +237,7 @@ Removed the customer steps panel and standalone weather credit. Lint, types, pro
 Removed repetitive simulated delivery labels. Eight desktop and mobile checks passed alongside lint, types and build.
 
 Checked 120 live location pairs across six cities against the official CSV. Map tiles loaded at widths 1440 and 390. Lint, typecheck, web build and ten browser tests passed. Checkout tests used an isolated open fixture for desktop and mobile, including the desktop host and participant flow. The original MCP isolation test exceeded 30 seconds once. All 12 catalogue, orders, groups and MCP tests passed on the dedicated test database with unchanged timeouts. Directions URLs verified, external routing untested.
+
+## Phase 11
+
+The local full suite passed 143 tests including five temporary inventory controls. The security subset passed 118. Customer-only browser checks passed 8. Qwen passed 35/40 with no observed safety violations. Production build passed. Deployment staging succeeded locally. The Space, Neon connection and public journey remain unverified. CI at 4f7eca1 reported four browser failures. See docs/FAILURE_ANALYSIS.md and the current GitHub Actions run before releasing.

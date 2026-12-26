@@ -49,3 +49,11 @@ Genie now states the applicable quantity or spending limit and asks for another 
 ## Weather requests after closing
 
 “Suggest a meal for today’s weather” prompted a budget change when all 120 venues were closed at 03:08 IST. Genie returned the generic empty response before reading the weather context. The exact prompt at 03:00 IST now returns conditions or a weather fallback and a matching restaurant’s scheduled opening time. The live picks remain empty. No closed dish is selected, and a delivery deadline prevents later suggestions.
+
+## Submission checks
+
+Run `pnpm exec vitest run apps/server/src/modules/agent/chat.test.ts -t "synthetic inventory"` in the isolated test environment. All five passed. The tests inject temporary inventory into a disposable database and remove it after each case. For 15 and 29 they verify two portions and a priced preview. For 20 and 34 they check the dessert, exclusion and price. For 5 they verify refusal at ₹400, then explicitly raise the budget to ₹3,000 and check extra approval on ₹2,500. No order is created. Official results stayed 35/40 before and after.
+
+One local Qwen run under concurrent work had three guided fallbacks and 32/37 model successes. The later run had no fallbacks and 35/40 model successes. Resource contention is plausible, but causality was not isolated. A local MCP injection test exceeded its 30-second timeout once. It passed on the unchanged timeout in both the security and full reruns. No reproducible cause established.
+
+The first browser pass expected the previous curry asset instead of the selected paneer image. Correcting the asset assertion and checking load completion fixed both layouts. CI at 4f7eca1 saw Cart[1] after two clicks, a signed-out state after a mobile reload and missing guest menu links. The checkout test now waits for a successful second write. Per-project CI processes isolate rate counters and the database-backed browser tests run serially. Shared IP throttling is a hypothesis for the guest failures.

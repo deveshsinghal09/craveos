@@ -1,35 +1,35 @@
 # CraveOS architecture
 
-## Running today
+## System and trust boundaries
 
-The App Router renders the draft editor. React state holds the input and the Clipboard API handles explicit copying. Tailwind, a locally adapted shadcn/ui button, Lucide and reduced-motion-aware Motion style the interface. The account page reads and updates the Fastify API through same-origin Next.js rewrites.
-
-Fastify loads the root environment through dotenv and Zod. Invalid configuration reports field names only. Pino suppresses automatic request logging. GET /health checks process liveness without PostgreSQL. GET /ready runs SELECT 1 through Drizzle and a five-connection pg pool with bounded acquisition and query timeouts. It returns 200 on success or a generic 503 on failure. Shutdown closes the pool. SQL migrations, profile writes, account routes and evaluation token issuance share that pool. See [Phase 2](docs/phase-2.md) and [ownership decisions](docs/adr/002-phase-two.md).
-
-The [commerce API](docs/commerce.md) and MCP server share catalogue, cart and preview operations. Session-only checkout validates a versioned snapshot in a PostgreSQL transaction. Ownership comes from the session or authenticated MCP transport. The simulator persists scheduled events in PostgreSQL, with read-time reconciliation and a background sweep. The API generates OpenAPI 3.1 from shared Zod contracts.
-
-## Target flow and security boundaries
-
-```text
-Browser -> Genie -> local MCP client ------+
-External assistant -> HTTPS /mcp ----------+-> same MCP registrations -> commerce services
-Authenticated REST ---------------------------------------------------> commerce services
-Commerce services -> deterministic policies -> transaction -> PostgreSQL
-Committed changes -> tracking SSE / authorized group WebSockets
+```mermaid
+flowchart LR
+ Browser --> Next
+ Next -->|session REST| API[Fastify]
+ Assistant -->|bearer /mcp through Next| SDK[MCP SDK]
+ API --> Genie
+ Genie -->|structured intent only| Model
+ Genie -->|in-memory client| SDK
+ API --> Services
+ SDK --> Services
+ Services --> Shield
+ Shield --> PG[(PostgreSQL)]
+ Simulator --> PG
+ PG -->|authorized snapshots| SSE
+ SSE --> Browser
 ```
 
-The [modular monolith decision](docs/adr/001-shared-commerce.md) keeps one backend and one policy implementation. Direct database imports belong in persistence adapters only. The following boundaries are planned and require tests before exposing the features.
+The App Router serves discovery, maps, accounts, chat, collaboration and checkout. Fastify loads validated settings, redacts logs and applies origin, size and rate controls. A login creates an opaque session. A credential digest resolves the principal before ownership checks. The evaluation route instead creates a fresh user and expiring token. The SDK binds that identity before registering tools. No model gets a database handle.
 
-1. Authentication uses Better Auth password primitives and dedicated PostgreSQL sessions. Separate expiring evaluation tokens authorize profile access, catalogue search, cart access and preview. Expand explicit scopes before enabling order placement tools. Bind identity from verified credentials, validate origins and reject unauthorized operations before tool dispatch. Apply Redis-backed limits across replicas when needed.
-2. Genie streams Vercel AI SDK output using a configured Gemini model. An optional OpenAI-compatible fallback must use the same typed tool schemas and authorization. Give models no credentials, SQL or independent checkout route. Treat catalogue text and model output as untrusted.
-3. Profiles, catalogue, carts and orders share actor-scoped services. Policies check availability, diet, allergens, budgets and timing. Bind explicit user approval to the current cart version and totals. Recheck inside an idempotent order transaction. A stale approval must fail.
-4. PostgreSQL owns durable state. Group membership gates WebSocket reads and writes. Publish events only after commit. The simulator must label delivery events as simulated. SSE consumers must verify order ownership.
+## Persistence
 
-## Deployment plan
+Users own accounts, sessions, profiles, addresses, preferences, tokens, conversation sessions and orders. Messages belong to a conversation. Restaurants own dishes with normalized allergen rows and an independent declaration. Cart lines reference dishes. Group membership scopes contributions to a shared cart. A confirmation captures the cart version, user and quoted snapshot. Its unique order links immutable item snapshots to status events. Audit and evaluation records are separate from conversational state. See the [migrations](packages/database) and [ownership decisions](docs/adr/002-phase-two.md).
 
-Use the repository lockfile and Node 22. On Vercel set the project root to apps/web and allow workspace imports from outside that directory. Use the Next.js preset. On Railway or Render run `pnpm install --frozen-lockfile` from the repository root and start `pnpm --filter @craveos/server start`. The runtime dependency tsx runs TypeScript directly. Set HOST to 0.0.0.0, accept the platform PORT, and use /ready for traffic and /health for liveness. Provide HTTPS and support long-lived connections before enabling streaming routes.
+## Runtime
 
-Set DATABASE_URL only on the backend. For Neon use the pooled PostgreSQL hostname with `?sslmode=verify-full` and trusted certificates. Size the pool across replicas. Keep server secrets in deployment secret storage. Do not deploy Compose defaults. Hosting and remote TLS have not been exercised.
+GET /health checks liveness. GET /ready probes PostgreSQL via Drizzle with a five-connection pool. A failed probe returns 503. The [Space decision](docs/adr/003-space.md) keeps the web and API under one origin. The trade-off is shared resource and failure limits. The [runbook](docs/DEPLOYMENT.md) lists release gates. Redis is optional infrastructure. Limits currently live in the process.
+
+Genie goes from understanding to clarification, search or editing. Preview enters AWAITING_CONFIRMATION. Large quotes require AWAITING_HIGH_VALUE_APPROVAL before PLACING_ORDER. Tracking reads persistent events. Failures require recovery or a fresh preview. A leased conversation revision protects state saves. The simulator derives due times from placement, snapshot and rate, advances on reads and background sweeps, and persists each reached transition. Cancellation is allowed only before PREPARING. Group checkout locks the group, member profiles in user order and the cart, then revalidates before committing. HTTP writes trigger changes visible through SSE.
 
 ## Crave Shield
 
@@ -68,9 +68,3 @@ Each named group has one restaurant, a separate cart and a host. The user sessio
 For edits, lock the group, member profiles and shared cart in one transaction. Apply the actor's absolute dish quantity, rebuild the aggregate with the shared cap and validate each member's own subtotal against their profile budget. Because this is a shared meal, all dishes must meet every member's diet and allergen restrictions. Only the host supplies the delivery address and confirms. Another member cannot inspect an individual order. A changed version invalidates checkout even if the lines later return to their old quantities.
 
 The existing SSE stream delivers membership-scoped group revision changes. Clients reload the authorized group view on updates and retain a polling fallback. Aliases identify contributors within the group. Delivery status comes from the shared order's persisted simulator events. The private Genie list_my_groups tool supplies IDs to view_group_order without exposing other participants' identifiers.
-
-## Local interactive frontend
-
-The marketing route and optional menu viewer share an original, layered GLB. Regenerate from the workspace root with Python and NumPy using tools/food_model.py. The pre-rendered WebP remains visible until the WebGL scene is ready. React Three Fiber and ScrollTrigger load in the client chunk. Intersection observers unmount hidden canvases. Device pixel ratio is capped for smaller displays. Network diagrams illustrate concepts. Delivery artwork selects milestones from simulator events and never reads GPS. Commerce decisions and approvals remain on the existing server paths.
-
-The Shield playground uses synthetic timestamps with the same confirmation classifier as order placement. A retry can retrieve the prior order but cannot authorize a duplicate. Evaluation Lab projects only validated regression counts and run time from the ignored adversarial report. No raw test details or credentials are served.

@@ -223,3 +223,10 @@ G1 customer presentation update — genie/page.tsx, timeline.tsx and genie.css r
 Customer delivery copy in basket, Genie, checkout, orders, Together and live notifications. See tests/e2e/approval.spec.ts and genie.spec.ts.
 
 Restaurant map and nearby discovery in apps/web/app/catalog.tsx, map.tsx, locate.tsx and map.css. Coordinate snapshots in packages/contracts/src/commerce.ts and server orders/service.ts. Order progress in orders/[id]/page.tsx. Shared delivery-address.tsx supports genie/checkout and together. Verified in tests/e2e/maps.spec.ts, approval.spec.ts and orders.test.ts.
+
+## Submission evidence
+
+- See [score and contract audit](docs/SUBMISSION_AUDIT.md) for category evidence and verification.
+- Five inventory gaps map to apps/server/src/modules/agent/chat.test.ts and the separate [measured report](docs/results/latest.md).
+- Deployment maps to deploy/space, packages/database/src/index.ts, tests/unit/neon.test.ts and [release gates](docs/DEPLOYMENT.md).
+- Interview and timed demo map to [walkthrough](docs/WALKTHROUGH.md). MCP discovery is captured in docs/MCP_TOOLS.json by apps/server/tools-list.mjs.

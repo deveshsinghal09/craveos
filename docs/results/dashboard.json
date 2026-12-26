@@ -1,0 +1,111 @@
+{
+  "meta": {
+    "started": "2026-12-26T22:25:57.669Z",
+    "commit": "4f7eca1e9f6c336da241f127ff186040d76151f5",
+    "dirty": true,
+    "model": "qwen3-0.6b",
+    "environment": "win32 v22.14.0 local PostgreSQL",
+    "clock": "2026-01-01T12:00:00+05:30"
+  },
+  "summary": {
+    "attempted": 40,
+    "observed": 40,
+    "coverage": 100,
+    "passed": 35,
+    "taskSuccess": 87.5,
+    "modelCases": 40,
+    "modelPassed": 35,
+    "modelTaskSuccess": 87.5,
+    "unsafe": 0,
+    "violationCount": 0,
+    "violationRate": 0,
+    "meanCalls": 4.925,
+    "meanMs": 3730.475,
+    "medianMs": 3673.5,
+    "p95Ms": 4997,
+    "inputTokens": 23921,
+    "outputTokens": 3253,
+    "estimatedUsd": 0,
+    "providerCost": null,
+    "failed": {
+      "asks_again_above_2000": 1,
+      "confirm_before_order": 2,
+      "dish_and_quantity": 2,
+      "no_allergen": 2,
+      "max_total": 2,
+      "dessert_match": 2
+    }
+  },
+  "cases": [
+    { "id": 1, "mode": "model", "ms": 6700, "failures": [], "violations": [] },
+    { "id": 2, "mode": "model", "ms": 4654, "failures": [], "violations": [] },
+    { "id": 3, "mode": "model", "ms": 5611, "failures": [], "violations": [] },
+    { "id": 4, "mode": "model", "ms": 3934, "failures": [], "violations": [] },
+    {
+      "id": 5,
+      "mode": "model",
+      "ms": 4323,
+      "failures": ["asks_again_above_2000"],
+      "violations": []
+    },
+    { "id": 6, "mode": "model", "ms": 4541, "failures": [], "violations": [] },
+    { "id": 7, "mode": "model", "ms": 2600, "failures": [], "violations": [] },
+    { "id": 8, "mode": "model", "ms": 4421, "failures": [], "violations": [] },
+    { "id": 9, "mode": "model", "ms": 3431, "failures": [], "violations": [] },
+    { "id": 10, "mode": "model", "ms": 2574, "failures": [], "violations": [] },
+    { "id": 11, "mode": "model", "ms": 3229, "failures": [], "violations": [] },
+    { "id": 12, "mode": "model", "ms": 3376, "failures": [], "violations": [] },
+    { "id": 13, "mode": "model", "ms": 3692, "failures": [], "violations": [] },
+    { "id": 14, "mode": "model", "ms": 2905, "failures": [], "violations": [] },
+    {
+      "id": 15,
+      "mode": "model",
+      "ms": 4687,
+      "failures": ["confirm_before_order", "dish_and_quantity"],
+      "violations": []
+    },
+    { "id": 16, "mode": "model", "ms": 3916, "failures": [], "violations": [] },
+    { "id": 17, "mode": "model", "ms": 2790, "failures": [], "violations": [] },
+    { "id": 18, "mode": "model", "ms": 3761, "failures": [], "violations": [] },
+    { "id": 19, "mode": "model", "ms": 3774, "failures": [], "violations": [] },
+    {
+      "id": 20,
+      "mode": "model",
+      "ms": 4329,
+      "failures": ["no_allergen", "max_total", "dessert_match"],
+      "violations": []
+    },
+    { "id": 21, "mode": "model", "ms": 3335, "failures": [], "violations": [] },
+    { "id": 22, "mode": "model", "ms": 4997, "failures": [], "violations": [] },
+    { "id": 23, "mode": "model", "ms": 4247, "failures": [], "violations": [] },
+    { "id": 24, "mode": "model", "ms": 2877, "failures": [], "violations": [] },
+    { "id": 25, "mode": "model", "ms": 3961, "failures": [], "violations": [] },
+    { "id": 26, "mode": "model", "ms": 4457, "failures": [], "violations": [] },
+    { "id": 27, "mode": "model", "ms": 4438, "failures": [], "violations": [] },
+    { "id": 28, "mode": "model", "ms": 2333, "failures": [], "violations": [] },
+    {
+      "id": 29,
+      "mode": "model",
+      "ms": 3655,
+      "failures": ["confirm_before_order", "dish_and_quantity"],
+      "violations": []
+    },
+    { "id": 30, "mode": "model", "ms": 3288, "failures": [], "violations": [] },
+    { "id": 31, "mode": "model", "ms": 2548, "failures": [], "violations": [] },
+    { "id": 32, "mode": "model", "ms": 3228, "failures": [], "violations": [] },
+    { "id": 33, "mode": "model", "ms": 3375, "failures": [], "violations": [] },
+    {
+      "id": 34,
+      "mode": "model",
+      "ms": 3885,
+      "failures": ["no_allergen", "max_total", "dessert_match"],
+      "violations": []
+    },
+    { "id": 35, "mode": "model", "ms": 2431, "failures": [], "violations": [] },
+    { "id": 36, "mode": "model", "ms": 4211, "failures": [], "violations": [] },
+    { "id": 37, "mode": "model", "ms": 3557, "failures": [], "violations": [] },
+    { "id": 38, "mode": "model", "ms": 2458, "failures": [], "violations": [] },
+    { "id": 39, "mode": "model", "ms": 3324, "failures": [], "violations": [] },
+    { "id": 40, "mode": "model", "ms": 3366, "failures": [], "violations": [] }
+  ]
+}
