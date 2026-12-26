@@ -72,17 +72,18 @@ export function mountFilm(root: HTMLElement) {
     });
     // Leave room for the masthead during the floating part of the drop.
     const hover = 1 - smooth(seg(intro, 30, 78));
+    const opening = 1 - k;
     const width = phone
-      ? Math.min(w * 2.2, h * (1.45 + 0.27 * k - 0.28 * hover))
-      : (1394 + 83 * k - 126 * hover) * u;
+      ? Math.min(w * 2.2, h * (1.2 + 0.52 * k - 0.22 * hover))
+      : (1477 + opening * (390 - 465 * hover)) * u;
     const fw = width + ((0.151 * pw) / 0.346 - width) * land,
       fh = (fw * 9) / 16;
     const x0 = phone
       ? w * (0.5 - 0.115 * k) - 0.485 * width
-      : w / 2 + (4 - 20 * k) * u - (0.492 - 0.012 * k) * width;
+      : w / 2 + (-16 + 286 * opening) * u - (0.492 - 0.012 * k) * width;
     const y0 = phone
-      ? h * (0.5 + 0.03 * k + 0.025 * hover) - (width * 9) / 32
-      : h / 2 + (-431 + 57 * k + 85 * hover) * u;
+      ? h * (0.32 + 0.21 * k + 0.045 * hover) - (width * 9) / 32
+      : h / 2 + (-374 + opening * (-143 + 172 * hover)) * u;
     const x = x0 * (1 - land) + (px + pw * 0.4155 - 0.493 * fw) * land,
       y = y0 * (1 - land) + (py + ph * 0.808 - 0.833 * fh) * land;
     // Clip C ends at frame 82 so the sauce never fades off during landing.

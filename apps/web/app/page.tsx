@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ArrowDown,
   ShieldCheck,
@@ -19,20 +19,21 @@ import "./home.css";
 import Ember from "./ember";
 const categories = ["Biryani", "Paneer", "Pizza", "Burgers", "South Indian", "Desserts", "Drinks"];
 function Discovery() {
+  const drag = useRef<number | null>(null);
   const [index, set] = useState(0),
     i = ((index % 7) + 7) % 7,
     term = categories[i]!;
   return (
-    <section className="chapter split">
+    <section className="chapter split specials">
       <div>
-        <div className="kicker">Explore the catalogue</div>
+        <div className="kicker">On the menu</div>
         <h2>
           What’s your
           <br />
           flavour?
         </h2>
-        <p>Spin through the menu. Availability varies by city. Images are illustrative.</p>
-        <div className="row">
+        <p>Pick a craving to explore dishes in your city. Photos are illustrative.</p>
+        <div className="row flavours">
           {categories.map((name, k) => (
             <button
               key={name}
@@ -46,13 +47,31 @@ function Discovery() {
         </div>
       </div>
       <div>
-        <Visual kind="wheel" step={index} />
+        <div
+          className="platter"
+          onPointerDown={(event) => {
+            if (!event.isPrimary || event.button !== 0) return;
+            drag.current = event.clientX;
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerCancel={() => {
+            drag.current = null;
+          }}
+          onPointerUp={(event) => {
+            if (drag.current === null || !event.isPrimary) return;
+            const distance = event.clientX - drag.current;
+            drag.current = null;
+            if (Math.abs(distance) > 36) set((value) => value - Math.sign(distance));
+          }}
+        >
+          <Visual kind="wheel" step={index} />
+        </div>
         <div className="row justify-center">
           <button className="icon" aria-label="Previous category" onClick={() => set(index - 1)}>
             <ChevronLeft />
           </button>
           <Link href={"/explore?q=" + encodeURIComponent(term)} className="btn primary">
-            Explore {term}
+            <span aria-live="polite">Explore {term}</span>
             <ArrowUpRight size={18} />
           </Link>
           <button className="icon" aria-label="Next category" onClick={() => set(index + 1)}>
@@ -155,11 +174,11 @@ export default function Home() {
         <div>
           <div className="kicker">How it works</div>
           <h2>
-            Say it.
+            Ask Genie.
             <br />
             Review it.
             <br />
-            Make it yours.
+            You decide.
           </h2>
           <p>
             Type or dictate your order in English, Hindi or Hinglish. Invite friends to build a
@@ -214,9 +233,9 @@ export default function Home() {
       <section className="chapter split finale">
         <div>
           <h2>
-            GOOD FOOD.
+            Good food,
             <br />
-            GREATER intelligence.
+            on your terms.
           </h2>
           <p>Your cravings. Your rules. Any assistant.</p>
           <Link href="/genie" className="btn primary">

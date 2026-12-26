@@ -6,6 +6,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { coursePhotos } from "./courses";
 import type { SceneProps } from "./visual";
 
 function Burger({ story, step = 0, angle = 0, zoom = 1 }: SceneProps) {
@@ -218,12 +219,24 @@ function City({ step = 0, play }: SceneProps) {
   );
 }
 function Wheel({ step = 0 }: SceneProps) {
-  const textures = useLoader(
-    T.TextureLoader,
-    ["hero", "curry", "pizza", "paneer", "dosa", "dessert", "lemonade"].map(
-      (n) => "/food/" + n + (n === "paneer" ? ".webp" : n === "hero" ? ".png" : ".jpg"),
-    ),
-  );
+  const textures = useLoader(T.TextureLoader, coursePhotos);
+  const requestFrame = useThree((state) => state.invalidate);
+  // The idle canvas needs an explicit first frame when only the selected index changes.
+  useEffect(() => {
+    requestFrame();
+  }, [step, requestFrame]);
+  // Preserve the photo aspect ratio and centre crop to a circular plate.
+  useEffect(() => {
+    for (const map of textures) {
+      const img = map.image as HTMLImageElement;
+      const aspect = img.naturalWidth / img.naturalHeight;
+      map.center.set(0.5, 0.5);
+      map.repeat.set(Math.min(1, 1 / aspect), Math.min(1, aspect));
+      map.colorSpace = T.SRGBColorSpace;
+      map.needsUpdate = true;
+    }
+    requestFrame();
+  }, [textures, requestFrame]);
   const g = useRef<T.Group>(null);
   useFrame(({ invalidate }, dt) => {
     if (!g.current) return;
@@ -235,20 +248,31 @@ function Wheel({ step = 0 }: SceneProps) {
     ring.children.forEach((plate) => {
       plate.visible = Math.cos(plate.rotation.y + ring.rotation.y) > 0;
     });
+    ring.rotation.z = 0.045 * Math.sin(distance);
     if (Math.abs(distance) >= 0.001) invalidate();
   });
   return (
     <group ref={g}>
       {textures.map((map, i) => (
         <group key={i} rotation={[0, (i * 2 * Math.PI) / 7, 0]}>
-          <mesh position={[0, 0, 1.38]} rotation-x={Math.PI / 2}>
-            <cylinderGeometry args={[0.58, 0.58, 0.08, 64]} />
-            <meshStandardMaterial color="#b1ce70" />
-          </mesh>
-          <mesh position={[0, 0, 1.44]}>
-            <circleGeometry args={[0.55, 64]} />
-            <meshBasicMaterial map={map} map-colorSpace={T.SRGBColorSpace} transparent />
-          </mesh>
+          <group position={[0, 0, 1.57]}>
+            <mesh rotation-x={Math.PI / 2}>
+              <cylinderGeometry args={[0.71, 0.58, 0.095, 96]} />
+              <meshStandardMaterial color="#fff4d9" roughness={0.3} />
+            </mesh>
+            <mesh position-z={0.062}>
+              <torusGeometry args={[0.687, 0.03, 12, 96]} />
+              <meshStandardMaterial color="#456231" roughness={0.26} />
+            </mesh>
+            <mesh position-z={0.052}>
+              <torusGeometry args={[0.614, 0.008, 10, 96]} />
+              <meshStandardMaterial color="#456231" />
+            </mesh>
+            <mesh position-z={0.051}>
+              <circleGeometry args={[0.59, 96]} />
+              <meshBasicMaterial map={map} transparent toneMapped={false} />
+            </mesh>
+          </group>
         </group>
       ))}
     </group>

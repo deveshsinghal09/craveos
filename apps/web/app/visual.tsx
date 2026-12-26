@@ -1,9 +1,11 @@
 "use client";
+import { Courier } from "./illustrations";
 import dynamic from "next/dynamic";
 import { Component, useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import { Modal } from "./kit";
+import { coursePhotos } from "./courses";
 export type SceneProps = {
   kind: "burger" | "network" | "shield" | "city" | "wheel";
   step?: number;
@@ -62,7 +64,27 @@ export function Visual(props: SceneProps) {
           className="poster"
         />
       )}
-      {props.kind !== "burger" && (
+      {props.kind === "wheel" && (
+        <Image
+          unoptimized
+          alt=""
+          width={420}
+          height={420}
+          className="fallback dishStill"
+          src={
+            coursePhotos[
+              (((props.step ?? 0) % coursePhotos.length) + coursePhotos.length) %
+                coursePhotos.length
+            ]!
+          }
+        />
+      )}
+      {props.kind === "city" && (
+        <div className="fallback rider">
+          <Courier />
+        </div>
+      )}
+      {(props.kind === "shield" || props.kind === "network") && (
         <svg className="fallback" viewBox="0 0 300 300">
           <circle cx="150" cy="150" r="116" fill="none" stroke="currentColor" />
           {Array.from({ length: 7 }, (_, i) => (

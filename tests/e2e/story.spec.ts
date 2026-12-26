@@ -52,3 +52,49 @@ test("burger film scrubs forward and back without submitting an order", async ({
   await expect(page.locator(".introFilm")).toHaveCSS("opacity", "1");
   await expect(page.locator(".plate")).toHaveCSS("opacity", "0");
 });
+
+test("storefront links and draggable plate work with motion disabled", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(
+    page.locator("header.topline").getByRole("link", { name: "Cart", exact: true }),
+  ).toHaveAttribute("href", "/cart");
+  const plate = page.locator(".platter");
+  await plate.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
+  const image = plate.locator("img");
+  await expect(image).toHaveAttribute("src", /hero.png/);
+  const rect = await plate.boundingBox();
+  if (!rect) throw Error("Missing dish selector");
+  const x = rect.x + rect.width / 2,
+    y = rect.y + rect.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 68, y, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.getByRole("link", { name: "Explore Paneer" })).toHaveAttribute(
+    "href",
+    "/explore?q=Paneer",
+  );
+  await expect(image).toHaveAttribute("src", /curry.jpg/);
+  await page.getByRole("button", { name: "Previous category" }).click();
+  await expect(page.getByRole("button", { name: "Biryani", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
+test("changing the category wakes the idle 3D plate", async ({ page }) => {
+  await page.goto("/");
+  const webgl = await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
+  test.skip(!webgl, "WebGL unavailable, static photo fallback tested separately");
+  const wheel = page.locator(".platter .wheel");
+  await wheel.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect(wheel).toHaveClass(/rendered/, { timeout: 15000 });
+  const clip = wheel.locator("canvas");
+  const before = await clip.screenshot();
+  await page.getByRole("button", { name: "Next category" }).click();
+  await expect(page.getByRole("link", { name: "Explore Paneer" })).toBeVisible();
+  await expect
+    .poll(async () => (await clip.screenshot()).equals(before), { timeout: 9000 })
+    .toBe(false);
+});

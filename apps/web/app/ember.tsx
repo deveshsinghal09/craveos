@@ -38,36 +38,25 @@ export default function Ember() {
         <canvas aria-hidden="true" />
         <div className="introFilm">
           <div className="lead">
-            <small>Section 1 — The burger</small>
+            <small>Powered by Twiggy</small>
             <h1>
-              Burgers,
+              Your cravings.
               <br />
-              stacked one
+              Your rules.
               <br />
-              layer at a time.
+              Any assistant.
             </h1>
-            <Link className="gold" href="/explore?q=Burger">
-              Order now <ArrowRight />
-            </Link>
-          </div>
-          <div className="asideFilm">
-            <h2>
-              Smashed
-              <br />
-              to order.
-            </h2>
-            <p>
-              Fresh beef, real ingredients, thoughtfully layered and smash-seared for maximum
-              flavour in every bite.
-            </p>
-            <Link className="gold" href="/explore?q=Burger">
-              Order now <ArrowRight />
-            </Link>
+            <div className="heroActions">
+              <Link className="gold" href="/genie">
+                Order with Genie <ArrowRight />
+              </Link>
+              <Link href="/explore">Explore food</Link>
+            </div>
           </div>
         </div>
         <div className="buildFilm" inert>
           <div className="filmTitle">
-            <small>Section 2 — The build</small>
+            <small>Inside the stack</small>
             <h2>Flavour in every layer.</h2>
           </div>
           {["Brioche", "House sauce", "Double smash", "Pickles"].map((name) => (
@@ -89,7 +78,7 @@ export default function Ember() {
             <br />
             every craving.
           </h2>
-          <em>The house menu.</em>
+          <em>Find burgers near you.</em>
           <Link className="gold" href="/explore?q=Burger">
             See the menu <ArrowRight />
           </Link>
@@ -103,7 +92,7 @@ export default function Ember() {
             />
           ))}
         </div>
-        <span className="filmCredit">Illustrative menu</span>
+        <span className="filmCredit">Illustrative food film</span>
         <Link className="chatFilm" href="/genie" aria-label="Chat with Genie">
           <MessageSquare />
         </Link>
