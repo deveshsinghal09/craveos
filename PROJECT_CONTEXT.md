@@ -75,3 +75,7 @@ When the optional Ember assets are present at build time, the homepage uses the 
 ## Sign-in entry
 
 Use http://localhost:3000/login for email sign-in. New accounts start at /signup for profile setup. Successful login from /login opens Genie. The homepage uses a no-store profile request to reflect the server session and refreshes it when the window regains focus. No client storage of credentials.
+
+## Food storefront
+
+The application uses Fraunces Variable and DM Sans Variable from the existing workspace dependencies. Shared components and color tokens live in globals.css, pantry.css and shell.tsx. Home and Ember handle the scrolling film and masthead. The signed-in cart count sums quantities returned by the authenticated cart endpoint. Keep discovery filters and the actual checkout review accessible independently of motion. The 3D selector renders on demand and must request a frame after a step change. Use the same coursePhotos list for the reduced-motion and WebGL renderers. The original optional Google Flow production briefs are in docs/FLOW_PROMPTS.md.

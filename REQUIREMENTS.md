@@ -159,3 +159,9 @@ Frontend paths are under apps/web/app. Browser test paths are under tests/e2e.
 - Asset preparation and original hero fallback — tools/ember.mjs, apps/web/next.config.mjs, apps/web/app/page.tsx and shell.tsx. Run the optional preparation step in README before the browser suite.
 
 - Homepage sign-in on desktop and mobile, session status, wrong-password handling, Genie redirect and logout — apps/web/app/shell.tsx, home.css and account/page.tsx. Browser coverage in tests/e2e/account.spec.ts checks the real profile endpoint before login, after reload and after sign-out.
+
+## Food storefront and interactive dish selection
+
+- Shared navigation, account, cart count, typography and light/dark styling across routes — apps/web/app/layout.tsx, globals.css, pantry.css, shell.tsx, home.css, tests/e2e/account.spec.ts and product.spec.ts.
+- Reframed landing film, draggable 3D selector, reduced-motion photos and illustrations — apps/web/app/ember.tsx, ember.css, film.ts, page.tsx, scene.tsx, courses.ts, visual.tsx and illustrations.tsx. Covered by tests/e2e/story.spec.ts and tests/unit/film.test.ts.
+- Discovery, Genie, cart, orders, shared meals and settings — apps/web/app/catalog.tsx, genie/page.tsx, basket.tsx, orders/page.tsx, together/page.tsx and settings/page.tsx. Verify checkout, group approvals, discovery and MCP through tests/e2e/approval.spec.ts, genie.spec.ts and product.spec.ts.

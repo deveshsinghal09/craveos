@@ -113,3 +113,9 @@ Reviewed Chrome captures at 1440 × 810, 768 × 1024 and 390 × 844. Moved the p
 ## Homepage authentication
 
 Restored sign-in access on small screens and switched the homepage link to Account for validated sessions. Returning users signing in through /login enter Genie. Signup still opens preferences. Local production build, lint and TypeScript passed. All four Chrome account tests passed across desktop and mobile, including invalid credentials, session persistence and logout. No shared demo password or bypass was added.
+
+## Food storefront review
+
+Adapted the Graza reference into a CraveOS masthead, dark food film, peach surfaces, bright green sections, dotted rules and bold editorial type. Reused local font packages and CraveOS media. Added original SVG illustrations and a raised ceramic plate selector with drag controls and reduced-motion photos. All mock orders used the local simulator. No changes to commerce APIs, authentication, MCP or approval logic.
+
+The first pass updated the category label but left a stale WebGL plate after the renderer went idle. Explicit frame invalidation fixed this. Desktop and mobile tests now compare the actual canvas before and after a category change. Final Chrome run passed 27 checks with the duplicate mobile tablet test skipped. Three film timing tests, lint, type checking and the production build passed. Inspected desktop, tablet, phone, dark theme, cart and simulated delivery screenshots. Hardware phones, Safari and Firefox were not tested. No new video was generated. Optional production prompts are in docs/FLOW_PROMPTS.md. Keep the existing film local pending rights review.
