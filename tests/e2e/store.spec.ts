@@ -156,6 +156,8 @@ test("dosa plate transitions from a still to a full turn and opens South Indian 
   if (await page.getByRole("heading", { name: "Paneer, stacked high" }).count()) {
     await page.getByRole("button", { name: "Next feature" }).click();
   }
+  if (await page.locator('video[src="/food/biryani.mp4"]').count())
+    await page.getByRole("button", { name: "Next feature" }).click();
   await expect(page.getByRole("heading", { name: "The dosa spread" })).toBeVisible();
   const plate = page.locator('.g-feature video[src="/food/dosa-plate.mp4"]');
   if (!process.env.TEST_DOSA_PLATE && !(await plate.count())) {
@@ -176,7 +178,10 @@ test("dosa plate transitions from a still to a full turn and opens South Indian 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expectLoop(plate);
   await page.getByRole("button", { name: "Next feature" }).click();
+  const tikka = await page.locator('video[src="/food/tikka.mp4"]').count();
+  if (tikka) await page.getByRole("button", { name: "Next feature" }).click();
   await expect(page.getByRole("heading", { name: "One table, one cart" })).toBeVisible();
+  if (tikka) await page.getByRole("button", { name: "Previous feature" }).click();
   await page.getByRole("button", { name: "Previous feature" }).click();
   await page.getByRole("link", { name: "Explore South Indian" }).click();
   await expect(page.getByRole("searchbox", { name: "Search menu" })).toHaveValue("South Indian");
@@ -226,3 +231,32 @@ test("guests can browse meat and seafood alongside vegetarian dishes", async ({ 
   await expect(rail.getByText("Chicken")).toHaveCount(0);
   await expect(rail.getByText("Seafood")).toHaveCount(0);
 });
+
+for (const [film, term] of [
+  ["biryani", "Chicken Biryani"],
+  ["tikka", "Chicken"],
+] as const) {
+  test(film + " loops silently with no caption or controls", async ({ page }) => {
+    test.skip(!process.env.TEST_CHICKEN_FILMS, "Requires both local chicken clips");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/#featured");
+    await expect(page.locator(".g-recipes").getByText("Chicken", { exact: true })).toBeVisible();
+    const clip = page.locator('.g-feature video[src="/food/' + film + '.mp4"]');
+    for (let i = 0; i < 4 && !(await clip.count()); i++)
+      await page.getByRole("button", { name: "Next feature" }).click();
+    await expect(clip).toBeVisible();
+    await expect(clip).toHaveJSProperty("controls", false);
+    await expect(clip).toHaveJSProperty("muted", true);
+    await expect(clip).toHaveJSProperty("paused", true);
+    await expect(page.locator(".g-feature-art")).toHaveText("");
+    await expect(page.locator(".g-feature")).not.toContainText(/illustrative/i);
+    await clip.scrollIntoViewIfNeeded();
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect
+      .poll(() => clip.evaluate((v: HTMLVideoElement) => v.currentTime))
+      .toBeGreaterThan(0.1);
+    await expectLoop(clip);
+    await page.locator(".g-feature .g-btn").click();
+    await expect(page.getByRole("searchbox", { name: "Search menu" })).toHaveValue(term);
+  });
+}

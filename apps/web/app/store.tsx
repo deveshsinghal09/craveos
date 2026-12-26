@@ -28,6 +28,20 @@ const baseFeatures = [
         },
       ]
     : []),
+  ...(process.env.NEXT_PUBLIC_BIRYANI_FILM === "1"
+    ? [
+        {
+          name: "Chicken biryani",
+          art: "biryani-poster",
+          film: "biryani",
+          label: "Hyderabadi",
+          text: "Slow-cooked chicken, fragrant rice and golden onions.",
+          cta: "Find chicken biryani",
+          link: "/explore?q=Chicken%20Biryani",
+          bg: "#f9cfaa",
+        },
+      ]
+    : []),
   {
     name: "The dosa spread",
     art: hasPlate ? "dosa-plate-poster" : "dosa",
@@ -38,6 +52,20 @@ const baseFeatures = [
     link: "/explore?q=South%20Indian",
     bg: hasPlate ? "#e2edb3" : "#b2f9e9",
   },
+  ...(process.env.NEXT_PUBLIC_TIKKA_FILM === "1"
+    ? [
+        {
+          name: "Chicken tikka",
+          art: "tikka-poster",
+          film: "tikka",
+          label: "From the tandoor",
+          text: "Explore chicken dishes from rolls to curries.",
+          cta: "Browse chicken dishes",
+          link: "/explore?q=Chicken",
+          bg: "#f5b299",
+        },
+      ]
+    : []),
   {
     name: "One table, one cart",
     art: "street",
@@ -191,7 +219,9 @@ function Feature({ playing }: { playing: boolean }) {
     [hold, pause] = useState(false);
   const { meat, seafood } = useFoodDiscovery();
   const features = [
-    ...baseFeatures,
+    ...baseFeatures.filter(
+      (item) => meat || !("film" in item && (item.film === "biryani" || item.film === "tikka")),
+    ),
     ...(seafood
       ? [
           {
@@ -278,7 +308,13 @@ function Feature({ playing }: { playing: boolean }) {
         )}
         <Arrows name="feature" move={move} />
       </div>
-      <a ref={media} className="g-feature-art" href={item.link} aria-label={item.name}>
+      <a
+        ref={media}
+        className="g-feature-art"
+        data-wide={item.art === "biryani-poster" || item.art === "tikka-poster"}
+        href={item.link}
+        aria-label={item.name}
+      >
         {video ? (
           <video
             key={video}

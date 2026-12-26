@@ -117,3 +117,5 @@ Homepage and Explore shortcuts use useFoodDiscovery in live.tsx. Guests and nonv
 Genie uses browser speech recognition with an inline privacy notice. Done keeps the transcript and Cancel discards it. Voice drafts still need manual submission and cannot approve a preview.
 
 Browser English/Hindi recognition remains available. With Gemini configured, the Hindi and Hinglish options send a bounded recording only on Done. Keep speech separate from chat submission and confirmation.
+
+Guest and nonveg featured carousel uses optional local biryani.mp4 and tikka.mp4 plus matching -poster.jpg files in apps/web/public/food. Rebuild after adding them. Tikka links to general chicken discovery because there is no exact dish in the supplied dataset.

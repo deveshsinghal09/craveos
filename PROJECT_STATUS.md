@@ -209,3 +209,5 @@ Balanced homepage and discovery options using the official dish names. Added chi
 Replaced the blocking dictation popup, added interim feedback, Done and microphone error guidance. Lint, types, production build, two Genie and six customer Chrome tests passed. Verified Chrome permission denial without capture. Transcript events were fixtures. Real microphone and browser transcription remain unverified.
 
 Added Gemini Hindi and Hinglish draft transcription. Lint, types, build, 14 agent/language checks, 2 Genie and 6 customer browser tests passed. Chrome using synthetic Hindi and Hinglish WAV microphone inputs returned HTTP 200 with both budgets and peanut exclusions intact. Cancellation added no upload. All 3 language tests passed after adding regression examples. Physical device and accent variability remain unverified.
+
+Added supplied chicken films in widescreen with silent inline looping and no captions or playback controls. Local media excluded from Git. Lint, type checks, production build and 20 storefront Chrome tests passed. Both slides fit 390 and 1440 px viewports.

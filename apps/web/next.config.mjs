@@ -1,8 +1,17 @@
 import { URL } from "node:url";
 import process from "node:process";
 import { existsSync } from "node:fs";
+function hasFilm(name) {
+  return [".mp4", "-poster.jpg"].every((ext) =>
+    existsSync(new URL("./public/food/" + name + ext, import.meta.url)),
+  )
+    ? "1"
+    : "0";
+}
 export default {
   env: {
+    NEXT_PUBLIC_BIRYANI_FILM: hasFilm("biryani"),
+    NEXT_PUBLIC_TIKKA_FILM: hasFilm("tikka"),
     NEXT_PUBLIC_TOGETHER_FILM: ["together.mp4", "together-poster.jpg"].every((file) =>
       existsSync(new URL("./public/food/" + file, import.meta.url)),
     )
