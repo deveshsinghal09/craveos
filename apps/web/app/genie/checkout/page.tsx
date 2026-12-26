@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
-import { Food } from "../../kit";
+import { Food, Wait } from "../../kit";
 import { Button } from "@craveos/ui";
 import {
   cartView,
@@ -42,8 +42,12 @@ export default function Checkout() {
       const [basket, list] = await Promise.all([send("cart"), send("addresses")]);
       setCart(cartView.parse(basket));
       setAddresses(savedAddress.array().parse(list));
-    } catch {
-      setMessage("Sign in and check your connection to load the cart.");
+    } catch (error) {
+      setMessage(
+        error instanceof Error && error.message === "401"
+          ? "Sign in to continue."
+          : "Could not load your cart. Check your connection and reload.",
+      );
     }
   }
   useEffect(() => {
@@ -109,10 +113,14 @@ export default function Checkout() {
       <h1 className="my-4 font-display text-4xl">
         {order ? "Order placed" : preview ? "Check your order" : "Your cart"}
       </h1>
-      {message && (
-        <p role="alert" className="my-4 font-bold">
-          {message}
-        </p>
+      {message === "Sign in to continue." ? (
+        <Wait area="cart" error={message} />
+      ) : (
+        message && (
+          <p role="alert" className="my-4 font-bold">
+            {message}
+          </p>
+        )
       )}
       {order ? (
         <div className="stack">

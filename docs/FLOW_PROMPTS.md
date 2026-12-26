@@ -1,6 +1,14 @@
 # Original food films for CraveOS
 
-The homepage already plays a local burger film. These are optional production briefs for new footage. Generate the first shot first. Keep text, logos, prices and buttons out of the renders. All interface elements belong in the web app. Each clip is illustrative and must stay separate from real order data.
+## Homepage hero for the food storefront
+
+Use this prompt in Google Flow. The website supplies the wordmark, headline and button. This is a proposed asset only. The site uses a crossfade of existing food photos until a video is supplied. The previous burger sequence is available on the food story page.
+
+> Create one seamless eight-second loop for a premium Indian food commercial. Photorealistic 3D macro cinematography, 16:9 landscape, 24 fps, 4K if available. Frame a single crisp golden masala dosa diagonally on a dark teal stoneware plate with three small brushed steel bowls of coconut chutney, tomato chutney and sambar. Capture lace-like toasted edges, visible pores, a slight sheen of ghee, curry leaves and mustard seeds. Warm window light from the upper right with soft shadows on a deep walnut kitchen table. Keep the plate centred slightly to the right and the toasted edge in the central third for a vertical phone crop. Leave the lower left and top edge dark and visually quiet for website typography. Use a 50 mm lens, shallow depth of field and a gentle continuous six-degree camera arc that eases back to its starting frame. The plate and bowls stay perfectly still. A fine wisp of steam curls naturally from the sambar and dissipates. The first and last frame match exactly. One continuous shot. No cuts, text, hands, logos, packaging, floating ingredients, extra dishes, changing shapes or soundtrack.
+
+Export a muted H.264 MP4 with fast start, preferably 1920 by 1080 for delivery. Save it as `apps/web/public/food/craveos.mp4` before the Next build. The player pauses offscreen and uses the dosa poster when motion is disabled. Keep the reference artwork and the new video out of Git pending rights review.
+
+## Optional later shots
 
 ## 1. Crave Together — the opening tiffin
 

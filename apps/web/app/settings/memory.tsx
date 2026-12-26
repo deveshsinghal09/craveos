@@ -5,7 +5,7 @@ import { useData, api, notify, problem, money, Wait } from "../kit";
 export default function Memory() {
   const { value: m, error, set } = useData("memory", tasteMemory.parse);
   const [busy, lock] = useState(false);
-  if (!m) return <Wait error={error} />;
+  if (!m) return <Wait area="memory" error={error} />;
   const p = m.choices;
   async function change(form?: HTMLFormElement) {
     if (

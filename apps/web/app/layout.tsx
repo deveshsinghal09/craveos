@@ -5,13 +5,18 @@ import "@fontsource-variable/fraunces/full.css";
 
 import "./globals.css";
 import "./pantry.css";
+import "./store.css";
 export const metadata = {
   title: "CraveOS · Powered by Twiggy",
   description: "Your cravings. Your rules. Any assistant.",
 };
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={process.env.NEXT_PUBLIC_STORE_TYPE === "1" ? "store-type" : undefined}
+      suppressHydrationWarning
+    >
       <body>
         <script
           dangerouslySetInnerHTML={{

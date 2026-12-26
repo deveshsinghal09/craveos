@@ -163,9 +163,11 @@ Frontend paths are under apps/web/app. Browser test paths are under tests/e2e.
 ## Food storefront and interactive dish selection
 
 - Shared navigation, account, cart count, typography and light/dark styling across routes — apps/web/app/layout.tsx, globals.css, pantry.css, shell.tsx, home.css, tests/e2e/account.spec.ts and product.spec.ts.
-- Reframed landing film, draggable 3D selector, reduced-motion photos and illustrations — apps/web/app/ember.tsx, ember.css, film.ts, page.tsx, scene.tsx, courses.ts, visual.tsx and illustrations.tsx. Covered by tests/e2e/story.spec.ts and tests/unit/film.test.ts.
+- Reframed landing film, draggable 3D selector, reduced-motion photos and illustrations — apps/web/app/ember.tsx, ember.css, film.ts, original-home.tsx, story/page.tsx, discovery.tsx, scene.tsx, courses.ts, visual.tsx and illustrations.tsx. Covered by tests/e2e/story.spec.ts and tests/unit/film.test.ts.
 - Discovery, Genie, cart, orders, shared meals and settings — apps/web/app/catalog.tsx, genie/page.tsx, basket.tsx, orders/page.tsx, together/page.tsx and settings/page.tsx. Verify checkout, group approvals, discovery and MCP through tests/e2e/approval.spec.ts, genie.spec.ts and product.spec.ts.
 
-## Local storefront review
+## CraveOS storefront and ordering workspace
 
-- Graza reference homepage, navigation, motion, search, carousels and outbound links — apps/web/app/page.tsx, shell.tsx, store.tsx, store.css and apps/web/next.config.mjs. Verify with tests/e2e/store.spec.ts. For a dedicated test run with local assets present, build the preview with pnpm build, leave port 3000 free for Playwright, set GRAZA_LOCAL_TEST=1 and CHROME_CHANNEL=chrome and run pnpm exec playwright test store.spec.ts. The separate CraveOS landing tests target original-home.tsx with GRAZA_PREVIEW=0.
+- Full-screen hero, automatic or manual meal carousel, sticky illustrated story, open restaurants, cuisine selector and draft — apps/web/app/store.tsx, page.tsx, discovery.tsx, store.css, apps/web/next.config.mjs and docs/FLOW_PROMPTS.md. Verify with tests/e2e/store.spec.ts, story.spec.ts and request.spec.ts.
+- Shared masthead, responsive search, account, cart drawer, theme and signed-out pages — apps/web/app/shell.tsx, live.tsx, layout.tsx, kit.tsx, basket.tsx and store.css. Verify with tests/e2e/product.spec.ts, account.spec.ts, store.spec.ts and approval.spec.ts.
+- Signed-in cart from the homepage through explicit high-value review, tracking, Genie and group flows — tests/e2e/approval.spec.ts and genie.spec.ts. Keep the commerce services, shared MCP tools and backend policy checks authoritative.

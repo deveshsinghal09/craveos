@@ -4,7 +4,7 @@ test("supports category discovery without WebGL and keeps menu search accessible
 }) => {
   test.skip(!process.env.TEST_DATASET);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/story");
   await expect(page.locator(".plinth .poster, .ember.loaded canvas")).toBeVisible();
   await expect(page.locator(".visual canvas")).toHaveCount(0);
   await page.getByRole("button", { name: "Desserts", exact: true }).click();
@@ -20,7 +20,7 @@ test("supports category discovery without WebGL and keeps menu search accessible
 
 test("keeps the sticky illustration inside the ingredient story", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/story");
   const story = page.locator("#journey");
   await expect(story).toHaveCSS("overflow", "clip");
   await page.locator("#journey + section").evaluate((node) =>
@@ -35,7 +35,7 @@ test("keeps the sticky illustration inside the ingredient story", async ({ page 
 
 test("burger film scrubs forward and back without submitting an order", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/story");
   test.skip((await page.locator(".ember").count()) === 0, "Optional local film assets absent");
   await expect(page.locator(".ember.loaded canvas")).toBeVisible();
   await page.getByRole("button", { name: "The build", exact: true }).click();
@@ -57,7 +57,7 @@ test("storefront links and draggable plate work with motion disabled", async ({ 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(
-    page.locator("header.topline").getByRole("link", { name: "Cart", exact: true }),
+    page.locator("header.g-top").getByRole("link", { name: "Cart", exact: true }),
   ).toHaveAttribute("href", "/cart");
   const plate = page.locator(".platter");
   await plate.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));

@@ -74,6 +74,7 @@ export default function Account() {
     const current = profile.parse(await request("profile"));
     const list = savedAddress.array().parse(await request("addresses"));
     setUser(current);
+    window.dispatchEvent(new Event("crave-session"));
     setAddresses(list);
     setEditing(undefined);
   }
@@ -145,6 +146,7 @@ export default function Account() {
               onClick={() =>
                 run(async () => {
                   await request("auth/logout", "POST");
+                  window.dispatchEvent(new Event("crave-session"));
                   setUser(null);
                   setEditing(undefined);
                   setAddresses([]);
@@ -240,6 +242,7 @@ export default function Account() {
                       }),
                     ),
                   );
+                  window.dispatchEvent(new Event("crave-session"));
                 }, "Preferences saved.");
               }}
             >

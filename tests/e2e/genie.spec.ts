@@ -1,3 +1,4 @@
+import { fixtureDishId } from "./fixture-id";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { connectDatabase } from "../../packages/database/src";
@@ -9,7 +10,7 @@ test("Genie streams recommendations, persists edits and requires preview consent
   const db = connectDatabase(process.env.TEST_DATABASE_URL!, () => {});
   const email = randomUUID() + "@example.org",
     rid = "test-" + randomUUID(),
-    id = info.project.name === "mobile" ? "D9996" : "D9997";
+    id = await fixtureDishId(db, "genie", info.project.name === "mobile");
   const name = "Test Kitchen " + id;
   const post = (path: string, data: object) =>
     page.request.post("/api/" + path, {

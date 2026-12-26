@@ -1,10 +1,10 @@
 "use client";
 import { useState, useEffect } from "react";
+import { useProfile } from "./live";
 import Link from "next/link";
 import {
   city,
   allergen,
-  profile,
   tasteMemory,
   diet,
   cartView,
@@ -49,7 +49,7 @@ export function Venue({ r }: { r: Restaurant }) {
   );
 }
 export function Explore() {
-  const person = useData("profile", profile.parse).value;
+  const person = useProfile();
   const memory = useData("memory", tasteMemory.parse).value;
   const [search, setSearch] = useState(""),
     [filters, setFilters] = useState<Record<string, string>>({});

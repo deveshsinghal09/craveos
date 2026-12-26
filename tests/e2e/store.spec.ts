@@ -1,69 +1,49 @@
 import { expect, test } from "@playwright/test";
-test.skip(!process.env.GRAZA_LOCAL_TEST, "Needs local Graza media and preview build");
 
-test("local storefront keeps browsing separate from accounts and payments", async ({ page }) => {
-  const unexpected: string[] = [];
-  page.on("request", (req) => {
-    const url = new URL(req.url());
-    if (
-      (url.origin !== new URL(page.url()).origin && !req.isNavigationRequest()) ||
-      url.pathname.startsWith("/api/") ||
-      req.method() !== "GET"
-    )
-      unexpected.push(url.pathname);
-  });
+test("CraveOS browsing, motion and cart keep the storefront inside the app", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator("h1")).toHaveText("Extra Virgin Olive Oil makes everything better.");
-  await expect(page.locator(".g-hero a").first()).toHaveAttribute(
-    "href",
-    "https://www.graza.co/collections/all",
-  );
-  await expect(page.locator("form")).toHaveCount(0);
-  const hero = page.locator("video").first();
-  await expect.poll(() => hero.evaluate((e: HTMLVideoElement) => e.paused)).toBe(true);
+  await expect(page.locator(".g-hero h1")).toContainText("Your cravings.");
+  await expect(page.locator(".g-hero a").first()).toHaveAttribute("href", "/genie");
+  await expect(page.locator("body")).not.toContainText(/graza|olive oil/i);
+  await expect(page.locator('a[href*="graza.co"]')).toHaveCount(0);
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   await button("Play animations").click();
-  await expect.poll(() => hero.evaluate((e: HTMLVideoElement) => e.currentTime)).toBeGreaterThan(0);
+  await expect(page.locator(".storefront")).toHaveAttribute("data-moving", "true");
   await button("Pause animations").click();
-  await expect.poll(() => hero.evaluate((e: HTMLVideoElement) => e.paused)).toBe(true);
+  await expect(page.locator(".storefront")).toHaveAttribute("data-moving", "false");
   const dialog = page.getByRole("dialog");
-  if (await button("Menu").isVisible()) {
-    await button("Menu").click();
-    await expect(dialog.getByText("Shop All")).toBeVisible();
+  if (await button("Open navigation").isVisible()) {
+    await button("Open navigation").click();
+    await expect(dialog.getByText("All restaurants")).toBeVisible();
   } else {
-    await button("Shop").hover();
-    await expect(page.locator("#g-aisles a")).toHaveCount(13);
+    await button("Explore").hover();
     await expect(page.locator("#g-aisles")).toBeVisible();
-    await button("Shop").focus();
+    await button("Explore").focus();
   }
   await page.keyboard.press("Escape");
   await expect(page.locator("#g-aisles")).toBeHidden();
-  await button("Search").click();
-  await dialog.getByRole("searchbox").fill("Drizzle");
-  await expect(dialog.locator("a")).toHaveAttribute(
-    "href",
-    "https://www.graza.co/products/drizzle",
-  );
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
-  await button("Cart").click();
-  await expect(dialog.getByText("View cart on Graza")).toHaveAttribute(
-    "href",
-    "https://www.graza.co/cart",
-  );
+  await page.getByRole("link", { name: "Cart", exact: true }).click();
+  await expect(dialog.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
   await button("Close").click();
   await expect(dialog).toBeHidden();
-  expect(unexpected).toEqual([]);
+  await button("Search").click();
+  await dialog.getByRole("searchbox").fill("Dosa");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await button("Search").click();
+  await dialog.getByRole("searchbox").fill("Dosa");
+  await button("Search menus").click();
+  await expect(page.getByRole("searchbox", { name: "Search menu" })).toHaveValue("Dosa");
+  await expect(page).toHaveURL(/explore\?q=Dosa/);
 });
-
-test("feature, recipe, and facts controls change the rendered content", async ({ page }) => {
+test("feature, food categories and tips respond to navigation", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   for (const [section, button] of [
     [".g-feature h2", "Next feature"],
     [".g-facts p", "Next fact"],
-    [".g-recipes p", "Fry"],
+    [".g-recipes p", "Noodles"],
   ] as const) {
     const target = page.locator(section);
     const original = await target.innerText();

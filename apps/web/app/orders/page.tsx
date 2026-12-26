@@ -16,7 +16,7 @@ export default function History() {
         </Link>
       </Title>
       {!value || error ? (
-        <Wait error={error} />
+        <Wait area="orders" error={error} />
       ) : !value.total ? (
         <div className="panel emptyHistory">
           <Courier />

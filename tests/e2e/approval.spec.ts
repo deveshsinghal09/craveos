@@ -1,3 +1,4 @@
+import { fixtureDishId } from "./fixture-id";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { connectDatabase } from "../../packages/database/src";
@@ -9,7 +10,7 @@ test("Genie requires a separate high-value check and explicit browser placement"
   const db = connectDatabase(process.env.TEST_DATABASE_URL!, () => {});
   const email = randomUUID() + "@example.org";
   const rid = "test-" + randomUUID();
-  const dishId = info.project.name === "mobile" ? "D9998" : "D9999";
+  const dishId = await fixtureDishId(db, "approval", info.project.name === "mobile");
   const post = (url: string, data: object) =>
     page.request.post("/api/" + url, {
       headers: { origin: "http://localhost:3000", "x-craveos": "1" },
@@ -49,7 +50,19 @@ test("Genie requires a separate high-value check and explicit browser placement"
       ).status(),
     ).toBe(201);
     expect((await post("cart/items", { dishId, quantity: 2 })).status()).toBe(200);
-    await page.goto("/genie/checkout");
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "Account", exact: true })).toBeVisible();
+    const cart = page.locator("header .g-cart");
+    await expect(cart).toContainText("[2]");
+    await cart.click();
+    const drawer = page.getByRole("dialog", { name: "Your cart" });
+    await expect(drawer).toContainText("Test meal");
+    await drawer.getByRole("button", { name: "Decrease Test meal" }).click();
+    await expect(cart).toContainText("[1]");
+    await drawer.getByRole("button", { name: "Increase Test meal" }).click();
+    await expect(cart).toContainText("[2]");
+    await drawer.getByRole("link", { name: /Review checkout/ }).click();
+    await expect(page).toHaveURL(/genie\/checkout/);
     await page.getByLabel("Deliver to").selectOption({ index: 1 });
     await page.getByRole("button", { name: "Review order" }).click();
     const approve = page.getByRole("button", { name: /Place simulated order/ });

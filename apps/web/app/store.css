@@ -15,49 +15,59 @@
   src: url(/graza-local/headline.woff2);
   font-display: swap;
 }
-.graza {
+html:root {
   --ink: #3c422e;
+  --forest: var(--ink);
   --cream: #f6e6d9;
   --white: #fff4ec;
-  --lime: #d1e030;
+  --card: var(--white);
   --pad: 30px;
-  --rule: 1px dashed var(--ink);
-  --title: StoreDisplay, Georgia, serif;
-  font:
-    400 16px/1.5 StoreType,
-    monospace;
-  color: var(--ink);
-  background: var(--cream);
-  color-scheme: light;
+  --rule: 1px dashed var(--edge);
+  --display: "Fraunces Variable", Georgia, serif;
+  --mono: ui-monospace, Consolas, monospace;
+  --title: var(--display);
+  scroll-padding-top: 76px;
+}
+html:root.store-type {
+  --display: StoreDisplay, Georgia, serif;
+  --mono: StoreType, ui-monospace, monospace;
+}
+html:root[data-theme="dark"] {
+  --card: #2b3425;
+}
+html body {
+  font: 400 15px/1.55 var(--mono);
+}
+.storefront {
+  font-size: 16px;
   overflow: clip;
   min-height: 100svh;
 }
-.graza :is(h1, h2, h3) {
+.storefront :where(.g-hero, .g-feature, .g-story, .g-products, .g-facts, footer) :is(h1, h2, h3) {
   font: 400 72px/1 var(--title);
   text-wrap: wrap;
   letter-spacing: -0.03em;
   word-spacing: 0;
 }
-.graza h3 {
+.storefront :is(.g-products, footer) h3 {
   font-size: 44px;
 }
-.graza :is(a, button) {
+.storefront :is(a, button) {
   text-decoration: none;
   cursor: pointer;
 }
-.graza :is(a, button, input):focus-visible {
+.storefront :is(a, button, input):focus-visible {
   outline: 3px solid #2587c4;
   outline-offset: 3px;
 }
-.graza svg {
+.storefront svg {
   stroke-width: 1.25;
 }
 .g-logo {
-  display: block;
   width: 132px;
   aspect-ratio: 132/36;
-  mask: url(/graza-local/logo.svg) center/contain no-repeat;
-  background: currentColor;
+  display: grid;
+  place-items: center;
 }
 .g-row,
 .g-top,
@@ -132,8 +142,8 @@
   display: none;
 }
 .g-top.g-solid {
-  color: var(--ink);
-  background: var(--cream);
+  color: var(--fg);
+  background: var(--paper);
   height: 60px;
 }
 .g-top.g-solid .g-logo {
@@ -185,9 +195,7 @@
   width: 58.3333%;
 }
 .g-btn {
-  font:
-    500 16px/1.2 StoreType,
-    monospace;
+  font: 500 16px/1.2 var(--mono);
   background: var(--lime);
   color: var(--ink);
   border: 1px solid var(--ink);
@@ -296,10 +304,8 @@
 .g-story {
   padding: 60px var(--pad) 0;
 }
-.g-olive {
-  width: 206px;
-  aspect-ratio: 206/191;
-  background: url(/graza-local/olives.svg) center/contain no-repeat;
+.g-art {
+  width: min(66%, 300px);
   margin: auto;
 }
 .g-story h2 {
@@ -327,7 +333,7 @@
 .g-grow article + article {
   margin-top: 76vh;
 }
-.g-grow img {
+.g-grow .inkDrawing {
   width: 100%;
   height: auto;
 }
@@ -353,7 +359,7 @@
   text-align: center;
 }
 .g-products .g-logo,
-.graza footer .g-logo {
+.storefront footer .g-logo {
   width: 100%;
 }
 .g-products h2 {
@@ -377,13 +383,7 @@
   height: 100%;
   object-fit: cover;
 }
-.g-photo video {
-  opacity: 0;
-  transition: opacity 0.22s;
-}
-.g-cards a:is(:hover, :focus) video[data-running] {
-  opacity: 1;
-}
+
 .g-photo .g-row {
   position: absolute;
   inset: 20px 16px auto;
@@ -477,7 +477,7 @@
   margin: 200px 0 12px;
   font: 400 28px var(--title);
 }
-.graza footer {
+.storefront footer {
   padding: 80px var(--pad) 24px;
 }
 .g-feed {
@@ -514,7 +514,8 @@
   padding: 28px 0;
   font-size: 13px;
 }
-body .g-dialog {
+body .shop-drawer dialog {
+  padding: clamp(20px, 3vw, 36px);
   position: fixed;
   inset: 0 0 auto auto;
   margin: 0;
@@ -522,30 +523,29 @@ body .g-dialog {
   max-width: 100%;
   height: 100dvh;
   max-height: 100dvh;
-  padding: 0;
   border-radius: 0;
   border: 0;
   border-left: 1px solid;
-  color: var(--ink);
-  background: var(--cream);
+  color: var(--fg);
+  background: var(--paper);
 }
-.g-dialog section {
+.shop-drawer dialog section {
   padding: 32px;
   min-height: 100%;
 }
-.g-dialog::backdrop {
+.shop-drawer dialog::backdrop {
   background: #242a1e77;
 }
-.g-dialog h2 {
+.shop-drawer dialog h2 {
   font-size: 52px;
 }
-.g-dialog input {
+.shop-drawer dialog input {
   margin-top: 32px;
   width: 100%;
   border: 1px solid;
   border-radius: 10px;
   padding: 10px;
-  background: var(--white);
+  background: var(--card);
 }
 .g-links,
 .g-picks {
@@ -635,8 +635,10 @@ body .g-dialog {
   }
 }
 @media (max-width: 1023px) {
-  .graza {
+  html:root {
     --pad: 20px;
+  }
+  .storefront {
     font-size: 15px;
   }
   .g-top,
@@ -659,7 +661,6 @@ body .g-dialog {
     margin-right: auto;
   }
   .g-top nav,
-  .g-top .g-account,
   .g-cart span,
   .g-announcement,
   .g-trees aside {
@@ -746,17 +747,17 @@ body .g-dialog {
   .g-footerLinks > div:first-child {
     grid-column: 1/-1;
   }
-  .graza footer .g-row {
+  .storefront footer .g-row {
     flex-wrap: wrap;
     gap: 18px;
   }
-  .graza h3 {
+  .storefront :is(.g-products, footer) h3 {
     font-size: 35px;
   }
   .g-story {
     padding-inline: 12px;
   }
-  .g-olive {
+  .g-art {
     width: 145px;
   }
   .g-trees {
@@ -773,7 +774,7 @@ body .g-dialog {
   .g-btn {
     font-size: 15px;
   }
-  .g-dialog section {
+  .shop-drawer dialog section {
     padding: 22px;
   }
   .g-footerLinks {
@@ -787,5 +788,709 @@ body .g-dialog {
   .g-top .g-logo,
   .g-top.g-solid .g-logo {
     width: 105px;
+  }
+}
+
+/* The same masthead collapses to a single line in the ordering workspace. */
+.g-logo svg {
+  width: 100%;
+  overflow: visible;
+}
+.g-top {
+  font: 500 16px/1.5 var(--mono);
+}
+.g-top a:hover {
+  text-decoration: none;
+}
+.g-top.g-solid {
+  border-bottom: var(--rule);
+}
+.g-top:has([aria-expanded="true"]) {
+  border-color: transparent;
+}
+.g-top button.icon {
+  border-radius: 100%;
+  width: 36px;
+  min-height: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: var(--white);
+  color: var(--ink);
+  padding: 0;
+  border: 1px solid;
+}
+.g-top button.icon:hover {
+  background: var(--lime);
+}
+.g-top :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.g-top svg,
+.g-motion svg {
+  stroke-width: 1.3;
+}
+.g-top .g-logo svg {
+  stroke: none;
+}
+.g-top .g-cart {
+  flex-shrink: 0;
+  font-size: 15px;
+}
+.g-top :is(.g-account, .g-cart, .g-round, button.icon) {
+  transition: background 0.2s;
+}
+.g-top [aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.g-links > div {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+.g-links a {
+  overflow-wrap: anywhere;
+}
+.shop-drawer dialog[open] {
+  animation: slide-in 0.23s ease-out;
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+.find-meal {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+}
+.find-meal input.field {
+  flex: 1;
+  min-width: 0;
+}
+.g-picks img.food {
+  height: auto;
+}
+.g-motion {
+  bottom: 12px;
+  left: 12px;
+}
+.g-hero .food-reel {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+}
+.food-reel img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: food-fade 18s infinite linear;
+  animation-play-state: paused;
+  opacity: 0;
+}
+.food-reel img:nth-child(1) {
+  animation-delay: -1.5s;
+}
+.food-reel img:nth-child(2) {
+  animation-delay: 4.5s;
+}
+.food-reel img:nth-child(3) {
+  animation-delay: 10.5s;
+}
+[data-moving="true"] .food-reel img {
+  animation-play-state: running;
+}
+@keyframes food-fade {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  7%,
+  33.34% {
+    opacity: 1;
+  }
+  40.34%,
+  100% {
+    opacity: 0;
+    transform: scale(1.075);
+  }
+}
+.g-hero:before {
+  background: #0006;
+}
+.g-hero .g-btn {
+  white-space: nowrap;
+  width: clamp(255px, 25%, 460px);
+}
+.g-feature,
+.g-recipes,
+.g-strip {
+  color: var(--ink);
+}
+.g-products .g-logo,
+.storefront footer .g-logo {
+  aspect-ratio: 490/119;
+}
+.g-grow .inkDrawing {
+  max-width: 330px;
+  margin: 0 auto 40px;
+  color: var(--ink);
+}
+.g-grow article p {
+  margin: 12px 0 18px;
+}
+.g-grow a {
+  display: inline-block;
+  border-bottom: 1px solid;
+}
+.g-grow:before {
+  background: var(--fg);
+}
+.g-photo .g-row span {
+  color: var(--ink);
+  background: var(--white);
+}
+.g-photo .g-row {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.g-products small {
+  display: block;
+  margin-top: 32px;
+}
+.g-cards h3 {
+  margin-top: 10px;
+}
+.g-cards img,
+.venue img,
+.g-feed img {
+  transition: transform 0.45s ease;
+}
+.g-cards a:is(:hover, :focus) img,
+.venue:hover img,
+.g-feed a:hover img {
+  transform: scale(1.045);
+}
+.g-feed a {
+  overflow: hidden;
+  border-radius: 16px;
+}
+.g-feed img.food,
+.g-recipes img.food {
+  height: auto;
+}
+.g-feed img.food {
+  width: 100%;
+  aspect-ratio: 1;
+}
+.g-feed a {
+  flex: 1 0 min(160px, 38vw);
+}
+.g-strip span {
+  display: inline-block;
+  animation: pass 50s linear infinite paused;
+}
+[data-moving="true"] .g-strip span {
+  animation-play-state: running;
+}
+@keyframes pass {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.g-recipes img.food {
+  aspect-ratio: 1.65;
+}
+.storefront .g-recipes button {
+  font-size: clamp(32px, 4.1vw, 80px);
+}
+.storefront .home .specials {
+  background: var(--paper);
+  border-top: var(--rule);
+}
+.storefront .home .specials > div:last-child {
+  border: var(--rule);
+  background: var(--card);
+}
+.g-legal {
+  gap: 16px;
+}
+.g-legal span {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1023px) {
+  .g-hero .g-btn {
+    width: 100%;
+  }
+  .g-top button.icon,
+  .g-top .g-account {
+    color: inherit;
+    background: none;
+    border: 0;
+    width: 30px;
+    height: 40px;
+    min-height: 40px;
+  }
+  .g-top button.icon:hover {
+    background: none;
+  }
+  .g-top .g-account {
+    position: absolute;
+    left: 54px;
+  }
+  .g-top .g-account svg {
+    height: 21px;
+    width: 21px;
+    align-self: center;
+  }
+  .g-top button.icon {
+    position: absolute;
+    left: 86px;
+  }
+  .g-top .g-cart {
+    font-size: 14px;
+  }
+  .g-hero .food-reel img {
+    object-position: 54% 50%;
+  }
+  .g-grow .inkDrawing {
+    margin-bottom: 20px;
+  }
+  .g-hero.g-trees .g-btn {
+    white-space: normal;
+  }
+}
+@media (max-width: 480px) {
+  .g-top,
+  .g-top.g-solid {
+    padding: 0 6px;
+    gap: 0;
+  }
+  .g-top .g-account {
+    left: 39px;
+  }
+  .g-top button.icon {
+    left: 70px;
+  }
+  .g-top .g-logo,
+  .g-top.g-solid .g-logo {
+    width: min(33vw, 132px);
+  }
+  .storefront .g-recipes button {
+    font-size: clamp(28px, 7vw, 35px);
+    padding: 3px;
+  }
+  .g-hero h1 {
+    font-size: clamp(32px, 10vw, 44px);
+  }
+  .g-hero .g-btn {
+    margin-bottom: 6px;
+  }
+  .g-motion {
+    bottom: 7px;
+    left: 7px;
+  }
+  .g-footerLinks {
+    gap: 18px;
+  }
+  .g-footerLinks h3 {
+    font-size: 34px;
+  }
+}
+
+/* Shared type and paper across accounts, menus, Genie and checkout. */
+#content.canvas,
+#content.chatspace,
+#content.story-page {
+  margin-top: 60px;
+}
+body .canvas {
+  padding: clamp(28px, 3vw, 54px) var(--pad) 65px;
+  max-width: 1500px;
+}
+html body :is(h1, h2, h3, .display, .resultHeading, .font-display) {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  word-spacing: normal;
+}
+body .canvas .title {
+  border-bottom: var(--rule);
+  padding: 0 0 28px;
+  margin-bottom: 14px;
+}
+body .canvas .title h1 {
+  font-size: clamp(46px, 5.6vw, 88px);
+}
+body .canvas .title .eyebrow:before,
+body .kicker:before {
+  content: "☼";
+  margin-right: 10px;
+}
+body .canvas :is(.eyebrow, .kicker),
+body .genie .receipt > small {
+  font: 500 14px/1.5 var(--mono);
+  letter-spacing: 0.02em;
+}
+body .canvas h2 {
+  font-size: clamp(32px, 3vw, 49px);
+}
+body .canvas h3 {
+  font-size: clamp(26px, 2.25vw, 37px);
+}
+body
+  :is(.canvas, .genie, .shop-drawer, .storefront)
+  :is(.btn, .chip, .icon, [data-slot="button"], .confirm, .field, input, select, textarea) {
+  font-family: var(--mono);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+body
+  :is(.canvas, .genie, .shop-drawer, .storefront)
+  :is(.btn, .confirm, [data-slot="button"].bg-ink) {
+  font-size: 14px;
+  line-height: 1.28;
+  border-radius: 99px;
+  text-transform: uppercase;
+}
+body
+  :is(.canvas, .genie, .shop-drawer, .storefront)
+  :is(.btn.primary, .btn.solid, .confirm, [data-slot="button"].bg-ink) {
+  background: var(--lime);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  box-shadow: 3px 4px 0 var(--ink);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+body
+  :is(.canvas, .genie, .shop-drawer, .storefront)
+  :is(.btn.primary, .btn.solid, .confirm, [data-slot="button"].bg-ink):hover:not(:disabled) {
+  transform: translate(3px, 4px);
+  box-shadow: none;
+}
+body .canvas .panel,
+body .canvas .profile-page form {
+  border: var(--rule);
+  background: var(--card);
+  box-shadow: none;
+  padding: clamp(18px, 2.3vw, 38px);
+}
+body .canvas .panel .panel {
+  background: var(--paper);
+}
+body .canvas :is(.caseRow, .historyRow, .memberLine, .basketline, .resultHeading) {
+  border-bottom: var(--rule);
+}
+body .canvas .access-page {
+  background: var(--paper);
+  border: var(--rule);
+  box-shadow: none;
+  max-width: 1180px;
+}
+body .canvas .access-photo {
+  border-radius: 18px;
+}
+body .canvas .account-inner h1 {
+  font-size: clamp(50px, 5.4vw, 86px);
+}
+body .canvas .account-inner label {
+  font-weight: 500;
+}
+body .canvas .profile-page form {
+  padding: clamp(16px, 2vw, 30px);
+}
+body .canvas .searchBar {
+  background: var(--leaf);
+  border: var(--rule);
+  padding: clamp(18px, 2.25vw, 34px);
+}
+body .canvas .resultHeading {
+  font-size: clamp(32px, 3vw, 52px);
+}
+body .canvas .venue {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+body .canvas .venue .dishPhoto {
+  border: var(--rule);
+  border-radius: 18px;
+  overflow: hidden;
+}
+body .canvas .venue > div:last-child {
+  padding: 0 4px;
+}
+body .canvas .venue h3 {
+  line-height: 1.08;
+}
+body .canvas .venueHero {
+  border: var(--rule);
+}
+body .canvas .menuList .dishCard {
+  border-top: var(--rule);
+}
+body .canvas .menuBar {
+  top: 60px;
+}
+body .genie .desk {
+  min-height: calc(100dvh - 60px);
+}
+body .genie .dialog,
+body .genie .desk > .cartSide {
+  height: calc(100dvh - 60px);
+}
+body .genie .heading h1 {
+  font-size: 39px;
+}
+body .genie .welcome h2 {
+  font-size: clamp(42px, 4.5vw, 72px);
+}
+body .genie .welcome button {
+  font: 400 14px/1.4 var(--mono);
+}
+body .genie .welcome .welcomeBowl {
+  max-width: 150px;
+}
+body .genie .receipt {
+  border-bottom: var(--rule);
+}
+body .genie .receipt h2 {
+  font-size: 42px;
+}
+body .genie .threadTools {
+  margin-left: 10px;
+}
+body .genie .threadTools button {
+  font-family: var(--mono);
+}
+body .genie .heading small {
+  font-size: 12px;
+}
+body .genie .receipt label {
+  font-size: 14px;
+}
+body .genie .dialog .scroll {
+  min-height: 0;
+}
+body .genie .dialog .filters {
+  flex-shrink: 0;
+}
+body .genie form {
+  border: 1px solid var(--edge);
+}
+body .basketline strong {
+  font: 400 24px/1.1 var(--display);
+}
+body .shop-drawer dialog,
+.g-top {
+  font-family: var(--mono);
+}
+body .shop-drawer dialog {
+  padding: clamp(20px, 3vw, 36px);
+}
+@media (max-width: 700px) {
+  body .canvas {
+    padding-top: 26px;
+  }
+  body .canvas .title {
+    padding-bottom: 18px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  body .canvas .title h1 {
+    font-size: clamp(41px, 11vw, 56px);
+  }
+  body .canvas .access-page .account-inner {
+    padding: 20px;
+  }
+  body .genie .threadTools {
+    margin-left: 0;
+  }
+  body .genie .heading h1 {
+    font-size: 32px;
+  }
+  body .genie .welcome h2 {
+    font-size: 36px;
+  }
+  body .genie .welcome button {
+    padding: 7px 12px;
+  }
+  body .canvas .panel {
+    padding: 16px;
+  }
+  body .canvas .access-photo {
+    min-height: 165px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .food-reel img:first-child {
+    opacity: 1;
+    animation: none;
+  }
+  .food-reel img:not(:first-child) {
+    display: none;
+  }
+  .g-strip span,
+  [data-moving="true"] .g-strip span {
+    animation: none;
+  }
+}
+
+/* Keep unauthenticated order pages useful before there is a receipt. */
+.join-us {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 74px);
+  background: var(--leaf);
+  padding: clamp(30px, 6vw, 100px);
+  border: var(--rule);
+  border-radius: 20px;
+  min-height: 48svh;
+}
+.join-us .inkDrawing {
+  width: 100%;
+  max-width: 380px;
+  margin: auto;
+}
+.join-us p {
+  margin: 16px 0 30px;
+  max-width: 44ch;
+}
+body .canvas .join-us h2 {
+  font-size: clamp(40px, 5.6vw, 84px);
+}
+.join-us .row {
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.join-group {
+  background: var(--peach);
+}
+.join-memory {
+  grid-column: 1/-1;
+  background: var(--lemon);
+  padding: 36px;
+  min-height: 0;
+}
+body .canvas .join-memory h2 {
+  font-size: 40px;
+}
+.join-cart {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-height: 0;
+  text-align: center;
+  padding: 32px 12px;
+  background: transparent;
+  border: 0;
+}
+.join-cart .inkDrawing {
+  width: min(210px, 66%);
+}
+.join-cart .row {
+  justify-content: center;
+}
+body .canvas .join-cart h2 {
+  font-size: clamp(36px, 4vw, 56px);
+}
+body .canvas .settingsList > a:nth-child(2) {
+  background: var(--leaf);
+}
+body .canvas .settingsList > a:nth-child(3) {
+  background: var(--peach);
+}
+body .canvas .settingsList {
+  margin: auto;
+  width: 100%;
+  max-width: none;
+}
+body .canvas .title {
+  max-width: none;
+}
+.g-logo svg {
+  transform: scaleY(1.23);
+}
+.storefront .g-products .g-logo,
+.storefront footer .g-logo {
+  aspect-ratio: 4.25;
+}
+.g-top .g-logo {
+  aspect-ratio: 4.35;
+}
+.g-top.g-solid .g-logo {
+  top: 14px;
+}
+.g-top .g-logo:hover {
+  opacity: 0.9;
+}
+@media (max-width: 1023px) {
+  .g-top.g-solid .g-logo {
+    top: auto;
+  }
+}
+@media (max-width: 640px) {
+  .join-us {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    gap: 25px;
+    padding: 22px;
+  }
+  .join-us .inkDrawing {
+    max-width: 175px;
+  }
+  .join-cart {
+    padding: 16px 0;
+  }
+  .join-us p {
+    margin: 12px 0 20px;
+  }
+  .join-us .row {
+    gap: 16px;
+  }
+  body .canvas .join-us h2 {
+    font-size: 38px;
+  }
+}
+html[data-theme="dark"]
+  :is(.join-us:not(.join-cart), .g-grow, .emptyHistory, .emptyBasket)
+  .inkDrawing {
+  color: #fff4ec;
+}
+html[data-theme="dark"] .g-grow .inkDrawing {
+  background: var(--white);
+  border-radius: 50%;
+  padding: 25px;
+  color: var(--ink);
+}
+html[data-theme="dark"] .g-feature .g-btn,
+html[data-theme="dark"] .g-recipes .g-btn {
+  background: var(--cream);
+}
+html[data-theme="dark"] .g-feature .g-eyebrow,
+html[data-theme="dark"] .g-feature h2,
+html[data-theme="dark"] .g-feature p {
+  color: var(--ink);
+}
+html[data-theme="dark"] .g-top:has(.g-browse button[aria-expanded="true"]) {
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-drawer dialog[open] {
+    animation: none;
   }
 }

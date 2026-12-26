@@ -28,7 +28,7 @@ export function Basket({
   useEffect(() => {
     if (refresh) data.reload();
   }, [refresh]);
-  if (!c || data.error) return <Wait error={data.error} />;
+  if (!c || data.error) return <Wait area={review ? undefined : "cart"} error={data.error} />;
   const version = c.version;
   async function edit(id: string, quantity: number) {
     set(true);

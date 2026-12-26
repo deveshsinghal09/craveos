@@ -1,10 +1,9 @@
 "use client";
 import { Hamper } from "../illustrations";
-import { useLive } from "../live";
+import { useProfile, useLive } from "../live";
 import { useState, useEffect } from "react";
 import {
   menuPage,
-  profile,
   restaurantsPage,
   savedAddress,
   previewView,
@@ -87,7 +86,7 @@ function Shared({ id, save }: { id: string; save: (s: string) => void }) {
 }
 function Editor({ id, group: g, reload }: { id: string; group: Group; reload: () => void }) {
   const router = useRouter();
-  const me = useData("profile", profile.parse).value;
+  const me = useProfile();
   const people = [
     ...new Set([...g.contributions.map((i) => i.member), ...g.feed.map((i) => i.member)]),
   ];
@@ -371,7 +370,7 @@ export default function Together() {
         </p>
       )}
       {groups.error ? (
-        <Wait error={groups.error} />
+        <Wait area="group" error={groups.error} />
       ) : (
         <>
           <div className="tiles groupForms">

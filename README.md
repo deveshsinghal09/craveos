@@ -94,8 +94,14 @@ Run `pnpm db:migrate` before restarting the API. Migration 011 expires older inv
 
 See [the evaluation guide](docs/EVALUATION.md) for the disposable database, local CPU inference server, official sample conversations and seven verification layers. Use pnpm run eval for the live model and pnpm run eval --rules for the deterministic comparison. Run pnpm eval:adversarial for an overlapping security subset. Open [/evaluations](http://localhost:3000/evaluations) after a run. Only the sanitized summary is served. Keep original inputs and raw results local. [Failure analysis](docs/FAILURE_ANALYSIS.md) explains the local measurements and unresolved expectations.
 
+### Food storefront
+
+Open [CraveOS](http://localhost:3000) and choose Explore to search the restaurant catalogue or Genie for guided ordering. The header cart opens the signed-in basket. Review checkout shows the current total and asks for explicit approval before a simulated order. Group orders have their own host review. Use the menu for order history, Crave Shield, MCP setup, evaluations and settings.
+
+The hero cycles illustrative food photographs with a pause control. For optional original video footage see [the Google Flow brief](docs/FLOW_PROMPTS.md). The typography defaults to the bundled Fraunces family and a system monospace face if the local reference fonts are absent. The supplied reference fonts are excluded from version control. Do not redistribute them without rights.
+
 ### Optional local burger film
 
 For the Ember & Bun illustration, run `node tools/ember.mjs` from the repository root with Node, curl and FFmpeg with libwebp installed. Restart the web dev server or rebuild the web app afterwards. The script downloads the supplied clips, two stills and fonts to the ignored `apps/web/public/ember` directory. It extracts 295 WebP frames. Without the prepared media the build selects the original paneer story. Check rights to the supplied films and stills before any public use.
 
-Visit the home page. Scroll or use the three stage buttons to move between the drop, labelled layers and line-up. Reduced motion skips the timed intro. The six burgers are illustrative. The menu link opens a live catalogue search, and the chat icon opens Genie. Neither places an order.
+Visit [the food story](http://localhost:3000/story). Scroll or use the three stage buttons to move between the drop, labelled layers and line-up. Reduced motion skips the timed intro. The six burgers are illustrative. The menu link opens a live catalogue search, and the chat icon opens Genie. Neither places an order.

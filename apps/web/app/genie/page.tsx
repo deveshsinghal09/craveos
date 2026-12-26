@@ -1,7 +1,7 @@
 "use client";
-import { createPortal } from "react-dom";
+
 import { History, SquarePen } from "lucide-react";
-import { profile } from "@craveos/contracts";
+
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Bowl } from "../bowl";
@@ -13,7 +13,7 @@ import {
   transcript,
   type Address,
 } from "@craveos/contracts";
-import { useLive } from "../live";
+import { useProfile, useLive } from "../live";
 import { Timeline } from "./timeline";
 import Voice from "./voice";
 import { Basket } from "../basket";
@@ -47,10 +47,8 @@ const suggestions = [
 ];
 export default function Genie() {
   const live = useLive();
-  const person = useData("profile", profile.parse).value;
-  const [history, openHistory] = useState(false),
-    [slot, setSlot] = useState<HTMLElement | null>(null);
-  useEffect(() => setSlot(document.getElementById("threadSlot")), []);
+  const person = useProfile();
+  const [history, openHistory] = useState(false);
 
   const latest = live?.orders[0];
   const [mobile, isMobile] = useState(false),
@@ -314,7 +312,6 @@ export default function Genie() {
   );
   return (
     <main className="genie">
-      {slot && !mobile && createPortal(thread, slot)}
       {history && chat && (
         <Modal title="Conversation history" close={() => openHistory(false)}>
           <p className="hint">
@@ -334,6 +331,7 @@ export default function Genie() {
               <ChefHat size={30} />
             </span>
             <h1>Genie</h1>
+            {!mobile && thread}
             <small>{mode || "Food assistant"}</small>
             {mobile && (
               <button className="icon" aria-label="Open cart" onClick={() => setDrawer(true)}>
@@ -442,9 +440,14 @@ export default function Genie() {
                 </div>
                 <h2>What sounds good?</h2>
                 <p>Find meals matched to your preferences.</p>
-                <Link className="btn primary" href="/signup">
-                  Create an account
-                </Link>
+                <div className="row justify-center">
+                  <Link className="btn primary" href="/login">
+                    Sign in
+                  </Link>
+                  <Link className="btn" href="/signup">
+                    Create an account
+                  </Link>
+                </div>
               </div>
             )}
             {latest && chat && (
@@ -465,7 +468,7 @@ export default function Genie() {
             <Timeline events={tools} busy={busy} />
             {busy && <small role="status">{activity}…</small>}
           </div>
-          {notice && (
+          {notice && notice !== "Sign in to start a conversation." && (
             <p role="alert">
               {notice} {!chat && <Link href="/account">My account</Link>}
             </p>

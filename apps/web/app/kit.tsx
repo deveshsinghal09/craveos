@@ -2,6 +2,7 @@
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { Hamper, Courier } from "./illustrations";
 import { X } from "lucide-react";
 export const money = (n: number) =>
   "₹" + (n / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
@@ -61,7 +62,49 @@ export function useData<T>(path: string, parse: (data: unknown) => T, interval =
   }, [path, key, interval]);
   return { value, error, reload: () => refresh((k) => k + 1), set };
 }
-export function Wait({ error }: { error: string }) {
+export function Wait({
+  error,
+  area,
+}: {
+  error: string;
+  area?: "cart" | "orders" | "group" | "memory" | undefined;
+}) {
+  if (area && error === "Sign in to continue.") {
+    const titles = {
+      cart: [
+        "What’s in your cart?",
+        "Sign in to review dishes, check your budget and choose a delivery address.",
+      ],
+      orders: [
+        "From kitchen to doorstep",
+        "Sign in to see your past orders and follow a simulated delivery.",
+      ],
+      group: [
+        "Bring everyone to the table",
+        "Sign in to create a shared cart or join a friend’s order.",
+      ],
+      memory: ["Your usual, remembered", "Sign in to see, edit or clear your taste preferences."],
+    } as const;
+    const [title, description] = titles[area];
+    return (
+      <section className={"join-us join-" + area}>
+        {area === "orders" ? <Courier /> : <Hamper />}
+        <div>
+          <h2>{title}</h2>
+          <p>{description}</p>
+          <div className="row">
+            <Link href="/login" className="btn primary">
+              Sign in
+            </Link>
+            <Link className="underline" href="/signup">
+              Create an account
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return error ? (
     <p role="alert">
       {error}{" "}
