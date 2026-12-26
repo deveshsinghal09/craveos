@@ -185,3 +185,5 @@ Frontend paths are under apps/web/app. Browser test paths are under tests/e2e.
 Homepage motion and labels — apps/web/app/store.tsx and store.css, verified by tests/e2e/store.spec.ts.
 
 Retired food story — apps/web/app/shell.tsx and tests/e2e/{story,customer}.spec.ts verify route removal, navigation and homepage discovery.
+
+Featured media looping and caption removal — apps/web/app/store.tsx, store.css and tests/e2e/store.spec.ts.

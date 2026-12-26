@@ -19,7 +19,6 @@ const features = [
           name: "Paneer, stacked high",
           art: "burger-poster",
           film: "burger",
-          caption: "Illustrative burger",
           label: "Paneer special",
           text: "Try paneer tikka or a creamy paneer curry.",
           cta: "Explore paneer dishes",
@@ -32,7 +31,6 @@ const features = [
     name: "The dosa spread",
     art: hasPlate ? "dosa-plate-poster" : "dosa",
     film: hasPlate ? "dosa-plate" : undefined,
-    caption: hasPlate ? "Illustrative dosa" : undefined,
     label: "South Indian",
     text: "Try a crisp masala dosa with chutney.",
     cta: "Explore South Indian",
@@ -166,7 +164,6 @@ function Feature({ playing }: { playing: boolean }) {
   const film = useRef<HTMLVideoElement>(null);
   const [visible, setVisible] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [ended, setEnded] = useState(false);
   const video = "film" in item && !failed ? item.film : undefined;
 
   useEffect(() => {
@@ -184,25 +181,23 @@ function Feature({ playing }: { playing: boolean }) {
 
   useEffect(() => {
     const el = film.current;
-    if (!el || !video || ended || !playing || !visible) return;
+    if (!el || !video || !playing || !visible) return;
     void el.play().catch((error: unknown) => {
       if (film.current === el && !(error instanceof DOMException && error.name === "AbortError"))
         setFailed(true);
     });
     return () => el.pause();
-  }, [playing, visible, video, ended]);
+  }, [playing, visible, video]);
 
   const move = (n: number) => {
-    setEnded(false);
     setFailed(false);
     select((i) => (i + n + features.length) % features.length);
   };
   useEffect(() => {
-    if (!playing || !visible || hold || (video && !ended)) return;
-    // Hold the final frame briefly before the next feature.
-    const t = setTimeout(() => move(1), ended ? 1000 : 3000);
+    if (!playing || !visible || hold || video) return;
+    const t = setTimeout(() => move(1), 3000);
     return () => clearTimeout(t);
-  }, [playing, visible, hold, video, ended, pos]);
+  }, [playing, visible, hold, video, pos]);
   return (
     <section
       id="featured"
@@ -238,16 +233,15 @@ function Feature({ playing }: { playing: boolean }) {
             src={`/food/${video}.mp4`}
             poster={`/food/${item.art}.jpg`}
             muted
+            loop
             playsInline
             preload="none"
             aria-hidden="true"
-            onEnded={() => setEnded(true)}
             onError={() => setFailed(true)}
           />
         ) : (
           <Photo name={item.art} alt={item.name} />
         )}
-        {"caption" in item && item.caption && <span>{item.caption}</span>}
       </a>
     </section>
   );

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 test("CraveOS browsing, motion and cart keep the storefront inside the app", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -103,6 +103,21 @@ test("local food film plays silently, pauses offscreen and respects motion contr
   await expect.poll(async () => (await state()).paused).toBe(true);
 });
 
+async function expectLoop(clip: Locator) {
+  await expect(clip).toHaveJSProperty("loop", true);
+  await clip.evaluate((video: HTMLVideoElement) => {
+    video.currentTime = video.duration - 0.4;
+  });
+  await expect
+    .poll(() =>
+      clip.evaluate(
+        (video: HTMLVideoElement) =>
+          !video.paused && video.currentTime > 0.05 && video.currentTime < video.duration / 2,
+      ),
+    )
+    .toBe(true);
+}
+
 test("featured burger respects motion preferences and links to the live paneer search", async ({
   page,
 }) => {
@@ -112,7 +127,7 @@ test("featured burger respects motion preferences and links to the live paneer s
   test.skip(!(await film.count()) && !process.env.TEST_BURGER_FILM, "Optional burger film absent");
   await expect(film).toHaveAttribute("src", "/food/burger.mp4");
   await expect(film).toHaveAttribute("poster", "/food/burger-poster.jpg");
-  await expect(page.getByText("Illustrative burger")).toBeVisible();
+  await expect(page.getByText("Illustrative burger")).toHaveCount(0);
   const state = () =>
     film.evaluate((el: HTMLVideoElement) => ({
       paused: el.paused,
@@ -126,6 +141,7 @@ test("featured burger respects motion preferences and links to the live paneer s
   await expect.poll(async () => (await state()).paused).toBe(true);
   await film.scrollIntoViewIfNeeded();
   await expect.poll(async () => (await state()).paused).toBe(false);
+  await expectLoop(film);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(async () => (await state()).paused).toBe(true);
   await page.getByRole("link", { name: "Explore paneer dishes" }).click();
@@ -156,15 +172,10 @@ test("dosa plate transitions from a still to a full turn and opens South Indian 
     .toBeGreaterThan(0.2);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(() => plate.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
-  // The carousel holds its position while the previous control has focus or hover.
-  await page.mouse.move(1, 1);
-  await page.locator(":focus").evaluateAll((nodes) => {
-    for (const node of nodes) if (node instanceof HTMLElement) node.blur();
-  });
-  await plate.evaluate((el: HTMLVideoElement) => {
-    el.currentTime = el.duration - 0.5;
-  });
+  await expect(page.getByText("Illustrative dosa")).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expectLoop(plate);
+  await page.getByRole("button", { name: "Next feature" }).click();
   await expect(page.getByRole("heading", { name: "One table, one cart" })).toBeVisible();
   await page.getByRole("button", { name: "Previous feature" }).click();
   await page.getByRole("link", { name: "Explore South Indian" }).click();

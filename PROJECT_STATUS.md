@@ -199,3 +199,5 @@ First Vitest run had a stale clarification assertion and one MCP timeout. Update
 Removed homepage motion button, announcement strip and footer photo label. Two initial carousel tests held focus after switching slides. Moving focus and pointer away before testing auto-advance restored the expected behaviour. All 12 desktop/mobile storefront checks, lint, types and production build passed.
 
 Removed Our food story from navigation, the footer and route tree. Deleted its dedicated components, playback controller and CSS. Route type generation, lint, type checking, production build, 3 unit tests and 26 desktop/mobile Chrome tests passed.
+
+Removed burger and dosa captions and enabled native looping. Lint, type checks, production build and 12 desktop/mobile storefront tests passed, including playback across loop boundaries.

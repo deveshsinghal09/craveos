@@ -109,3 +109,5 @@ Keep diet and allergen codes in request values and use foodLabel for customer te
 Home motion follows device reduced-motion preferences without a floating toggle. Keep simulation disclosures in the ordering flow.
 
 The /story route is retired. Category discovery and the draggable plate live on the homepage. Keep them independent of the old Ember film.
+
+Featured burger and dosa clips repeat until visitors switch slides or scroll away. Respect reduced motion. The group panel is awaiting user-supplied media.
