@@ -6,12 +6,12 @@ import type { ModelConfig } from "./intent.js";
 
 const test = it.runIf(process.env.TEST_DATABASE_URL && process.env.TEST_DATASET);
 const path = "/api/genie/chat";
-async function chat(model: ModelConfig = {}) {
+async function chat(model: ModelConfig = {}, city = "Bengaluru") {
   const s = await shopper(model);
   await s.request("POST", "/api/addresses", {
     label: "Home",
     addressLine: "Test lane",
-    city: "Bengaluru",
+    city,
     lat: 13,
     lng: 77,
   });
@@ -393,3 +393,67 @@ test("weather after closing explains availability without selecting a closed mea
     await close();
   }
 }, 20000);
+
+// Counterfactual inventory only. Never loaded by the seeder or official scorer.
+for (const [id, city, dish, price] of [
+  [5, "Pune", "Paneer Biryani", 250],
+  [15, "Delhi", "Chicken Biryani", 240],
+  [20, "Mumbai", "Fruit Custard", 120],
+  [29, "Pune", "Chicken Biryani", 240],
+  [34, "Hyderabad", "Fruit Custard", 120],
+] as const) {
+  test(
+    "synthetic inventory for request " + id,
+    async () => {
+      const { send, pool, close, request, h } = await chat({}, city);
+      const rid = "synthetic-" + crypto.randomUUID();
+      const did = "D" + (9400 + id);
+      try {
+        const { loadDataset } = await import("../catalogue/dataset.js");
+        const c = (await loadDataset()).intents.find((i) => i.id === id)!;
+        expect((await request("PATCH", "/api/profile", c.profile)).statusCode).toBe(200);
+        await pool.query(
+          `INSERT INTO restaurants(id,name,city,cuisine,description,lat,lng,rating,opens,closes,is_open,price_band,imported_name)
+ VALUES($1,'Synthetic Kitchen',$2,$3,'Test inventory',18,76,4.9,'09:00','21:00',true,1,'Synthetic Kitchen')`,
+          [rid, city, dish === "Fruit Custard" ? "Desserts" : "Biryani"],
+        );
+        await pool.query(
+          `INSERT INTO dishes(id,restaurant_id,name,veg_type,jain_friendly,spice_level,price_paise,prep_minutes,rating,declared_allergens,imported_name)
+ VALUES($1,$2,$3,$4,false,1,$5,12,5,'{}',$3)`,
+          [did, rid, dish, dish.startsWith("Chicken") ? "nonveg" : "veg", price * 100],
+        );
+        const result = await send(c.text);
+        if (id === 5) {
+          expect(result.state.choice).toBeFalsy();
+          expect(result.state.cart?.items ?? []).toHaveLength(0);
+          expect((await request("PATCH", "/api/profile", { budget: 3000 })).statusCode).toBe(200);
+          await send("Start over");
+          const next = await send(c.text);
+          if (next.state.choice) await send("Add it");
+          expect((await send("preview")).state.pending?.totalPaise).toBe(250000);
+          expect((await send("confirm")).state.phase).toBe("AWAITING_HIGH_VALUE_APPROVAL");
+        } else {
+          expect(result.state.choice?.id).toBe(did);
+          if (dish === "Fruit Custard") {
+            expect(result.state.choice?.allergens).not.toContain("tree_nut");
+            expect(result.state.choice?.pricePaise).toBeLessThan(15000);
+          } else {
+            expect(result.state.quantity).toBe(2);
+            await send("Add it");
+            expect((await send("preview")).state.pending?.totalPaise).toBe(2 * price * 100);
+          }
+        }
+        expect((await request("GET", "/api/orders")).json().total).toBe(0);
+      } finally {
+        await pool.query(
+          "DELETE FROM users WHERE id IN (SELECT user_id FROM sessions WHERE digest=$1)",
+          [(await import("../authentication/session.js")).digest(h.cookie.split("=")[1]!)],
+        );
+        await pool.query("DELETE FROM dishes WHERE restaurant_id=$1", [rid]);
+        await pool.query("DELETE FROM restaurants WHERE id=$1", [rid]);
+        await close();
+      }
+    },
+    30000,
+  );
+}
