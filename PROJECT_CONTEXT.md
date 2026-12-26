@@ -97,3 +97,7 @@ The second featured meal uses the supplied 6-second plate film after the burger.
 ## Supabase sign-in
 
 The API exchanges PKCE and OTP proofs directly with the configured Supabase project. Only the local session reaches the browser. New identities need a short-lived profile ticket and explicit city and diet selection. Never merge a verified identity into an existing password profile by email. See docs/SUPABASE.md. The local API uses the existing hosted CraveOS project for email. Google uses automatic detection. Phone sign-in is intentionally unsupported, including when upstream settings advertise it. Email delivery and live consent remain unverified. Keep the ignored environment file private.
+
+## Customer storefront
+
+Keep developer destinations out of shared navigation, both footers and the food story. The server checks CRAVEOS_INTERNAL_TOOLS for the two diagnostic routes and Shield examples at request time. Only the private walkthrough and test server should enable it. Customer errors are mapped in kit.tsx. Keep raw exception messages and tool payloads out of the UI. Preserve simulated-delivery and illustrative food disclosures. The address form supports optional device location with a manual fallback. Phone authentication stays removed.

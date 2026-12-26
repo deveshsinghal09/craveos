@@ -41,7 +41,7 @@ const features = [
   },
   {
     name: "One table, one cart",
-    art: "pizza",
+    art: "street",
     label: "Crave Together",
     text: "Share an invitation, choose your own dishes and review the total together.",
     cta: "Start a group order",
@@ -69,7 +69,7 @@ const dishes = [
   ["Noodles", "Chinese"],
   ["Dosa", "South Indian"],
   ["Salad", "Healthy"],
-  ["Samosas", "Street Food"],
+  ["Street food", "Street Food"],
   ["Sweets", "Desserts"],
   ["Fish", "Seafood"],
 ] as const;
@@ -378,13 +378,11 @@ function Footer() {
         ))}
         <div>
           <Link href="/account">My account</Link>
-          <a href="https://github.com/deveshsinghal09/craveos">GitHub ↗</a>
-          <Link href="/connect">MCP setup</Link>
         </div>
       </div>
       <div className="g-row g-legal">
         <span>CraveOS · Powered by Twiggy</span>
-        <span>Illustrative photography · Simulated delivery</span>
+        <span>Illustrative photography</span>
         <a href="#start">Back to top ↑</a>
       </div>
       <Brand />
@@ -412,7 +410,7 @@ export default function Store() {
         <Hero playing={playing} />
         <div className="g-announcement">
           <span>CraveOS · Powered by Twiggy</span>
-          <span>Illustrative photos · Simulated delivery</span>
+          <span>Simulated delivery</span>
         </div>
         <Feature playing={playing} />
         <section className="g-story" id="how">

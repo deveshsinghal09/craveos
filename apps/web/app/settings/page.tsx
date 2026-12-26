@@ -16,11 +16,11 @@ export default function Settings() {
 
         <Link className="panel stack" href="/account">
           <h2>Food preferences ↗</h2>
-          <p>Change your dietary profile, exclusions and default budget.</p>
+          <p>Edit your diet, allergens and budget.</p>
         </Link>
         <Link className="panel stack" href="/account#addresses">
           <h2>Delivery addresses ↗</h2>
-          <p>Manage locations for delivery estimates.</p>
+          <p>Add or edit a delivery address.</p>
         </Link>
         <Memory />
       </div>

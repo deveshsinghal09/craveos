@@ -16,7 +16,14 @@ export default function Track() {
   const router = useRouter();
   const o = order.value,
     t = live && live.events.length >= (timeline.value?.events.length ?? 0) ? live : timeline.value;
-  if (!o || !t || order.error) return <Wait error={timeline.error || order.error} />;
+  if (!o || !t || order.error)
+    return (
+      <main className="stack">
+        <Link href="/orders">← Order history</Link>
+        <h1>Order details</h1>
+        <Wait error={timeline.error || order.error} />
+      </main>
+    );
   const state = t.events.at(-1)?.status ?? o.status;
   async function action(cancel: boolean) {
     set(true);
@@ -50,15 +57,19 @@ export default function Track() {
     <main className="max-w-3xl mx-auto stack">
       <Link href="/orders">← Order history</Link>
       <Title
-        tag={"Delivery simulator · " + t.simulationRate + "×"}
-        title={state.replaceAll("_", " ").toLowerCase()}
+        tag={"Simulated delivery · " + t.simulationRate + "×"}
+        title={
+          state === "OUT_FOR_DELIVERY"
+            ? "Out for delivery"
+            : state === "PREPARING"
+              ? "Preparing your food"
+              : "Order " + state.toLowerCase()
+        }
       />
       <section className="panel stack" aria-live="polite">
         <div className="between">
           <h2>Order timeline</h2>
-          <span className="hint">
-            #{o.id.slice(0, 8)} · {o.restaurantId}
-          </span>
+          <span className="hint">{new Date(o.createdAt).toLocaleString()}</span>
         </div>
         {state !== "CANCELLED" && (
           <>
@@ -71,10 +82,9 @@ export default function Track() {
               />
             </div>
             <p className="hint">
-              Simulated milestones · no GPS{" "}
               {o.snapshot &&
                 state !== "DELIVERED" &&
-                " · Estimated arrival " +
+                "Estimated arrival " +
                   new Date(
                     Date.parse(o.createdAt) +
                       (o.snapshot.estimatedEtaMinutes * 60000) / t.simulationRate,
@@ -97,7 +107,7 @@ export default function Track() {
               </span>
             ))}
         <p className="hint">
-          {live ? "Live updates" : "Checking every five seconds"} · No courier is dispatched.
+          {live ? "Live updates" : "Checking for updates"} · No courier is dispatched.
         </p>
       </section>
       <section className="panel stack">
@@ -118,7 +128,7 @@ export default function Track() {
           </button>
         ) : (
           <button disabled={busy} className="btn primary" onClick={() => void action(false)}>
-            Rebuild cart at current prices
+            Reorder at current prices
           </button>
         )}
       </section>

@@ -111,9 +111,10 @@ test("Genie streams recommendations, persists edits and requires preview consent
     await send("Make it two");
     const trace = page.locator(".trace");
     await trace.locator(":scope > summary").click();
-    await expect(trace.getByText(/Cart updated ·/)).toBeVisible();
-    await trace.getByText(/Cart updated ·/).click();
-    await expect(trace.locator("code:visible")).toContainText("add_to_cart");
+    await expect(trace.getByText(/^Cart updated ·/)).toBeVisible();
+    await trace.getByText(/^Cart updated ·/).click();
+    await expect(trace.getByText(/Adding to your cart · Completed/)).toBeVisible();
+    await expect(trace).not.toContainText(/add_to_cart|dishId|confirmationId/);
     await trace.locator(":scope > summary").click();
     if (info.project.name === "mobile")
       await page.getByRole("button", { name: "Open cart" }).click();

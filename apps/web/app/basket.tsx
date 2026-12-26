@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Minus, Plus, ShieldCheck, Trash2, Clock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cartView } from "@craveos/contracts";
-import { api, notify, problem, useData, Wait, Food, money } from "./kit";
+import { api, notify, policyMessage, problem, useData, Wait, Food, money } from "./kit";
 import "./basket.css";
 export function Basket({
   refresh = 0,
@@ -136,7 +136,7 @@ export function Basket({
           <ShieldCheck size={18} /> Crave Shield
         </Link>
         {c.blocked ? (
-          <p role="alert">{c.blocked.toLowerCase().replaceAll("_", " ")}</p>
+          <p role="alert">{policyMessage(c.blocked)}</p>
         ) : (
           <>
             <p>Saved diet and listed allergens checked.</p>
@@ -151,12 +151,12 @@ export function Basket({
       {review ? (
         <button
           className="btn primary"
-          disabled={locked || busy || !c.available || c.pricesChanged}
+          disabled={locked || busy || !c.available || !!c.blocked || c.pricesChanged}
           onClick={review}
         >
           Review order
         </button>
-      ) : c.available && !c.pricesChanged ? (
+      ) : c.available && !c.blocked && !c.pricesChanged ? (
         <Link className="btn solid" href="/genie/checkout">
           Review checkout ↗
         </Link>

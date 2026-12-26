@@ -42,10 +42,11 @@ export default function Memory() {
         void change(e.currentTarget);
       }}
     >
-      <h2>Order memory</h2>
+      <h2>Your favourites</h2>
       <p>
-        Based on {m.orders} recent non-cancelled orders. These suggestions never change your safety
-        rules, budget or delivery destination.
+        {m.orders
+          ? "Based on your recent orders. Cancelled orders are excluded."
+          : "Choose your favourites or let Genie learn from future orders."}
       </p>
       <p>
         Typical spice {m.spice ?? "—"} / 5 · Average total{" "}
@@ -101,8 +102,7 @@ export default function Memory() {
         />
       </label>
       <p className="hint">
-        Leave blank to infer from history. Clearing memory keeps receipts and starts learning from
-        future orders.
+        Leave fields blank to use your order history. Clearing preferences keeps your receipts.
       </p>
       <div className="row">
         <button disabled={busy} className="btn primary">

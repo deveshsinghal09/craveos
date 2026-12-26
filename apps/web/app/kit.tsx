@@ -6,7 +6,63 @@ import { Hamper, Courier } from "./illustrations";
 import { X } from "lucide-react";
 export const money = (n: number) =>
   "₹" + (n / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
-export const problem = (e: unknown) => (e instanceof Error ? e.message : "Please try again.");
+class CustomerError extends Error {}
+const reasons = new Map<string, string>(
+  Object.entries({
+    ADDRESS_NOT_FOUND: "Choose another saved address.",
+    ADDRESS_REQUIRED: "Choose a delivery address first.",
+    APPROVAL_REQUIRED: "Review your cart before confirming.",
+    BUDGET_CHANGE_REQUIRES_APPROVAL: "Confirm the new budget before continuing.",
+    BUDGET_EXCEEDED: "This would exceed your budget. Try a smaller portion or another dish.",
+    CANCELLATION_CLOSED: "Preparation has started. This order can no longer be cancelled.",
+    CITY_MISMATCH: "Choose a restaurant in your delivery city.",
+    CONFIRM_CART_REPLACEMENT: "Review your cart before switching restaurants.",
+    CONFIRM_HIGH_VALUE: "Confirm the higher total to continue.",
+    CONFIRMATION_EXPIRED: "Your review expired. Check the cart again.",
+    CONFIRMATION_NOT_FOUND: "Review your cart again before ordering.",
+    CONSTRAINT_CONFLICT: "Try a different dish or delivery time.",
+    DIET_OR_ALLERGEN_CONFLICT:
+      "A dish conflicts with your diet or allergen preferences. Choose another dish.",
+    DISH_NOT_FOUND: "This dish is no longer available.",
+    EMPTY_CART: "Add a dish before checking out.",
+    GROUP_NOT_FOUND: "This group is unavailable. Ask the host for a new invitation.",
+    ITEM_ALREADY_IN_CART: "This dish is already in your cart. Adjust its quantity there.",
+    ITEM_NOT_FOUND: "This item is no longer in your cart.",
+    MEMBER_BUDGET_EXCEEDED: "This would exceed a group member’s budget.",
+    ORDER_NOT_FOUND: "We couldn’t find this order. Check your order history.",
+    PREVIEW_CHANGED: "Your order changed. Review the new details before confirming.",
+    PRICE_CHANGED: "A price changed. Remove and add the affected dish again.",
+    QUANTITY_LIMIT: "Choose a smaller quantity.",
+    RESTAURANT_CLOSED: "This restaurant is closed. Try another restaurant or come back later.",
+    RESTAURANT_NOT_FOUND: "We couldn’t find that restaurant. Try a different search.",
+    STALE_CART: "Your cart changed. Check the latest items and try again.",
+    STALE_CONVERSATION: "Your conversation changed. Refresh to see the latest messages.",
+    INVALID_INPUT: "Check your entries and try again.",
+  }),
+);
+export function policyMessage(
+  code: unknown,
+  fallback = "Check your cart and preferences before continuing.",
+) {
+  return typeof code === "string" ? (reasons.get(code) ?? fallback) : fallback;
+}
+export const problem = (e: unknown) =>
+  e instanceof CustomerError
+    ? e.message
+    : "Something went wrong. Check your connection and try again.";
+function responseError(status: number, code: unknown) {
+  if (status === 401) return "Sign in to continue.";
+  if (status === 429) return "Please wait a minute before trying again.";
+  if (status >= 500) return "We couldn’t complete that request. Please try again shortly.";
+  return policyMessage(
+    code,
+    status === 404
+      ? "We couldn’t find that. Refresh and try again."
+      : status === 409
+        ? "Something changed. Refresh and check the latest details."
+        : "Check your details and try again.",
+  );
+}
 export async function api(path: string, method = "GET", payload?: object, signal?: AbortSignal) {
   const r = await fetch("/api/" + path, {
     method,
@@ -17,14 +73,7 @@ export async function api(path: string, method = "GET", payload?: object, signal
   });
   if (r.status === 204) return null;
   const data = await r.json().catch(() => null);
-  if (!r.ok)
-    throw Error(
-      r.status === 401
-        ? "Sign in to continue."
-        : String(data?.error?.code ?? "Request failed")
-            .replaceAll("_", " ")
-            .toLowerCase(),
-    );
+  if (!r.ok) throw new CustomerError(responseError(r.status, data?.error?.code));
   return data;
 }
 export function useData<T>(path: string, parse: (data: unknown) => T, interval = 0) {
@@ -105,8 +154,8 @@ export function Wait({
     <p role="alert">
       {error}{" "}
       {error.startsWith("Sign") && (
-        <Link className="underline" href="/account">
-          My account
+        <Link className="underline" href="/login">
+          Sign in
         </Link>
       )}
     </p>
@@ -169,4 +218,4 @@ export function Food({ name }: { name: string }) {
     />
   );
 }
-export const illustration = "Illustrative images only. Actual dishes and presentation may vary.";
+export const illustration = "Photos are illustrative.";

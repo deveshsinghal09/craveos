@@ -14,7 +14,7 @@ import {
   type Address,
 } from "@craveos/contracts";
 import { useProfile, useLive } from "../live";
-import { Timeline } from "./timeline";
+import { Timeline, activityName } from "./timeline";
 import Voice from "./voice";
 import { Basket } from "../basket";
 import { DishCard, Venue } from "../catalog";
@@ -41,9 +41,7 @@ const endpoint = "/api/genie/chat";
 const suggestions = [
   "Something spicy and vegetarian under ₹300",
   "Suggest something for right now",
-  "Order my usual",
   "Show my group order",
-  "Where is my food?",
 ];
 export default function Genie() {
   const live = useLive();
@@ -107,7 +105,8 @@ export default function Genie() {
     return () => cancel.current?.abort();
   }, []);
   useEffect(() => {
-    if (log.current) log.current.scrollTop = log.current.scrollHeight;
+    if (log.current)
+      log.current.scrollTop = log.current.querySelector(".welcome") ? 0 : log.current.scrollHeight;
   }, [chat, answer, request, activity]);
   async function send(text: string, voice = false) {
     if (!chat || busy || cancel.current || !text.trim()) return;
@@ -149,20 +148,15 @@ export default function Genie() {
           if (!line) continue;
           const event = streamEvent.parse(JSON.parse(line));
           if (event.type === "tool") {
-            setActivity(event.name.replaceAll("_", " "));
+            setActivity(activityName(event.name));
           }
           if (event.type === "activity") {
             setTools((list) => [...list, event]);
           }
-          if (event.type === "phase") setActivity(event.phase.toLowerCase().replaceAll("_", " "));
+          if (event.type === "phase")
+            setActivity(event.phase === "SEARCHING" ? "Finding dishes" : "Checking your request");
           if (event.type === "mode" && event.mode !== "command")
-            setMode(
-              event.mode === "fallback"
-                ? "Model unavailable · guided mode"
-                : event.mode === "rules"
-                  ? "Guided mode"
-                  : "Gemini",
-            );
+            setMode(event.mode === "model" ? "" : "Guided ordering");
           if (event.type === "text") {
             response += event.delta;
             setAnswer(response);
@@ -188,7 +182,7 @@ export default function Genie() {
       setNotice(
         c.signal.aborted
           ? "Stopped. Check your cart before retrying."
-          : "Your conversation may have changed. Check the latest state before retrying.",
+          : "Check your cart and recent messages before trying again.",
       );
       await reload().catch(() => setChat(undefined));
     } finally {
@@ -282,7 +276,7 @@ export default function Genie() {
               })}
             </p>
             {stale && (
-              <p role="alert">Cart changed. Discard this review and preview the latest cart.</p>
+              <p role="alert">Your cart changed. Select “Do not place” and review it again.</p>
             )}
             <button
               className="confirm"
@@ -396,11 +390,12 @@ export default function Genie() {
                   <Bowl />
                 </div>
                 <h2>What sounds good?</h2>
-                <p>
-                  {person ? "Hi " + person.displayName + " in " + person.city + ". " : ""}Tell me
-                  what you like, what to avoid and how much to spend.
-                </p>
-                {suggestions.map((s) => (
+                <p>Tell me what you’re craving, what to avoid and your budget.</p>
+                {[
+                  ...suggestions,
+                  ...(preferences?.orders ? ["Order my usual"] : []),
+                  ...(latest ? ["Where is my food?"] : []),
+                ].map((s) => (
                   <button key={s} onClick={() => void send(s)}>
                     {s}
                   </button>
@@ -433,7 +428,7 @@ export default function Genie() {
                 Loading Genie…
               </div>
             )}
-            {!chat && notice && (
+            {!chat && notice === "Sign in to start a conversation." && (
               <div className="welcome">
                 <div className="welcomeBowl">
                   <Bowl />
@@ -477,7 +472,7 @@ export default function Genie() {
             <div className="actions">
               {state?.phase === "NEEDS_CLARIFICATION" && !state.choice && (
                 <button disabled={busy} onClick={() => void send("Start over")}>
-                  Reset taste & timing
+                  Clear taste and time filters
                 </button>
               )}
               {state?.choice && !quote && (
@@ -500,56 +495,61 @@ export default function Genie() {
               )}
             </div>
           )}
-          <Voice
-            answer={chat?.messages.filter((m) => m.role === "assistant").at(-1)?.content ?? ""}
-            write={(s) => {
-              setDraft(s);
-              dictated(true);
-            }}
-            disabled={busy || !chat}
-          />
-          {spoken && (
-            <small>
-              Review your transcript before sending. Use the checkout button to approve.
-            </small>
-          )}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!busy) void send(draft, spoken);
-            }}
-          >
-            <textarea
-              rows={1}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+          {chat && (
+            <>
+              {" "}
+              <Voice
+                answer={chat?.messages.filter((m) => m.role === "assistant").at(-1)?.content ?? ""}
+                write={(s) => {
+                  setDraft(s);
+                  dictated(true);
+                }}
+                disabled={busy || !chat}
+              />
+              {spoken && (
+                <small>
+                  Review your transcript before sending. Use the checkout button to approve.
+                </small>
+              )}
+              <form
+                onSubmit={(e) => {
                   e.preventDefault();
-                  e.currentTarget.form?.requestSubmit();
-                }
-              }}
-              aria-label="Message Genie"
-              autoComplete="off"
-              maxLength={1000}
-              placeholder="Ask Genie…"
-              disabled={!chat || busy}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-            />
-
-            {busy ? (
-              <button
-                type="button"
-                aria-label="Stop response"
-                onClick={() => cancel.current?.abort()}
+                  if (!busy) void send(draft, spoken);
+                }}
               >
-                <Square size={18} />
-              </button>
-            ) : (
-              <button aria-label="Send message" disabled={!draft.trim() || !chat}>
-                <ArrowUp />
-              </button>
-            )}
-          </form>
+                <textarea
+                  rows={1}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      e.currentTarget.form?.requestSubmit();
+                    }
+                  }}
+                  aria-label="Message Genie"
+                  autoComplete="off"
+                  maxLength={1000}
+                  placeholder="Ask Genie…"
+                  disabled={!chat || busy}
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                />
+
+                {busy ? (
+                  <button
+                    type="button"
+                    aria-label="Stop response"
+                    onClick={() => cancel.current?.abort()}
+                  >
+                    <Square size={18} />
+                  </button>
+                ) : (
+                  <button aria-label="Send message" disabled={!draft.trim() || !chat}>
+                    <ArrowUp />
+                  </button>
+                )}
+              </form>
+            </>
+          )}
         </section>
         {mobile
           ? drawer && (

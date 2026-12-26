@@ -23,7 +23,8 @@ export function Venue({ r }: { r: Restaurant }) {
       <div className="dishPhoto">
         <Food name={r.cuisine} />
         <small>
-          {r.eligibleDishCount} eligible · {r.available ? "Open" : "Closed"}
+          {r.eligibleDishCount} {r.eligibleDishCount === 1 ? "dish" : "dishes"} ·{" "}
+          {r.available ? "Open" : "Closed"}
         </small>
       </div>
       <div>
@@ -99,9 +100,7 @@ export function Explore() {
     <main className="stack market">
       <Title
         title="Explore restaurants"
-        tag={
-          person ? "Welcome, " + person.displayName + " · " + person.city : "The Twiggy catalogue"
-        }
+        tag={person ? "Welcome, " + person.displayName + " · " + person.city : "Find a meal"}
       >
         <Link className="btn solid" href="/cart">
           <ShoppingBag size={17} />
@@ -109,7 +108,6 @@ export function Explore() {
         </Link>
       </Title>
       <section className="searchBar">
-        <div className="kicker">Your next meal</div>
         <form
           className="row"
           onSubmit={(e) => {
@@ -248,7 +246,7 @@ export function Explore() {
             go(1);
           }}
         >
-          <option value="">Any eligible diet</option>
+          <option value="">All compatible diets</option>
           {diet.options.map((c) => (
             <option key={c}>{c}</option>
           ))}
@@ -284,26 +282,30 @@ export function Explore() {
       ) : (
         <>
           <p role="status" className="resultHeading">
-            {value.total ? value.total + " matches" : "No matches. Try another search or city."}
+            {value.total
+              ? value.total + (value.total === 1 ? " match" : " matches")
+              : "No matches. Try another dish or adjust your filters."}
           </p>
           <div className="tiles">
             {value.items.map((r) => (
               <Venue r={r} key={r.id} />
             ))}
           </div>
-          <div className="between">
-            <button className="btn" disabled={page === 1} onClick={() => go(page - 1)}>
-              Previous
-            </button>
-            Page {page}
-            <button
-              className="btn"
-              disabled={value.total <= page * 12}
-              onClick={() => go(page + 1)}
-            >
-              Next
-            </button>
-          </div>
+          {(value.total > 12 || page > 1) && (
+            <div className="between">
+              <button className="btn" disabled={page === 1} onClick={() => go(page - 1)}>
+                Previous
+              </button>
+              Page {page}
+              <button
+                className="btn"
+                disabled={value.total <= page * 12}
+                onClick={() => go(page + 1)}
+              >
+                Next
+              </button>
+            </div>
+          )}
         </>
       )}
     </main>
@@ -388,7 +390,6 @@ export function Menu({ id, town }: { id: string; town: string }) {
       notify("Added · Cart total " + money(cart.totalPaise));
     } catch (e) {
       fail(problem(e));
-      notify(problem(e));
     } finally {
       set(false);
     }
@@ -403,7 +404,7 @@ export function Menu({ id, town }: { id: string; town: string }) {
       )}
       <Title
         title={r?.name ?? "Menu"}
-        tag={r ? r.cuisine + " / " + r.city + " · " + r.rating + " ★" : id}
+        tag={r ? r.cuisine + " / " + r.city + " · " + r.rating + " ★" : "Restaurant menu"}
       >
         <Link className="btn solid" href="/cart">
           Cart <ArrowUpRight size={17} />

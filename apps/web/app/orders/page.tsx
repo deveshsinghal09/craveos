@@ -33,25 +33,27 @@ export default function History() {
               <div>
                 <span className="eyebrow">{o.status.replaceAll("_", " ")}</span>
                 <h3 className="my-3">
-                  {o.snapshot?.items.map((i) => i.name).join(", ") || o.restaurantId}
+                  {o.snapshot?.items.map((i) => i.name).join(", ") || "View order details"}
                 </h3>
                 <p className="hint">{new Date(o.createdAt).toLocaleString()}</p>
               </div>
               <strong>{money(o.totalPaise)} ↗</strong>
             </Link>
           ))}
-          <div className="between">
-            <button className="btn" disabled={page <= 1} onClick={() => set(page - 1)}>
-              Previous
-            </button>
-            <button
-              className="btn"
-              disabled={page * 10 >= value.total}
-              onClick={() => set(page + 1)}
-            >
-              Next
-            </button>
-          </div>
+          {value.total > 10 && (
+            <div className="between">
+              <button className="btn" disabled={page <= 1} onClick={() => set(page - 1)}>
+                Previous
+              </button>
+              <button
+                className="btn"
+                disabled={page * 10 >= value.total}
+                onClick={() => set(page + 1)}
+              >
+                Next
+              </button>
+            </div>
+          )}
         </div>
       )}
     </main>

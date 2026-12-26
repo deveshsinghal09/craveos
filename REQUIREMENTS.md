@@ -177,3 +177,5 @@ Frontend paths are under apps/web/app. Browser test paths are under tests/e2e.
 - Rotating plate on The dosa spread, poster, pause and resume, automatic advance and South Indian search - apps/web/app/store.tsx, apps/web/app/store.css, apps/web/next.config.mjs and tests/e2e/store.spec.ts. Set TEST_DOSA_PLATE=1 to require the local clip in browser tests.
 
 - Optional Supabase provider detection, Google and email link PKCE, email codes, profile setup, session isolation and password fallback - apps/server/src/modules/authentication/{routes,supabase}.ts, packages/database/migrations/012_supabase.sql, apps/web/app/account and docs/SUPABASE.md. Verify with supabase.test.ts, auth.test.ts, tests/e2e/account.spec.ts and live provider checks.
+
+- Customer storefront, account, menu links, safe errors and order activity - apps/web/app/{shell,store,kit,catalog}.tsx, account, genie, shield, orders, together, settings, connect and evaluations. See tests/e2e/customer.spec.ts, product.spec.ts, story.spec.ts, account.spec.ts, genie.spec.ts and approval.spec.ts. The customer-only route test runs with TEST_CUSTOMER_BUILD=1 against a server without CRAVEOS_INTERNAL_TOOLS.

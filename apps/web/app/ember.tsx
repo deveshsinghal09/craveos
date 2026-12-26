@@ -78,8 +78,8 @@ export default function Ember() {
             <br />
             every craving.
           </h2>
-          <em>Find burgers near you.</em>
-          <Link className="gold" href="/explore?q=Burger">
+          <em>Find your next meal.</em>
+          <Link className="gold" href="/explore">
             See the menu <ArrowRight />
           </Link>
         </div>

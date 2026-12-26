@@ -4,7 +4,7 @@
 
 Safety-first conversational food commerce platform with universal MCP connectivity, deterministic ordering guardrails and real-time collaboration.
 
-Use the [commerce API](docs/commerce.md) to find eligible dishes, manage a cart, confirm simulated orders and track delivery. The [account and evaluation API](docs/phase-2.md) handles sign-in, preferences, addresses and MCP credentials. The web draft editor remains independent. Use [Crave Shield](docs/shield.md) for approval rules, group carts and reorders. [Genie checkout](http://localhost:3000/genie/checkout) reviews an existing cart. Open [Genie chat](http://localhost:3000/genie) for conversational ordering. See [configuration, consent and verification](docs/genie.md). Live group updates remain planned.
+Use the [commerce API](docs/commerce.md) to find eligible dishes, manage a cart, confirm simulated orders and track delivery. The [account and evaluation API](docs/phase-2.md) handles sign-in, preferences, addresses and MCP credentials. The web draft editor remains independent. Use [Crave Shield](docs/shield.md) for approval rules, group carts and reorders. [Genie checkout](http://localhost:3000/genie/checkout) reviews an existing cart. Open [Genie chat](http://localhost:3000/genie) for conversational ordering. See [configuration, consent and verification](docs/genie.md). Crave Together supports shared carts.
 
 See [MCP setup and client verification](docs/MCP_SETUP.md) for the authenticated Streamable HTTP endpoint, tool schemas and reproducible Inspector checks.
 
@@ -59,14 +59,19 @@ See [architecture and deployment](ARCHITECTURE.md), [status](PROJECT_STATUS.md),
 
 ## Using the storefront
 
-Open [CraveOS](http://localhost:3000) after local setup. Try the live catalogue at /explore. The hero sample opens an editable Genie draft. Create an account, choose a city, save an address and open /genie to order. On phones, use the bag icon for the cart. Review prices and delivery details before approving a simulated order. Delivery tracking and personal cart changes use authenticated server-sent events. Shared group carts refresh every five seconds.
+Open [CraveOS](http://localhost:3000) after local setup. Try the live catalogue at /explore. The hero opens Genie. Create an account, choose a city, save an address and open /genie to order. On phones, use the bag icon for the cart. Review prices and delivery details before approving a simulated order. Delivery tracking and personal cart changes use authenticated server-sent events. Shared group carts refresh every five seconds.
 
-- /shield runs read-only examples against server rules with a seeded database.
+- /shield shows current cart checks and explains order safeguards.
 - /together lets a host copy a private invite for a second signed-in diner. Keep the invite private.
+
+### Internal walkthrough tools
+
+Customer mode is the default. It returns a missing page for /connect and /evaluations and excludes the example runner from /shield. For a private walkthrough, run the web server on loopback with `CRAVEOS_INTERNAL_TOOLS=1`. Keep this flag unset on all public deployments. It selects a local workspace and grants no account or administrator privileges. The regular Playwright harness enables it on its own test server.
+
 - /connect defaults to an isolated evaluation identity. For personal access see the [same-account walkthrough](docs/MCP_SETUP.md#same-account-cart-walkthrough). Copy a token only to a trusted client and revoke it before leaving. The sample configuration references an environment variable.
 - /evaluations lists recorded run times. An empty database shows a pending state.
 
-Browser speech recognition depends on device support and permission. Your browser may send audio to its recognition provider. Dictation fills a draft. Review it before sending. See [image credits](docs/imagery.md) for illustrative food photos. The hero uses layered CSS perspective and pointer motion with a reduced-motion fallback.
+Browser speech recognition depends on device support and permission. Your browser may send audio to its recognition provider. Dictation fills a draft. Review it before sending. See [image credits](docs/imagery.md) for illustrative food photos. The hero supports a still image for reduced motion.
 
 ### Voice ordering
 

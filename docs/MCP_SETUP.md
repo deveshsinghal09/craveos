@@ -73,6 +73,8 @@ The [harness](../apps/server/src/inspector.ts) starts Fastify on an ephemeral lo
 
 ## Same-account cart walkthrough
 
+Use the [internal walkthrough server](../README.md#internal-walkthrough-tools) for this browser exercise. External clients can use /mcp independently.
+
 1. Sign in, save your profile and open /genie. In another tab in the same browser, visit /connect. Expand **Use my signed-in cart** and approve **Connect my account**. The default evaluation flow deliberately creates a different user.
 2. Use the playground's official Streamable HTTP client or securely copy the private token to a trusted external client. The personal bearer grants access to your profile, order history and simulated commerce for 15 minutes. It survives navigation and sign-out until expiry or revocation. Keep it out of recordings, shell history and URLs.
 3. Call search_dishes with open availability. Choose an eligible dish from the current response. Run add_to_cart with that dishId and quantity 1. The live Genie basket refreshes on the next version update. Increase the quantity in Genie, then call view_cart and compare quantity, version and total.

@@ -46,7 +46,7 @@ test("burger film scrubs forward and back without submitting an order", async ({
   await expect(page.locator(".plate")).toHaveCSS("opacity", "1");
   await expect(page.getByRole("link", { name: "See the menu" })).toHaveAttribute(
     "href",
-    "/explore?q=Burger",
+    "/explore",
   );
   await page.getByRole("button", { name: "The burger", exact: true }).click();
   await expect(page.locator(".introFilm")).toHaveCSS("opacity", "1");
@@ -71,7 +71,7 @@ test("storefront links and draggable plate work with motion disabled", async ({ 
   await page.mouse.down();
   await page.mouse.move(x - 68, y, { steps: 5 });
   await page.mouse.up();
-  await expect(page.getByRole("link", { name: "Explore Paneer" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Explore Paneer", exact: true })).toHaveAttribute(
     "href",
     "/explore?q=Paneer",
   );
@@ -93,7 +93,7 @@ test("changing the category wakes the idle 3D plate", async ({ page }) => {
   const clip = wheel.locator("canvas");
   const before = await clip.screenshot();
   await page.getByRole("button", { name: "Next category" }).click();
-  await expect(page.getByRole("link", { name: "Explore Paneer" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Explore Paneer", exact: true })).toBeVisible();
   await expect
     .poll(async () => (await clip.screenshot()).equals(before), { timeout: 9000 })
     .toBe(false);

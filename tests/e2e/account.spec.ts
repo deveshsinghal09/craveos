@@ -14,6 +14,15 @@ test("registers, saves preferences and signs out", async ({ page }) => {
   await expect(page.getByText("Preferences saved.")).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Default budget")).toHaveValue("500");
+  await page.context().grantPermissions(["geolocation"]);
+  await page.context().setGeolocation({ latitude: 12.9716, longitude: 77.5946 });
+  await page.getByRole("button", { name: "Use my current location" }).click();
+  await expect(page.getByLabel("Latitude")).toHaveValue("12.971600");
+  await expect(page.getByLabel("Longitude")).toHaveValue("77.594600");
+  await page.getByLabel("Address label").fill("Home");
+  await page.getByLabel("Street address").fill("Sample lane");
+  await page.getByRole("button", { name: "Add address" }).click();
+  await expect(page.getByText("Address saved.")).toBeVisible();
   await page.getByText("Sign out").click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 });

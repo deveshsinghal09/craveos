@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+
 import { Visual } from "./visual";
 const network = [
   ["Client", "Genie and compatible external clients discover the same tools through tools/list."],
@@ -16,29 +16,29 @@ const network = [
   ],
 ];
 const rules = [
-  ["Diet", "Only compatible menu items can enter your cart."],
-  ["Allergens", "Aliases are normalized. Missing declarations block selection."],
-  ["Budget", "The entire cart must fit the lower active cap."],
-  ["Hours", "Restaurant hours are checked again at placement."],
-  ["Approval", "Confirm the current preview. Changes require a new one."],
-  ["Ownership", "Your session or token determines which orders you can access."],
-  ["Untrusted text", "Catalogue descriptions cannot authorize tool calls."],
+  ["Diet", "We check the dishes in your cart against your saved diet."],
+  [
+    "Allergens",
+    "We exclude listed allergens and block dishes with missing allergen information when you have an allergy.",
+  ],
+  [
+    "Budget",
+    "Your whole cart must fit both your saved budget and any lower limit you set for this meal.",
+  ],
+  ["Hours", "We check that the restaurant is still open when you confirm."],
+  ["Prices", "If a price changes, you’ll need to review the new total."],
+  ["Approval", "Only you can confirm your order. Changes to the cart require a fresh review."],
+  ["Group orders", "Only the host can confirm the shared order."],
 ];
-export function NetworkPanel({
-  shield = false,
-  portal = false,
-}: {
-  shield?: boolean;
-  portal?: boolean;
-}) {
+export function NetworkPanel({ shield = false }: { shield?: boolean }) {
   const [index, set] = useState(0),
     items = shield ? rules : network;
   return (
     <article className="diagram">
       <Visual kind={shield ? "shield" : "network"} step={index} />
       <div>
-        <div className="kicker">Conceptual {shield ? "policy map" : "MCP flow"}</div>
-        <h2>{shield ? "Seven safeguards." : "One cart. Any compatible assistant."}</h2>
+        <div className="kicker">{shield ? "Your order" : "MCP flow"}</div>
+        <h2>{shield ? "How we check your order" : "One cart. Any compatible assistant."}</h2>
         <div className="row">
           {items.map(([name], i) => (
             <button className="chip" key={name} aria-pressed={i === index} onClick={() => set(i)}>
@@ -47,11 +47,6 @@ export function NetworkPanel({
           ))}
         </div>
         <p aria-live="polite">{items[index]?.[1]}</p>
-        {!shield && !portal && (
-          <Link className="btn primary" href="/connect">
-            MCP Connect ↗
-          </Link>
-        )}
       </div>
     </article>
   );

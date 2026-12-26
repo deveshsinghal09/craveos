@@ -1513,3 +1513,27 @@ html[data-theme="dark"] .g-top:has(.g-browse button[aria-expanded="true"]) {
     animation: none;
   }
 }
+
+.safety-layout {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr);
+}
+@media (max-width: 1050px) {
+  .safety-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  body .genie .welcome .welcomeBowl {
+    max-width: 88px;
+    margin-bottom: 4px;
+  }
+  body .genie .welcome p {
+    margin-bottom: 12px;
+  }
+  body .genie .welcome button {
+    margin: 3px;
+  }
+}

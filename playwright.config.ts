@@ -21,6 +21,7 @@ export default defineConfig({
       : []),
     {
       command: "pnpm --filter @craveos/web start",
+      env: { CRAVEOS_INTERNAL_TOOLS: "1" },
       url: "http://localhost:3000",
       timeout: 60000,
     },

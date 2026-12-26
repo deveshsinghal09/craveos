@@ -90,7 +90,7 @@ export default function Checkout() {
         setPreview(undefined);
         setMessage("Approval expired or the order changed. Review the latest cart.");
         await load();
-      } else setMessage("Order status unknown. Retry this same approval to check it safely.");
+      } else setMessage("We couldn’t confirm the result. Check your orders before trying again.");
     } finally {
       setBusy(false);
     }
@@ -124,7 +124,7 @@ export default function Checkout() {
       )}
       {order ? (
         <div className="stack">
-          <p className="wrap-anywhere">Simulation reference {order}. No payment was taken.</p>
+          <p className="wrap-anywhere">This order is simulated. No payment was taken.</p>
           <Link className="btn primary" href={"/orders/" + order}>
             Track delivery ↗
           </Link>

@@ -19,8 +19,6 @@ export const browse = [
 export const resources = [
   ["/shield", "Crave Shield"],
   ["/settings", "Preferences"],
-  ["/connect", "MCP Connect"],
-  ["/evaluations", "Evaluations"],
   ["/story", "Our food story"],
 ] as const;
 const picks = ["South Indian", "Chinese", "Street Food", "Healthy", "Desserts"];

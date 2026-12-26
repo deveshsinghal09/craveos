@@ -122,7 +122,7 @@ export default function Account() {
                   ? "Too many attempts. Try again in a minute."
                   : code === "409"
                     ? "This account already exists. Try signing in."
-                    : "Could not save or load your details. Check your entries and connection.",
+                    : "Check your details and connection, then try again.",
       );
     } finally {
       setBusy(false);
@@ -137,7 +137,12 @@ export default function Account() {
     const cancelled = path === "/login" && params.has("error");
     if (code || cancelled) history.replaceState(history.state, "", "/login");
     void run(async () => {
-      setMethods((await request("auth/providers")) as typeof methods);
+      setMethods(
+        (await request("auth/providers").catch(() => ({
+          google: false,
+          email: false,
+        }))) as typeof methods,
+      );
       if (code) return verify({ code });
       if (cancelled) throw Error("cancelled");
       try {
@@ -170,7 +175,7 @@ export default function Account() {
       )}
       <div className="account-inner">
         <div className="between">
-          <span className="eyebrow">{user ? "Your account" : "Welcome to CraveOS"}</span>
+          <span className="eyebrow">{user ? "Your account" : "CraveOS"}</span>
           {user && (
             <Button
               disabled={busy}
@@ -211,19 +216,14 @@ export default function Account() {
               Delivery addresses
             </a>
           </div>
-        ) : (
-          <p className="muted">
-            {mode === "setup"
-              ? "Choose your city and diet before you order."
-              : target
-                ? "Open the link in this browser within 10 minutes. If the email contains a code, enter it below."
-                : external
-                  ? "Use the same sign-in method each time to find your saved orders."
-                  : signup
-                    ? "Set up your city and diet, then choose allergens and a budget."
-                    : "Sign in to order with Genie and manage your food preferences."}
+        ) : mode === "setup" ? (
+          <p>Choose your delivery city and diet.</p>
+        ) : target ? (
+          <p role="status">
+            Open the email link in this browser within 10 minutes, or enter the code from your
+            email.
           </p>
-        )}
+        ) : null}
         {!user && external && !target && mode !== "setup" && (
           <div className="login-options">
             {methods.google && (
@@ -336,7 +336,7 @@ export default function Account() {
                   await load();
                   if (!signup && path === "/login") router.replace("/genie");
                 },
-                signup ? "Next, set your budget, allergens and delivery address." : "",
+                signup ? "Add your allergens, budget and address below." : "",
               );
             }}
           >
@@ -476,8 +476,14 @@ export default function Account() {
               }}
             >
               <label>
-                Label
-                <input required maxLength={60} name="label" defaultValue={editing?.label} />
+                Address label
+                <input
+                  required
+                  maxLength={60}
+                  name="label"
+                  placeholder="Home or work"
+                  defaultValue={editing?.label}
+                />
               </label>
               <label>
                 Street address
@@ -489,6 +495,8 @@ export default function Account() {
                 />
               </label>
               <City value={editing?.city ?? user.city} />
+              <p className="hint">Set the delivery location for a more accurate time estimate.</p>
+              <LocationButton />
               <div className="grid grid-cols-2 gap-3">
                 <label>
                   Latitude
@@ -526,5 +534,50 @@ export default function Account() {
         )}
       </div>
     </main>
+  );
+}
+
+function LocationButton() {
+  const [status, setStatus] = useState("");
+  const [locating, setLocating] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        className="btn"
+        disabled={locating}
+        onClick={(e) => {
+          const form = e.currentTarget.form;
+          if (!form) return;
+          const fail = () => {
+            setLocating(false);
+            setStatus(
+              "We couldn’t get your location. Enter the coordinates from your map instead.",
+            );
+          };
+          if (!navigator.geolocation) return fail();
+          setLocating(true);
+          navigator.geolocation.getCurrentPosition(
+            ({ coords }) => {
+              if (!form.isConnected) return;
+              for (const [name, value] of [
+                ["lat", coords.latitude],
+                ["lng", coords.longitude],
+              ] as const) {
+                const field = form.elements.namedItem(name);
+                if (field instanceof HTMLInputElement) field.value = value.toFixed(6);
+              }
+              setLocating(false);
+              setStatus("Check that this location matches the address before saving.");
+            },
+            fail,
+            { timeout: 10000 },
+          );
+        }}
+      >
+        {locating ? "Finding your location…" : "Use my current location"}
+      </button>
+      {status && <p role="status">{status}</p>}
+    </>
   );
 }

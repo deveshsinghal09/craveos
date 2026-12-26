@@ -164,8 +164,8 @@ function Editor({ id, group: g, reload }: { id: string; group: Group; reload: ()
         {g.name} · {g.owner ? "Host" : "Participant"}
       </h3>
       <p className="hint">
-        Shared budget {g.budgetPaise ? money(g.budgetPaise) : "unset"} · Your profile budget limits
-        your own items.
+        {g.budgetPaise ? "Shared budget " + money(g.budgetPaise) : "No shared budget"} · Your
+        personal budget applies to your items.
       </p>
       <div className="personal">
         <span>Your share</span>
@@ -267,7 +267,7 @@ function Editor({ id, group: g, reload }: { id: string; group: Group; reload: ()
                 <select className="field" required name="dish">
                   {menu.value.items.map((d) => (
                     <option key={d.id} value={d.id}>
-                      {d.name} · {money(d.pricePaise)} · {d.id}
+                      {d.name} · {money(d.pricePaise)}
                     </option>
                   ))}
                 </select>
@@ -343,7 +343,10 @@ export default function Together() {
       const d = new FormData(form);
       if (join) {
         const [group, key] = String(d.get("invite")).trim().split(".");
-        if (!group || !key || !/^[-a-f0-9]{36}$/.test(group)) throw Error("Check the invitation.");
+        if (!group || !key || !/^[-a-f0-9]{36}$/.test(group)) {
+          notify("Check the invitation link or ask the host for a new one.");
+          return;
+        }
         await api("groups/" + group + "/join", "POST", { invite: key });
         setIncoming("");
         history.replaceState(null, "", location.pathname);
@@ -521,7 +524,7 @@ export default function Together() {
                   select(g.id);
                 }}
               >
-                {g.name} · {g.id.slice(0, 5)}
+                {g.name}
               </button>
             ))}
           </div>

@@ -181,3 +181,11 @@ Enabled automatic Google and SMS provider discovery locally. Lint, strict types 
 ## Email and Google only
 
 Removed phone codes, SMS settings and phone controls from both account screens and API. The running provider endpoint returned Google and email enabled. No live consent or inbox test was performed. Seven authentication tests and six desktop/mobile Chrome tests passed, including rejection of phone requests and hiding stale phone settings. Lint, types and production build passed.
+
+## Customer storefront audit
+
+Customer mode returns 404 for /connect and /evaluations and keeps the Shield example runner private to the walkthrough server. Removed developer navigation, raw Genie payloads and customer-facing resource identifiers. Replaced unsupported category shortcuts with catalogue-backed choices, mapped errors to customer actions and added optional device location entry. Existing commerce APIs, migrations, authentication methods, approval checks and simulator labels remain intact.
+
+Initial Chrome run had six ambiguous selector failures across desktop and mobile. The expanded activity also contained Cart updated, and Explore Paneer matched the film link as well as the plate selector. Scoped checks to the intended controls and verified the customer summary without raw tool arguments. Rerun with local diagnostic pages enabled passed 49 tests and skipped two customer-only checks plus the duplicate tablet case. All six customer-mode checks passed separately, including the two 404 routes and malformed responses. Vitest passed 133 tests in 31 files. Lint, strict type checking and production build passed.
+
+Reviewed all 16 customer routes via 24 screenshots and a seeded simulated checkout through delivery tracking. Fixed the narrow Shield layout and reduced Genie welcome clutter. Rebuilt and reran both Genie tests and six customer checks. Rechecked eight views at 1440, 820, 390 and 320 pixels. At 320 by 680, Genie suggestions require scrolling within the conversation. No horizontal document overflow or uncaught page errors in the sweeps. Geolocation tested with a browser fixture. Live Google consent, inbox delivery, hardware dictation and browsers other than Chrome remain unverified. Mobile OTP was previously removed. No public release.

@@ -5,7 +5,6 @@ import { ArrowDown, ShieldCheck, ArrowRight, ArrowUpRight, AudioLines, Users } f
 import { motion } from "motion/react";
 import Draft from "./draft";
 import { Visual } from "./visual";
-import { NetworkPanel } from "./network";
 import "./home.css";
 import Ember from "./ember";
 export default function Home() {
@@ -89,7 +88,7 @@ export default function Home() {
                 be ruled out.
               </p>
               <Link href="/shield" className="btn solid">
-                <ShieldCheck size={18} /> Test the safeguards
+                <ShieldCheck size={18} /> See how we check your order
               </Link>
             </div>
           </section>
@@ -142,14 +141,11 @@ export default function Home() {
           <p>Review eligible dishes → add your choice to the cart → approve the exact total.</p>
         </div>
       </section>
-      <section className="chapter">
-        <NetworkPanel />
-      </section>
       <section className="chapter split">
         <div>
-          <div className="kicker">Delivery simulator · illustration</div>
+          <div className="kicker">Simulated delivery</div>
           <h2>Kitchen to doorstep.</h2>
-          <p>Follow each step of a simulated order, from preparation to delivery. No live GPS.</p>
+          <p>Follow each step of a simulated order, from preparation to delivery.</p>
           <Link className="btn solid" href="/orders">
             Track your orders <ArrowRight size={18} />
           </Link>
@@ -173,9 +169,6 @@ export default function Home() {
       <Draft />
       <footer className="between">
         <span>CraveOS · Powered by Twiggy</span>
-        <a href="https://github.com/deveshsinghal09/craveos">GitHub ↗</a>
-        <Link href="/connect">MCP documentation</Link>
-        <Link href="/evaluations">Evaluations</Link>
       </footer>
     </main>
   );

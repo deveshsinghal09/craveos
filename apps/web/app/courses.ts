@@ -1,9 +1,9 @@
 export const coursePhotos = [
   "hero.png",
   "curry.jpg",
-  "pizza.jpg",
-  "paneer.webp",
+  "noodles.jpg",
+  "street.jpg",
   "dosa.jpg",
   "dessert.jpg",
-  "lemonade.jpg",
+  "seafood.jpg",
 ].map((file) => "/food/" + file);

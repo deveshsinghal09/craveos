@@ -4,7 +4,15 @@ import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Visual } from "./visual";
 import "./home.css";
-const categories = ["Biryani", "Paneer", "Pizza", "Burgers", "South Indian", "Desserts", "Drinks"];
+const categories = [
+  "Biryani",
+  "Paneer",
+  "Chinese",
+  "Street Food",
+  "South Indian",
+  "Desserts",
+  "Seafood",
+];
 export function Discovery() {
   const drag = useRef<number | null>(null);
   const [index, set] = useState(0),

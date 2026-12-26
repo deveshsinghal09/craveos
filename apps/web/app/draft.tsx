@@ -7,7 +7,7 @@ import { Button } from "@craveos/ui";
 import { Bowl } from "./bowl";
 
 const groups = [
-  ["Diet", "Any", "Vegetarian", "Vegan", "Jain"],
+  ["Diet", "Any", "Vegetarian", "Vegan", "Eggetarian", "Jain"],
   ["Spice", "Mild", "Medium", "Hot"],
   ["Budget", "₹200", "₹350", "₹500", "No limit"],
 ] as const;
@@ -43,7 +43,7 @@ export default function Draft() {
             What are you
             <br /> craving<span className="text-sea">?</span>
           </h2>
-          <p className="mt-4 mb-7">Build a meal request to paste into your assistant.</p>
+          <p className="mt-4 mb-7">Copy your request into your food assistant.</p>
           <label className="font-bold" htmlFor="dish">
             Dish or cuisine
           </label>
@@ -56,7 +56,7 @@ export default function Draft() {
               setFeedback("");
             }}
             className="mb-1 mt-2 w-full rounded-xl border border-ink/30 bg-paper px-4 py-3"
-            placeholder="Try masala dosa or Thai curry"
+            placeholder="Try masala dosa or paneer"
           />
           {groups.map(([title, ...options], i) => (
             <fieldset className="mt-5" key={title}>
@@ -118,9 +118,11 @@ export default function Draft() {
             )}
           </Button>
           <p className="mt-3 text-center text-sm" role="status">
-            {feedback && feedback !== "Copied"
-              ? feedback
-              : "Copy your draft into a compatible assistant."}
+            {diet === "Vegan" && !feedback
+              ? "Check ingredients with the restaurant. Vegan dishes aren’t verified."
+              : feedback && feedback !== "Copied"
+                ? feedback
+                : ""}
           </p>
         </section>
       </section>
