@@ -140,6 +140,13 @@ test("Genie streams recommendations, persists edits and requires preview consent
       await expect(input).toBeEnabled();
       await send("Show my cart");
     }
+    await expect(page.getByText(/Tool activity/)).toHaveCount(0);
+    await page.goto("/genie?activity=1");
+    await send("Show my cart");
+    await page.getByText(/Tool activity/).click();
+    await expect(page.locator("details[open]")).toContainText("view_cart");
+    await expect(page.locator("details[open]")).toContainText("tool completed");
+    await page.goto("/genie");
     await send("Order spicy dosa from " + name + " under ₹300");
     await expect(page.getByRole("button", { name: "Add this dish" })).toBeVisible();
     await send("Make it two");
