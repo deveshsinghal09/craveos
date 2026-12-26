@@ -14,6 +14,9 @@ test("registers, saves preferences and signs out", async ({ page }) => {
   await expect(page.locator(".categoryRail").getByText("Paneer")).toBeVisible();
   await expect(page.locator(".categoryRail")).not.toContainText(/Chicken|Mutton|Seafood/);
   await expect(page.locator(".menu-meat")).toHaveCount(0);
+  await page.goto("/");
+  await expect(page.locator(".g-feed img")).toHaveCount(8);
+  await expectUniqueMeals(page);
   await page.goto("/settings");
   await expect(page.getByLabel("Preferred cuisine")).toBeVisible();
   await expect(page.getByLabel("Usual dish")).toHaveCount(0);
@@ -74,6 +77,9 @@ test("homepage login rejects wrong passwords, restores a session and signs out",
   expect((await page.request.get("/api/profile")).status()).toBe(200);
   await page.goto("/");
   await expect(page.locator(".g-recipes").getByText("Chicken", { exact: true })).toBeVisible();
+  await expectUniqueMeals(page);
+  if (process.env.TEST_CHICKEN_FILMS)
+    await expect(page.locator(".g-hero video")).toHaveAttribute("src", "/food/biryani.mp4");
   await expect(page.locator(".flavours")).not.toContainText("Seafood");
   await expect(page.locator(".menu-meat")).not.toContainText("Seafood");
   await page.getByRole("link", { name: "Account", exact: true }).click();
@@ -95,3 +101,10 @@ test("account pages ignore stale phone provider flags", async ({ page }) => {
     await expect(page.locator('input[type="tel"]')).toHaveCount(0);
   }
 });
+
+async function expectUniqueMeals(page: import("@playwright/test").Page) {
+  const photos = await page
+    .locator(".g-feed img")
+    .evaluateAll((images) => images.map((image) => image.getAttribute("src")));
+  expect(new Set(photos).size).toBe(photos.length);
+}

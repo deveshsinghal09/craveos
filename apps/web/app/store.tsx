@@ -9,7 +9,7 @@ import { Food, useData, money, illustration } from "./kit";
 import { Bowl } from "./bowl";
 import { Hamper, Courier } from "./illustrations";
 import { Discovery } from "./discovery";
-import { useFoodDiscovery } from "./live";
+import { useFoodDiscovery, useProfile } from "./live";
 import { chickenCourses } from "./courses";
 import Draft from "./draft";
 
@@ -95,7 +95,7 @@ const facts = [
 function useDishes() {
   const { meat, seafood } = useFoodDiscovery();
   return [
-    ["Paneer", "Paneer", "curry.jpg"],
+    ["Paneer", "Paneer", "paneer.webp"],
     ...(meat ? chickenCourses.map(({ name, q, photo }) => [name, q, photo] as const) : []),
     meat
       ? (["Chicken", "Butter Chicken", "curry.jpg"] as const)
@@ -105,7 +105,9 @@ function useDishes() {
     ["Salad", "Healthy"],
     ["Street food", "Street Food"],
     ["Sweets", "Desserts"],
-    seafood ? (["Prawns", "Prawn Curry"] as const) : (["Biryani", "Biryani"] as const),
+    seafood
+      ? (["Prawns", "Prawn Curry", "seafood.jpg"] as const)
+      : (["Biryani", "Biryani", "hero.png"] as const),
   ] as const;
 }
 function Photo({ name, alt = "" }: { name: string; alt?: string }) {
@@ -167,7 +169,14 @@ function featuredMeals(meat: boolean) {
 }
 
 function Hero({ playing }: { playing: boolean }) {
-  const { ref, video, fail } = useVisibleFilm(playing, process.env.NEXT_PUBLIC_FOOD_FILM === "1");
+  const biryani = useProfile()?.diet === "nonveg" && process.env.NEXT_PUBLIC_BIRYANI_FILM === "1";
+  return <HeroFilm key={String(biryani)} playing={playing} biryani={biryani} />;
+}
+function HeroFilm({ playing, biryani }: { playing: boolean; biryani: boolean }) {
+  const { ref, video, fail } = useVisibleFilm(
+    playing,
+    biryani || process.env.NEXT_PUBLIC_FOOD_FILM === "1",
+  );
   return (
     <section className="g-hero">
       {video ? (
@@ -176,9 +185,9 @@ function Hero({ playing }: { playing: boolean }) {
           playsInline
           loop
           preload="metadata"
-          poster={process.env.NEXT_PUBLIC_FOOD_POSTER}
+          poster={biryani ? "/food/biryani-poster.jpg" : process.env.NEXT_PUBLIC_FOOD_POSTER}
           ref={ref}
-          src="/food/craveos.mp4"
+          src={biryani ? "/food/biryani.mp4" : "/food/craveos.mp4"}
           onError={() => fail(true)}
           aria-hidden="true"
         />
@@ -317,13 +326,7 @@ function Feature({ playing }: { playing: boolean }) {
         </a>
         <Arrows name="feature" move={move} />
       </div>
-      <a
-        ref={media}
-        className="g-feature-art"
-        data-wide={item.art === "biryani-poster" || item.art === "tikka-poster"}
-        href={item.link}
-        aria-label={item.name}
-      >
+      <a ref={media} className="g-feature-art" href={item.link} aria-label={item.name}>
         {video ? (
           <video
             key={video}

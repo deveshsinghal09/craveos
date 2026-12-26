@@ -248,6 +248,12 @@ for (const [film, term] of [
     for (let i = 0; i < 4 && !(await clip.count()); i++)
       await page.getByRole("button", { name: "Next feature" }).click();
     await expect(clip).toBeVisible();
+    await expect(page.locator('.g-feed [aria-label="Find Prawns"] img')).toHaveAttribute(
+      "src",
+      "/food/seafood.jpg",
+    );
+    const frame = await clip.boundingBox();
+    expect(frame?.width).toBeCloseTo(frame!.height, 0);
     await expect(clip).toHaveJSProperty("controls", false);
     await expect(clip).toHaveJSProperty("muted", true);
     await expect(clip).toHaveJSProperty("paused", true);

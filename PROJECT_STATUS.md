@@ -217,3 +217,5 @@ Verified natural homepage cycle in Chrome and 24 passing desktop/mobile tests, b
 Restored the steaming dosa opener and added an independent chicken specials section, cuisine options and profile-aware wheel. Enlarged the thali animation. Lint, type checking and production build passed. Initial browser run passed 36 of 38. Two border checks detected an inherited solid style. Set border to none and corrected 3D spacing. All 14 affected desktop/mobile checks passed on rerun. No horizontal overflow at 390 or 1440 px.
 
 Added a Non-veg row under Browse the menu and search shortcuts. Lint, types, build and 8 desktop/mobile tests passed.
+
+Updated meal artwork and profile hero. Local lint, types, build and 14 desktop/mobile Chrome checks passed with films enabled.

@@ -230,8 +230,8 @@ html body {
   border: var(--rule);
   border-radius: 20px;
 }
-.g-feature-art[data-wide="true"] :is(video, img) {
-  aspect-ratio: 16/9;
+.g-feature-art :is(video, img) {
+  display: block;
   height: auto;
 }
 .g-feature-art {

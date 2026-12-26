@@ -203,3 +203,5 @@ Automatic hero rotation — apps/web/app/store.tsx and store.css, tests/e2e/stor
 Dosa opening, chicken discovery and enlarged group film — apps/web/app/{store.tsx,store.css,courses.ts,discovery.tsx,visual.tsx,scene.tsx}. See tests/e2e/store.spec.ts and story.spec.ts.
 
 Non-veg menu shortcuts — apps/web/app/shell.tsx and store.css. tests/e2e/store.spec.ts and account.spec.ts cover navigation and preferences.
+
+Profile hero, meal artwork and consistent carousel sizing — apps/web/app/store.tsx and store.css, covered by tests/e2e/account.spec.ts and store.spec.ts.

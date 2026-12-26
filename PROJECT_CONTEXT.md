@@ -125,3 +125,5 @@ The opening hero loops the original steaming dosa. Featured meals below advance 
 Use courses.ts for shared chicken discovery artwork and search terms. Crave Together now has a borderless widescreen video beside the group action on desktop and above it on mobile.
 
 Explore desktop and mobile navigation share MenuPicks. Non-veg discovery uses useFoodDiscovery and chickenCourses. Tikka opens broader chicken results.
+
+The homepage uses the local biryani film for saved nonveg profiles and dosa for guests and other profiles. Feature frames share a square crop. Local chicken clips and posters require the film flags.
