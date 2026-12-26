@@ -155,21 +155,75 @@ function TogetherFilm({ playing }: { playing: boolean }) {
   );
 }
 
+function featuredMeals(meat: boolean) {
+  return baseFeatures.filter(
+    (item) => meat || !("film" in item && (item.film === "biryani" || item.film === "tikka")),
+  );
+}
+
+function HeroClip({
+  playing,
+  src,
+  poster,
+  advance,
+  repeat,
+}: {
+  playing: boolean;
+  src: string;
+  poster: string;
+  advance: () => void;
+  repeat: boolean;
+}) {
+  const { ref, video, fail } = useVisibleFilm(playing, true);
+  return video ? (
+    <video
+      muted
+      playsInline
+      preload="metadata"
+      poster={poster}
+      ref={ref}
+      src={src}
+      loop={repeat}
+      onEnded={advance}
+      onError={() => fail(true)}
+      aria-hidden="true"
+    />
+  ) : (
+    <Image unoptimized src={poster} alt="" width={1280} height={720} />
+  );
+}
+
 function Hero({ playing }: { playing: boolean }) {
-  const { ref, video, fail } = useVisibleFilm(playing, process.env.NEXT_PUBLIC_FOOD_FILM === "1");
+  const { meat } = useFoodDiscovery();
+  const clips = featuredMeals(meat).flatMap((item) =>
+    "film" in item && item.film
+      ? [{ src: "/food/" + item.film + ".mp4", poster: "/food/" + item.art + ".jpg" }]
+      : [],
+  );
+  if (!clips.length && process.env.NEXT_PUBLIC_FOOD_FILM === "1")
+    clips.push({
+      src: "/food/craveos.mp4",
+      poster: process.env.NEXT_PUBLIC_FOOD_POSTER ?? "/food/dosa.jpg",
+    });
+  const [current, setCurrent] = useState("");
+  const idx = Math.max(
+    0,
+    clips.findIndex((clip) => clip.src === current),
+  );
+  const clip = clips[idx];
   return (
-    <section className="g-hero">
-      {video ? (
-        <video
-          muted
-          playsInline
-          loop
-          preload="metadata"
-          poster={process.env.NEXT_PUBLIC_FOOD_POSTER}
-          ref={ref}
-          src="/food/craveos.mp4"
-          onError={() => fail(true)}
-          aria-hidden="true"
+    <section
+      className="g-hero"
+      data-film={clip?.src}
+      style={clip ? ({ "--still": "url(" + clip.poster + ")" } as React.CSSProperties) : undefined}
+    >
+      {clip ? (
+        <HeroClip
+          key={clip.src}
+          {...clip}
+          playing={playing}
+          repeat={clips.length === 1}
+          advance={() => setCurrent(clips[(idx + 1) % clips.length]!.src)}
         />
       ) : (
         <div className="food-reel" aria-hidden="true">
@@ -219,9 +273,7 @@ function Feature({ playing }: { playing: boolean }) {
     [hold, pause] = useState(false);
   const { meat, seafood } = useFoodDiscovery();
   const features = [
-    ...baseFeatures.filter(
-      (item) => meat || !("film" in item && (item.film === "biryani" || item.film === "tikka")),
-    ),
+    ...featuredMeals(meat),
     ...(seafood
       ? [
           {
@@ -237,6 +289,11 @@ function Feature({ playing }: { playing: boolean }) {
       : []),
   ];
   const item = features[pos] ?? features[0]!;
+  const filmPositions = features.flatMap((entry, i) => ("film" in entry && entry.film ? [i] : []));
+  function advanceFilm() {
+    const next = filmPositions.find((index) => index > pos) ?? filmPositions[0];
+    if (next !== undefined) select(next);
+  }
   const start = useRef(0);
   const media = useRef<HTMLAnchorElement>(null);
   const film = useRef<HTMLVideoElement>(null);
@@ -322,7 +379,8 @@ function Feature({ playing }: { playing: boolean }) {
             src={`/food/${video}.mp4`}
             poster={`/food/${item.art}.jpg`}
             muted
-            loop
+            loop={filmPositions.length === 1}
+            onEnded={advanceFilm}
             playsInline
             preload="none"
             aria-hidden="true"

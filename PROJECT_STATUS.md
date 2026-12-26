@@ -211,3 +211,5 @@ Replaced the blocking dictation popup, added interim feedback, Done and micropho
 Added Gemini Hindi and Hinglish draft transcription. Lint, types, build, 14 agent/language checks, 2 Genie and 6 customer browser tests passed. Chrome using synthetic Hindi and Hinglish WAV microphone inputs returned HTTP 200 with both budgets and peanut exclusions intact. Cancellation added no upload. All 3 language tests passed after adding regression examples. Physical device and accent variability remain unverified.
 
 Added supplied chicken films in widescreen with silent inline looping and no captions or playback controls. Local media excluded from Git. Lint, type checks, production build and 20 storefront Chrome tests passed. Both slides fit 390 and 1440 px viewports.
+
+Verified natural homepage cycle in Chrome and 24 passing desktop/mobile tests, build, lint and types. Additional desktop burger framing CSS awaits a rebuild and visual check because the approval review quota was reached.

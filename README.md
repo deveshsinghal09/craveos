@@ -103,17 +103,17 @@ See [the evaluation guide](docs/EVALUATION.md) for the disposable database, loca
 
 Open [CraveOS](http://localhost:3000) and choose Explore to search the restaurant catalogue or Genie for guided ordering. The header cart opens the signed-in basket. Review checkout shows the current total and asks for explicit approval before a simulated order. Group orders have their own host review. Use the menu for order history, Crave Shield, MCP setup, evaluations and settings.
 
-The local hero loops a silent masala dosa clip with a pause control. Builds without the clip cycle illustrative food photographs. For media paths and framing see [the Google Flow brief](docs/FLOW_PROMPTS.md). The typography defaults to the bundled Fraunces family and a system monospace face if the local reference fonts are absent. The supplied reference fonts are excluded from version control. Do not redistribute them without rights.
+The homepage hero and Featured meals advance when each clip ends. Guests and non-vegetarian profiles see burger, chicken biryani, dosa and chicken tikka on repeat when all four local clips are installed. Other diets skip chicken. Reduced motion keeps the poster visible. Without featured videos the hero uses the original local dosa clip or photographs. For media paths and framing see [the Google Flow brief](docs/FLOW_PROMPTS.md). The typography defaults to the bundled Fraunces family and a system monospace face if the local reference fonts are absent. The supplied reference fonts are excluded from version control. Do not redistribute them without rights.
 
 ### Featured paneer animation
 
-Open [Featured meals](http://localhost:3000/#featured) to see the burger assemble. The illustration links to a live search for paneer dishes. Pause animations stops playback. Reduced motion starts with the finished burger.
+Open [Featured meals](http://localhost:3000/#featured) to see the burger assemble. The illustration links to a live search for paneer dishes. Reduced motion starts with the finished burger.
 
-The local build picks up a silent square clip and matching still in `apps/web/public/food/burger.mp4` and `apps/web/public/food/burger-poster.jpg`. These assets stay outside Git. If either is missing at build time, featured meals starts with the dosa spread.
+The local build picks up a silent square clip and matching still in `apps/web/public/food/burger.mp4` and `apps/web/public/food/burger-poster.jpg`. These assets stay outside Git. If either is missing at build time, the carousel skips that clip.
 
 ### Rotating dosa plate
 
-In [Featured meals](http://localhost:3000/#featured), select the right arrow after the paneer burger to see **The dosa spread**. The plate turns once and settles. Select Explore South Indian to browse the catalogue. Pause animations freezes the film, and reduced motion starts on the still.
+In [Featured meals](http://localhost:3000/#featured), use the arrows to reach **The dosa spread**. Select Explore South Indian to browse the catalogue.
 
 The optional local files are `apps/web/public/food/dosa-plate.mp4` and `apps/web/public/food/dosa-plate-poster.jpg`. Add both before building. Without the pair, the original dosa photograph appears.
 

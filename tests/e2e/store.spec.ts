@@ -72,7 +72,7 @@ test("food hero keeps a visible poster without CSS animation", async ({ page }) 
   } else {
     await expect(page.locator(".g-hero > video")).toHaveAttribute(
       "poster",
-      /^\/food\/(craveos-poster|dosa)\.jpg$/,
+      /^\/food\/(craveos-poster|burger-poster|biryani-poster|dosa-plate-poster|tikka-poster|dosa)\.jpg$/,
     );
   }
 });
@@ -91,8 +91,8 @@ test("local food film plays silently, pauses offscreen and respects motion contr
       loop: el.loop,
       time: el.currentTime,
     }));
-  await expect(film).toHaveAttribute("src", "/food/craveos.mp4");
-  await expect.poll(state).toMatchObject({ paused: true, muted: true, loop: true, time: 0 });
+  await expect(film).toHaveAttribute("src", /\/food\/[a-z-]+\.mp4$/);
+  await expect.poll(state).toMatchObject({ paused: true, muted: true, time: 0 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect.poll(async () => (await state()).time).toBeGreaterThan(0.2);
   await page.locator(".g-story").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
@@ -141,7 +141,7 @@ test("featured burger respects motion preferences and links to the live paneer s
   await expect.poll(async () => (await state()).paused).toBe(true);
   await film.scrollIntoViewIfNeeded();
   await expect.poll(async () => (await state()).paused).toBe(false);
-  await expectLoop(film);
+
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(async () => (await state()).paused).toBe(true);
   await page.getByRole("link", { name: "Explore paneer dishes" }).click();
@@ -176,7 +176,7 @@ test("dosa plate transitions from a still to a full turn and opens South Indian 
   await expect.poll(() => plate.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
   await expect(page.getByText("Illustrative dosa")).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expectLoop(plate);
+
   await page.getByRole("button", { name: "Next feature" }).click();
   const tikka = await page.locator('video[src="/food/tikka.mp4"]').count();
   if (tikka) await page.getByRole("button", { name: "Next feature" }).click();
@@ -236,7 +236,7 @@ for (const [film, term] of [
   ["biryani", "Chicken Biryani"],
   ["tikka", "Chicken"],
 ] as const) {
-  test(film + " loops silently with no caption or controls", async ({ page }) => {
+  test(film + " plays silently with no caption or controls", async ({ page }) => {
     test.skip(!process.env.TEST_CHICKEN_FILMS, "Requires both local chicken clips");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/#featured");
@@ -255,8 +255,38 @@ for (const [film, term] of [
     await expect
       .poll(() => clip.evaluate((v: HTMLVideoElement) => v.currentTime))
       .toBeGreaterThan(0.1);
-    await expectLoop(clip);
+
     await page.locator(".g-feature .g-btn").click();
     await expect(page.getByRole("searchbox", { name: "Search menu" })).toHaveValue(term);
+  });
+}
+
+for (const selector of [".g-hero > video", ".g-feature video"]) {
+  test(selector + " advances on each actual video end and returns to burger", async ({ page }) => {
+    test.skip(
+      !process.env.TEST_CHICKEN_FILMS ||
+        !process.env.TEST_BURGER_FILM ||
+        !process.env.TEST_DOSA_PLATE,
+      "Requires local meal videos",
+    );
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(selector.includes("feature") ? "/#featured" : "/");
+    await expect(page.locator(".g-recipes").getByText("Chicken", { exact: true })).toBeVisible();
+    const video = page.locator(selector);
+    await expect(video).toHaveAttribute("src", "/food/burger.mp4");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    for (const next of ["biryani", "dosa-plate", "tikka", "burger"]) {
+      await video.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
+        .toBeGreaterThan(0.05);
+      await expect(video).toHaveJSProperty("loop", false);
+      await expect(video).toHaveJSProperty("controls", false);
+      await video.evaluate((v: HTMLVideoElement) => {
+        v.currentTime = v.duration - 0.3;
+      });
+      await expect(video).toHaveAttribute("src", "/food/" + next + ".mp4");
+    }
+    await expect(video).toHaveJSProperty("paused", false);
   });
 }

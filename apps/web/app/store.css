@@ -1067,8 +1067,7 @@ html:has(dialog[open]) {
     font-size: 14px;
   }
   .g-hero > video {
-    /* Keep the sambar and the rising steam in the portrait crop. */
-    object-position: 65% center;
+    object-position: center;
   }
   .g-hero .food-reel img {
     object-position: 54% 50%;
@@ -1529,4 +1528,36 @@ html[data-theme="dark"] .g-top:has(.g-browse button[aria-expanded="true"]) {
   margin: 14px auto;
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+/* Keep the entire dish visible in portrait windows. */
+@media (max-aspect-ratio: 1/1) {
+  .g-hero[data-film] {
+    overflow: hidden;
+  }
+  .g-hero[data-film]::after {
+    content: "";
+    position: absolute;
+    inset: -32px;
+    z-index: -3;
+    background: var(--still) center/cover;
+    filter: blur(24px);
+  }
+  .g-hero[data-film] > video {
+    object-fit: contain;
+    object-position: center 38%;
+  }
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .g-hero[data-film="/food/burger.mp4"] {
+    background: #321d12;
+  }
+  .g-hero[data-film="/food/burger.mp4"] > video {
+    width: 100svh;
+    left: 62%;
+    transform: translateX(-62%);
+    object-fit: contain;
+    mask-image: linear-gradient(to right, transparent, black 13%, black 87%, transparent);
+  }
 }
