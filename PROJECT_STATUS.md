@@ -221,3 +221,5 @@ Added a Non-veg row under Browse the menu and search shortcuts. Lint, types, bui
 Updated meal artwork and profile hero. Local lint, types, build and 14 desktop/mobile Chrome checks passed with films enabled.
 
 Separated paneer, curry and biryani artwork. Local build, lint, type checks and 14 Chrome tests passed.
+
+Paneer photo verified for both diets. Build, lint, types and four Chrome checks passed.

@@ -207,3 +207,5 @@ Non-veg menu shortcuts — apps/web/app/shell.tsx and store.css. tests/e2e/store
 Profile hero, meal artwork and consistent carousel sizing — apps/web/app/store.tsx and store.css, covered by tests/e2e/account.spec.ts and store.spec.ts.
 
 Cuisine artwork — apps/web/app/kit.tsx, courses.ts and store.tsx. tests/e2e/account.spec.ts checks selected images load for both diets.
+
+Browse cuisines paneer photo — apps/web/app/store.tsx and tests/e2e/account.spec.ts.

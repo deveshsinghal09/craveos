@@ -420,6 +420,7 @@ function Facts() {
   const [fact, change] = useState(0),
     [index, set] = useState(0);
   const dish = dishes[index] ?? dishes[0]!;
+  const photo = dish[0] === "Paneer" ? "paneer-tikka.webp" : dish[2];
   return (
     <>
       <section className="g-facts">
@@ -456,11 +457,11 @@ function Facts() {
           </Link>
         </div>
         <a href={"/explore?q=" + encodeURIComponent(dish[1])}>
-          {dish[2] ? (
+          {photo ? (
             <Image
               unoptimized
               className="food"
-              src={"/food/" + dish[2]}
+              src={"/food/" + photo}
               width={960}
               height={540}
               alt=""

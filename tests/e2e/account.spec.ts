@@ -114,7 +114,7 @@ async function expectUniqueMeals(page: import("@playwright/test").Page) {
 async function checkCuisinePhotos(page: import("@playwright/test").Page) {
   const panel = page.locator(".g-recipes");
   for (const [name, photo] of [
-    ["Paneer", "paneer.webp"],
+    ["Paneer", "paneer-tikka.webp"],
     ["Curry", "curry.jpg"],
     ["Chicken", "curry.jpg"],
     ["Biryani", "hero.png"],
