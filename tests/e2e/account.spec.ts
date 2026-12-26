@@ -7,8 +7,12 @@ test("registers, saves preferences and signs out", async ({ page }) => {
   await page.getByLabel("Email").fill(randomUUID() + "@example.org");
   await page.getByLabel("Password").fill(randomUUID());
   await page.getByLabel("Display name").fill("Test diner");
+  await page.locator('select[name="diet"]').selectOption("veg");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByLabel("Default budget")).toBeVisible();
+  await page.goto("/explore");
+  await expect(page.locator(".categoryRail").getByText("Paneer")).toBeVisible();
+  await expect(page.locator(".categoryRail")).not.toContainText(/Chicken|Mutton|Seafood/);
   await page.goto("/settings");
   await expect(page.getByLabel("Preferred cuisine")).toBeVisible();
   await expect(page.getByLabel("Usual dish")).toHaveCount(0);
@@ -44,7 +48,11 @@ test("homepage login rejects wrong passwords, restores a session and signs out",
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByLabel("Display name").fill("Test diner");
+  await page.locator('select[name="diet"]').selectOption("nonveg");
   await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByLabel("shellfish").check();
+  await page.getByText("Save preferences").click();
+  await expect(page.getByText("Preferences saved.")).toBeVisible();
   const logout = page.getByRole("button", { name: "Sign out" });
   await logout.click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
@@ -60,9 +68,12 @@ test("homepage login rejects wrong passwords, restores a session and signs out",
   await page.getByLabel("Password").fill(password);
   await submit.click();
   await expect(page).toHaveURL(/\/genie$/);
+  await expect(page.getByRole("button", { name: "Find chicken biryani" })).toBeVisible();
   await page.reload();
   expect((await page.request.get("/api/profile")).status()).toBe(200);
   await page.goto("/");
+  await expect(page.locator(".g-recipes").getByText("Chicken", { exact: true })).toBeVisible();
+  await expect(page.locator(".flavours")).not.toContainText("Seafood");
   await page.getByRole("link", { name: "Account", exact: true }).click();
   await logout.click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();

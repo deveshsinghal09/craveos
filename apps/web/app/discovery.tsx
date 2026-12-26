@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { useFoodDiscovery } from "./live";
 import { Visual } from "./visual";
 import "./home.css";
 const categories = [
@@ -14,10 +15,12 @@ const categories = [
   "Seafood",
 ];
 export function Discovery() {
+  const { seafood } = useFoodDiscovery();
+  const choices = seafood ? categories : categories.slice(0, -1);
   const drag = useRef<number | null>(null);
   const [index, set] = useState(0),
-    i = ((index % 7) + 7) % 7,
-    term = categories[i]!;
+    i = ((index % choices.length) + choices.length) % choices.length,
+    term = choices[i]!;
   return (
     <section className="chapter split specials">
       <div>
@@ -29,7 +32,7 @@ export function Discovery() {
         </h2>
         <p>Photos are illustrative.</p>
         <div className="row flavours">
-          {categories.map((name, k) => (
+          {choices.map((name, k) => (
             <button
               key={name}
               className="chip"
@@ -59,7 +62,7 @@ export function Discovery() {
             if (Math.abs(distance) > 36) set((value) => value - Math.sign(distance));
           }}
         >
-          <Visual kind="wheel" step={index} />
+          <Visual kind="wheel" step={seafood ? index : i} />
         </div>
         <div className="row justify-center">
           <button className="icon" aria-label="Previous category" onClick={() => set(index - 1)}>

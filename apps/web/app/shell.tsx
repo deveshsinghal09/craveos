@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Moon, Sun, Menu, Search, UserRound, ArrowRight } from "lucide-react";
 import { cartView } from "@craveos/contracts";
-import { LiveProvider, useLive, useProfile } from "./live";
+import { LiveProvider, useLive, useProfile, useFoodDiscovery } from "./live";
 import { Basket } from "./basket";
 import { Modal, useData, Food } from "./kit";
 import "./shell.css";
@@ -20,7 +20,16 @@ export const resources = [
   ["/shield", "Crave Shield"],
   ["/settings", "Preferences"],
 ] as const;
-const picks = ["South Indian", "Chinese", "Street Food", "Healthy", "Desserts"];
+function usePicks() {
+  const { meat, seafood } = useFoodDiscovery();
+  return [
+    "South Indian",
+    meat ? "Chicken" : "Street Food",
+    "Chinese",
+    seafood ? "Seafood" : "Healthy",
+    "Desserts",
+  ];
+}
 export function Brand() {
   return (
     <Link className="g-logo" href="/" aria-label="CraveOS home">
@@ -49,6 +58,7 @@ function MenuLinks({ group }: { group: readonly (readonly [string, string])[] })
   );
 }
 function Browse() {
+  const picks = usePicks();
   const [open, show] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   return (
@@ -112,6 +122,7 @@ function Count({ version }: { version: number }) {
   return <>{value ? "[" + value.items.reduce((n, i) => n + i.quantity, 0) + "]" : "[…]"}</>;
 }
 function Navigation({ path }: { path: string }) {
+  const picks = usePicks();
   const [scrolled, set] = useState(false),
     [panel, open] = useState<"Search" | "Your cart" | "Navigation" | null>(null),
     [version, update] = useState(0);

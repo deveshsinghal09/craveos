@@ -4,15 +4,17 @@ import { useState } from "react";
 import { Check, Copy, RotateCcw } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { Button } from "@craveos/ui";
+import { useFoodDiscovery } from "./live";
 import { Bowl } from "./bowl";
 
 const groups = [
-  ["Diet", "Any", "Vegetarian", "Vegan", "Eggetarian", "Jain"],
+  ["Diet", "Any", "Vegetarian", "Non-vegetarian", "Vegan", "Eggetarian", "Jain"],
   ["Spice", "Mild", "Medium", "Hot"],
   ["Budget", "₹200", "₹350", "₹500", "No limit"],
 ] as const;
 const initial = ["Any", "Medium", "₹350"];
 export default function Draft() {
+  const { meat } = useFoodDiscovery();
   const [choices, setChoices] = useState(initial);
   const [dish, setDish] = useState("");
   const [feedback, setFeedback] = useState("");
@@ -56,7 +58,7 @@ export default function Draft() {
               setFeedback("");
             }}
             className="mb-1 mt-2 w-full rounded-xl border border-ink/30 bg-paper px-4 py-3"
-            placeholder="Try masala dosa or paneer"
+            placeholder={meat ? "Try paneer or chicken biryani" : "Try masala dosa or paneer"}
           />
           {groups.map(([title, ...options], i) => (
             <fieldset className="mt-5" key={title}>

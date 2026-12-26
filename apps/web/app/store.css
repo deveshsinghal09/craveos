@@ -1518,3 +1518,11 @@ html[data-theme="dark"] .g-top:has(.g-browse button[aria-expanded="true"]) {
     margin: 3px;
   }
 }
+
+.g-feature .g-chicken-link {
+  display: block;
+  width: fit-content;
+  margin: 14px auto;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

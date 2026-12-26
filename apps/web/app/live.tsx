@@ -5,11 +5,19 @@ import { notify, useData } from "./kit";
 import { usePathname } from "next/navigation";
 const ProfileContext = createContext<Profile | undefined>(undefined);
 export const useProfile = () => useContext(ProfileContext);
+const Guest = createContext(false);
+export function useFoodDiscovery() {
+  const user = useProfile();
+  const guest = useContext(Guest);
+  const meat = guest || user?.diet === "nonveg";
+  const seafood = meat && !user?.allergens.includes("shellfish");
+  return { meat, seafood };
+}
 const Live = createContext<LiveSnapshot | undefined>(undefined);
 export const useLive = () => useContext(Live);
 export function LiveProvider({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const { value: user, reload } = useData("profile", profile.parse);
+  const { value: user, error, reload } = useData("profile", profile.parse);
   useEffect(() => {
     window.addEventListener("crave-session", reload);
     window.addEventListener("focus", reload);
@@ -50,7 +58,9 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   }, [path, user]);
   return (
     <ProfileContext.Provider value={user}>
-      <Live.Provider value={snapshot}>{children}</Live.Provider>
+      <Guest.Provider value={!user && error === "Sign in to continue."}>
+        <Live.Provider value={snapshot}>{children}</Live.Provider>
+      </Guest.Provider>
     </ProfileContext.Provider>
   );
 }

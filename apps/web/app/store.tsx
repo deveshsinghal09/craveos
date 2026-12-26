@@ -9,10 +9,11 @@ import { Food, useData, money, illustration } from "./kit";
 import { Bowl } from "./bowl";
 import { Hamper, Courier } from "./illustrations";
 import { Discovery } from "./discovery";
+import { useFoodDiscovery } from "./live";
 import Draft from "./draft";
 
 const hasPlate = process.env.NEXT_PUBLIC_DOSA_PLATE === "1";
-const features = [
+const baseFeatures = [
   ...(process.env.NEXT_PUBLIC_BURGER_FILM === "1"
     ? [
         {
@@ -62,15 +63,18 @@ const facts = [
   "Everyone can add dishes. Only the host can place the order.",
   "We check listed allergens. Ask the kitchen about cross-contact.",
 ];
-const dishes = [
-  ["Curry", "North Indian"],
-  ["Noodles", "Chinese"],
-  ["Dosa", "South Indian"],
-  ["Salad", "Healthy"],
-  ["Street food", "Street Food"],
-  ["Sweets", "Desserts"],
-  ["Fish", "Seafood"],
-] as const;
+function useDishes() {
+  const { meat, seafood } = useFoodDiscovery();
+  return [
+    meat ? (["Chicken", "Butter Chicken"] as const) : (["Curry", "North Indian"] as const),
+    ["Noodles", "Chinese"],
+    ["Dosa", "South Indian"],
+    ["Salad", "Healthy"],
+    ["Street food", "Street Food"],
+    ["Sweets", "Desserts"],
+    seafood ? (["Prawns", "Prawn Curry"] as const) : (["Paneer", "Paneer"] as const),
+  ] as const;
+}
 function Photo({ name, alt = "" }: { name: string; alt?: string }) {
   return <Image unoptimized width={940} height={720} alt={alt} src={"/food/" + name + ".jpg"} />;
 }
@@ -185,7 +189,24 @@ function Arrows({ name, move }: { name: string; move: (n: number) => void }) {
 function Feature({ playing }: { playing: boolean }) {
   const [pos, select] = useState(0),
     [hold, pause] = useState(false);
-  const item = features[pos]!;
+  const { meat, seafood } = useFoodDiscovery();
+  const features = [
+    ...baseFeatures,
+    ...(seafood
+      ? [
+          {
+            name: "Coastal favourites",
+            art: "seafood",
+            label: "Seafood",
+            text: "Explore prawn curry, fish fry and crab masala.",
+            cta: "Browse seafood",
+            link: "/explore?q=Seafood",
+            bg: "#b2f9e9",
+          },
+        ]
+      : []),
+  ];
+  const item = features[pos] ?? features[0]!;
   const start = useRef(0);
   const media = useRef<HTMLAnchorElement>(null);
   const film = useRef<HTMLVideoElement>(null);
@@ -250,6 +271,11 @@ function Feature({ playing }: { playing: boolean }) {
         <a className="g-btn" href={item.link}>
           {item.cta}
         </a>
+        {meat && item.art === "burger-poster" && (
+          <a className="g-chicken-link" href="/explore?q=Chicken">
+            Explore chicken dishes →
+          </a>
+        )}
         <Arrows name="feature" move={move} />
       </div>
       <a ref={media} className="g-feature-art" href={item.link} aria-label={item.name}>
@@ -320,6 +346,7 @@ function Restaurants() {
   );
 }
 function Facts() {
+  const dishes = useDishes();
   const [fact, change] = useState(0),
     [index, set] = useState(0);
   const dish = dishes[index]!;
@@ -368,6 +395,7 @@ function Facts() {
   );
 }
 function Footer() {
+  const dishes = useDishes();
   return (
     <footer>
       <div className="g-row">

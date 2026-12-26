@@ -111,3 +111,5 @@ Home motion follows device reduced-motion preferences without a floating toggle.
 The /story route is retired. Category discovery and the draggable plate live on the homepage. Keep them independent of the old Ember film.
 
 Featured burger and dosa clips repeat until visitors switch slides or scroll away. Respect reduced motion. The group panel uses local together.mp4 and together-poster.jpg in apps/web/public/food. Supply both before building or it falls back to street photography.
+
+Homepage and Explore shortcuts use useFoodDiscovery in live.tsx. Guests and nonveg profiles see meat options. Omit seafood promotions for saved shellfish exclusions. These are search shortcuts only. The server remains responsible for eligibility, and nonveg means an inclusive diet.

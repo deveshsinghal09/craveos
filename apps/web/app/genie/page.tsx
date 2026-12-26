@@ -40,7 +40,7 @@ type Chat = ReturnType<typeof transcript.parse>;
 const price = (amount: number) => "₹" + (amount / 100).toFixed(2);
 const endpoint = "/api/genie/chat";
 const suggestions = [
-  "Something spicy and vegetarian under ₹300",
+  "Something spicy under ₹300",
   "Suggest something for right now",
   "Show my group order",
 ];
@@ -392,6 +392,7 @@ export default function Genie() {
                 <p>Tell me what you’re craving, what to avoid and your budget.</p>
                 {[
                   ...suggestions,
+                  ...(person?.diet === "nonveg" ? ["Find chicken biryani"] : []),
                   ...(preferences?.orders ? ["Order my usual"] : []),
                   ...(latest ? ["Where is my food?"] : []),
                 ].map((s) => (

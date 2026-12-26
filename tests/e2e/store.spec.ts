@@ -206,3 +206,23 @@ test("group order panel loops silently without controls", async ({ page }) => {
     page.locator(".g-trees").getByRole("link", { name: "Start a group order", exact: true }),
   ).toHaveAttribute("href", "/together");
 });
+
+test("guests can browse meat and seafood alongside vegetarian dishes", async ({ page }) => {
+  test.skip(!process.env.TEST_DATASET);
+  await page.goto("/explore");
+  const rail = page.locator(".categoryRail");
+  await expect(rail.getByText("Paneer")).toBeVisible();
+  for (const name of ["Chicken", "Mutton Biryani", "Seafood"]) {
+    const response = page.waitForResponse(
+      (r) =>
+        r.url().includes("/api/restaurants?") &&
+        decodeURIComponent(r.url().replaceAll("+", " ")).includes(name),
+    );
+    await rail.getByRole("button", { name, exact: true }).click();
+    expect((await (await response).json()).items.length).toBeGreaterThan(0);
+    await expect(page.locator(".venue").first()).toBeVisible();
+  }
+  await page.getByLabel("Diet", { exact: true }).selectOption("veg");
+  await expect(rail.getByText("Chicken")).toHaveCount(0);
+  await expect(rail.getByText("Seafood")).toHaveCount(0);
+});

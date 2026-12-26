@@ -203,3 +203,5 @@ Removed Our food story from navigation, the footer and route tree. Deleted its d
 Removed burger and dosa captions and enabled native looping. Lint, type checks, production build and 12 desktop/mobile storefront tests passed, including playback across loop boundaries.
 
 Crave Together homepage panel uses the supplied silent looping thali clip on desktop and mobile. Media remains local. Verified lint, types, production build, 14 storefront browser tests and screenshots at 1440 and 390 px.
+
+Balanced homepage and discovery options using the official dish names. Added chicken, mutton biryani and seafood searches and a non-vegetarian request option. No backend policy or order changes. Lint, types and build passed. Desktop and mobile Chrome checks initially passed 33 with one desktop Genie timeout opening the disabled /connect interface. Reran the account and Genie suites in walkthrough mode (8 passed), restored customer mode (6 passed) and checked carousel screenshots at 390 and 1440 px.

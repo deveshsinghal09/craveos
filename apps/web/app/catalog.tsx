@@ -1,7 +1,7 @@
 "use client";
 import { foodLabel } from "./kit";
 import { useState, useEffect } from "react";
-import { useProfile } from "./live";
+import { useProfile, useFoodDiscovery } from "./live";
 import Link from "next/link";
 import {
   city,
@@ -52,6 +52,7 @@ export function Venue({ r }: { r: Restaurant }) {
 }
 export function Explore() {
   const person = useProfile();
+  const { meat, seafood } = useFoodDiscovery();
   const memory = useData("memory", tasteMemory.parse).value;
   const [search, setSearch] = useState(""),
     [filters, setFilters] = useState<Record<string, string>>({});
@@ -136,6 +137,13 @@ export function Explore() {
           {[
             "Biryani",
             "Paneer",
+            ...(meat && (!food || food === "nonveg")
+              ? [
+                  "Chicken",
+                  "Mutton Biryani",
+                  ...(seafood && !filters.allergens?.includes("shellfish") ? ["Seafood"] : []),
+                ]
+              : []),
             "South Indian",
             "Chinese",
             "Street Food",
@@ -431,7 +439,9 @@ export function Menu({ id, town }: { id: string; town: string }) {
         >
           <option value="">All dishes</option>
           {[...new Set(value?.items.map((d) => d.vegType))].map((t) => (
-            <option key={t}>{t}</option>
+            <option key={t} value={t}>
+              {foodLabel(t)}
+            </option>
           ))}
         </select>
         {value?.items.some((d) => /paneer/i.test(d.name)) && <Viewer />}
