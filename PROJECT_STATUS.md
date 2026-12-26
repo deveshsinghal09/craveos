@@ -155,3 +155,9 @@ The first motion test compared a relative attribute with a browser-resolved abso
 Removed the visible lower-right mark from the supplied film in a separate full-resolution edit. The homepage uses a muted 1080-square copy with a finished-burger still. Featured meals waits for visible playback to finish, holds the assembled burger for one second and then advances. It honours pause and reduced motion. The illustration links to live paneer discovery. Media stays local and the previous slides remain available.
 
 Lint, strict type checking and production build passed. All 10 desktop and mobile Chrome storefront tests passed in 15.3 seconds with both local films required. Checked 1440 and 390 pixel screenshots with no horizontal overflow, automatic advance to the dosa spread and navigation to /explore?q=Paneer. No deployment or push.
+
+## Rotating dosa plate
+
+The dosa spread now plays the supplied six-second clip after the burger in Featured meals. Verified that the silent web copy has the identical encoded video stream to the original, with 180 frames at 1280 by 720. Local assets are excluded from Git. The original photo remains the build fallback. The slide links to South Indian discovery.
+
+Verified automatic advance from the burger through the full turn to the group slide. A 320px screenshot showed the motion control clipping the caption, so the caption moved to the right. Rechecked 320, 390 and 1440px screenshots with no overlap or horizontal overflow. Lint, strict TypeScript and production build passed. The final desktop and mobile Chrome run passed all 12 storefront tests in 21.4 seconds.

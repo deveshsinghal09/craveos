@@ -3,6 +3,11 @@ import process from "node:process";
 import { existsSync } from "node:fs";
 export default {
   env: {
+    NEXT_PUBLIC_DOSA_PLATE: ["dosa-plate.mp4", "dosa-plate-poster.jpg"].every((file) =>
+      existsSync(new URL("./public/food/" + file, import.meta.url)),
+    )
+      ? "1"
+      : "0",
     NEXT_PUBLIC_BURGER_FILM: ["burger.mp4", "burger-poster.jpg"].every((file) =>
       existsSync(new URL("./public/food/" + file, import.meta.url)),
     )

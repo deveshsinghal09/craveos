@@ -89,3 +89,7 @@ Keep the Vitest database separate from the running preview database. Each server
 The /together feature uses the supplied cleaned Tiffin.gif as apps/web/public/food/tiffin.gif, with tiffin-open.jpg for stopped animation and reduced motion. Both files are local and excluded from Git. Next checks for the pair at build time. Keep the Hamper fallback for builds without them. The host and join forms remain mounted when switching views. An incoming invitation opens the join form, and the host still explicitly reviews and confirms through the existing group service. The illustrated food is independent of actual group state.
 
 The first slide at /#featured uses a silent square crop of the supplied burger film and a still. Keep the full 1080p edit separate from the web files. Both web assets are local and ignored. The catalogue has paneer dishes but no dish named burger, so the illustration opens /explore?q=Paneer. The build omits the slide when either file is missing. Check redistribution rights before publishing any supplied film.
+
+## Rotating dosa plate
+
+The second featured meal uses the supplied 6-second plate film after the burger. The web copy retains the source video stream, drops audio and uses the opening frame as its poster. Keep both assets local. The featured carousel keys each video by film so switching slides replaces the playback element and resets completion and failure state. The steaming dosa hero is independent.

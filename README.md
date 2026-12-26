@@ -106,6 +106,12 @@ Open [Featured meals](http://localhost:3000/#featured) to see the burger assembl
 
 The local build picks up a silent square clip and matching still in `apps/web/public/food/burger.mp4` and `apps/web/public/food/burger-poster.jpg`. These assets stay outside Git. If either is missing at build time, featured meals starts with the dosa spread.
 
+### Rotating dosa plate
+
+In [Featured meals](http://localhost:3000/#featured), select the right arrow after the paneer burger to see **The dosa spread**. The plate turns once and settles. Select Explore South Indian to browse the catalogue. Pause animations freezes the film, and reduced motion starts on the still.
+
+The optional local files are `apps/web/public/food/dosa-plate.mp4` and `apps/web/public/food/dosa-plate-poster.jpg`. Add both before building. Without the pair, the original dosa photograph appears.
+
 ### Crave Together animation
 
 Visit [Crave Together](http://localhost:3000/together). Choose Host a meal or Join friends. A private invitation opens the join form for a signed-in guest. The tiffin is illustrative. Use the stop control to show a still or play to restore animation. Reduced motion starts with the still.

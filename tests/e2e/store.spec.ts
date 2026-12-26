@@ -102,7 +102,7 @@ test("featured burger respects motion preferences and links to the live paneer s
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/#featured");
-  const film = page.locator(".g-feature video");
+  const film = page.locator('.g-feature video[src="/food/burger.mp4"]');
   test.skip(!(await film.count()) && !process.env.TEST_BURGER_FILM, "Optional burger film absent");
   await expect(film).toHaveAttribute("src", "/food/burger.mp4");
   await expect(film).toHaveAttribute("poster", "/food/burger-poster.jpg");
@@ -124,4 +124,38 @@ test("featured burger respects motion preferences and links to the live paneer s
   await expect.poll(async () => (await state()).paused).toBe(true);
   await page.getByRole("link", { name: "Explore paneer dishes" }).click();
   await expect(page.getByRole("searchbox", { name: "Search menu" })).toHaveValue("Paneer");
+});
+
+test("dosa plate transitions from a still to a full turn and opens South Indian menus", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#featured");
+  if (await page.getByRole("heading", { name: "Paneer, stacked high" }).count()) {
+    await page.getByRole("button", { name: "Next feature" }).click();
+  }
+  await expect(page.getByRole("heading", { name: "The dosa spread" })).toBeVisible();
+  const plate = page.locator('.g-feature video[src="/food/dosa-plate.mp4"]');
+  if (!process.env.TEST_DOSA_PLATE && !(await plate.count())) {
+    await expect(page.locator(".g-feature img")).toHaveAttribute("src", "/food/dosa.jpg");
+    return;
+  }
+  await expect(plate).toHaveAttribute("poster", "/food/dosa-plate-poster.jpg");
+  await expect
+    .poll(() => plate.evaluate((el: HTMLVideoElement) => [el.paused, el.muted, el.currentTime]))
+    .toEqual([true, true, 0]);
+  await page.getByRole("button", { name: "Play animations" }).click();
+  await expect
+    .poll(() => plate.evaluate((el: HTMLVideoElement) => el.currentTime))
+    .toBeGreaterThan(0.2);
+  await page.getByRole("button", { name: "Pause animations" }).click();
+  await expect.poll(() => plate.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
+  await plate.evaluate((el: HTMLVideoElement) => {
+    el.currentTime = el.duration - 0.5;
+  });
+  await page.getByRole("button", { name: "Play animations" }).click();
+  await expect(page.getByRole("heading", { name: "One table, one cart" })).toBeVisible();
+  await page.getByRole("button", { name: "Previous feature" }).click();
+  await page.getByRole("link", { name: "Explore South Indian" }).click();
+  await expect(page.getByRole("searchbox", { name: "Search menu" })).toHaveValue("South Indian");
 });
