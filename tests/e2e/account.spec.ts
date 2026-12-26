@@ -12,6 +12,11 @@ test("registers, saves preferences and signs out", async ({ page }) => {
   await expect(page.getByLabel("Default budget")).toBeVisible();
   await page.goto("/explore");
   await expect(page.locator(".categoryRail").getByText("Paneer")).toBeVisible();
+  const weather = page.getByRole("region", { name: "Weather and meal suggestions" });
+  await expect(weather).toContainText(/°C|Weather unavailable/);
+  await weather.getByRole("button", { name: /Show .*picks/ }).click();
+  await expect(weather).toContainText(/preferences|No matches right now/);
+  await weather.getByRole("button", { name: "Hide picks" }).click();
   await expect(page.locator(".categoryRail")).not.toContainText(/Chicken|Mutton|Seafood/);
   await expect(page.locator(".menu-meat")).toHaveCount(0);
   await page.goto("/");

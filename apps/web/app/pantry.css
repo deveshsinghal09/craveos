@@ -572,3 +572,16 @@ body .platter:active {
 .settingsList > form {
   grid-column: 1/-1;
 }
+
+.weatherPicks {
+  width: 100%;
+  padding: 16px;
+  background: var(--soft);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+}
+.weatherPicks a.between {
+  border-top: 1px solid var(--edge);
+  padding-top: 12px;
+  gap: 6px;
+}

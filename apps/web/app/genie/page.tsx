@@ -41,7 +41,7 @@ const price = (amount: number) => "₹" + (amount / 100).toFixed(2);
 const endpoint = "/api/genie/chat";
 const suggestions = [
   "Something spicy under ₹300",
-  "Suggest something for right now",
+  "Suggest a meal for today’s weather",
   "Show my group order",
 ];
 export default function Genie() {

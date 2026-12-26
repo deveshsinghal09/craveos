@@ -213,3 +213,5 @@ Browse cuisines paneer photo — apps/web/app/store.tsx and tests/e2e/account.sp
 Restaurant imagery — kit.tsx, catalog.tsx, store.tsx, globals.css and pantry.css. tests/e2e/store.spec.ts checks all eight cuisine routes and menu continuity.
 
 Dish-specific Explore images — apps/web/app/menu-photos.ts and JSON, catalog.tsx, kit.tsx, store.tsx and menu/[id]/page.tsx. tests/e2e/store.spec.ts checks menu membership and variety across eight cuisines.
+
+Contextual picks — server commerce.ts and catalogue/context.ts, weather.ts, web weather-picks.tsx, catalog.tsx and genie/page.tsx. Covered by weather.test.ts, account.spec.ts and store.spec.ts.

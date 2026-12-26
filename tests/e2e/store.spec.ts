@@ -381,3 +381,23 @@ test("restaurant photos follow the menu cuisine from Explore to the restaurant",
   }
   expect(seen.size).toBeGreaterThan(8);
 });
+
+test("guest weather follows city selection and handles unavailable conditions", async ({
+  page,
+}) => {
+  await page.goto("/explore");
+  const city = page.getByLabel("City", { exact: true });
+  await city.selectOption("Delhi");
+  const panel = page.getByRole("region", { name: "Weather and meal suggestions" });
+  await expect(panel).toContainText(/Delhi · (.*°C|Weather unavailable)/);
+  await expect(panel.getByRole("link", { name: "Sign in for meal picks" })).toHaveAttribute(
+    "href",
+    "/login",
+  );
+  await page.route("**/api/weather?city=Pune", (route) =>
+    route.fulfill({ json: { city: "Pune", period: "lunch", weather: null } }),
+  );
+  await city.selectOption("Pune");
+  await expect(panel).toContainText("Pune · Weather unavailable");
+  await expect(panel).not.toContainText("°C");
+});

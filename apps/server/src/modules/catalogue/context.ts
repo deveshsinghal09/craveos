@@ -18,18 +18,7 @@ export async function suggest(
   const city = (await readProfile(pool, user)).city;
   const [conditions, memory] = await Promise.all([forecast(city), recall(pool, user)]);
   const when = period(settings.now());
-  const context = {
-    city,
-    period: when,
-    weather: conditions
-      ? {
-          source: "Open-Meteo",
-          temperatureC: conditions.temperature_2m,
-          precipitationMm: conditions.precipitation,
-          asOf: new Date(conditions.time * 1000).toISOString(),
-        }
-      : null,
-  };
+  const context = cityContext(city, when, conditions);
   const current = await cart(pool, user, settings);
   const cap = current.remainingBudgetPaise;
   if (
@@ -64,4 +53,23 @@ export async function suggest(
       ),
   );
   return suggestionPage.parse({ ...found, context });
+}
+
+export function cityContext(
+  city: Parameters<typeof weather>[0],
+  when: string,
+  conditions: Awaited<ReturnType<typeof weather>>,
+) {
+  return {
+    city,
+    period: when,
+    weather: conditions
+      ? {
+          source: "Open-Meteo",
+          temperatureC: conditions.temperature_2m,
+          precipitationMm: conditions.precipitation,
+          asOf: new Date(conditions.time * 1000).toISOString(),
+        }
+      : null,
+  };
 }

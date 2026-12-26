@@ -28,7 +28,7 @@ export function restaurantPhotos(restaurants: Restaurant[]) {
   });
 }
 
-export function menuLink(r: Restaurant, photo?: MenuPhoto) {
+export function menuLink(r: Pick<Restaurant, "city" | "id">, photo?: MenuPhoto) {
   const query = new URLSearchParams({ city: r.city });
   if (photo) query.set("dish", photo.slug);
   return "/menu/" + encodeURIComponent(r.id) + "?" + query.toString();

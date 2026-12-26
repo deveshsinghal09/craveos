@@ -57,11 +57,14 @@ export function affinity(name: string, when: string, w: Weather) {
   if (when === "breakfast" && /idli|poha|upma|dosa|coffee|paratha|tea|chai/i.test(name))
     score += 20;
   if (when === "evening" && /chaat|samosa|vada|tea|coffee/i.test(name)) score += 10;
-  if (w?.precipitation && /samosa|vada|pakor|chai|tea|soup|coffee|kachori/i.test(name)) score += 24;
+  if (w?.precipitation && /samosa|vada|pav bhaji|pakor|chai|tea|soup|coffee|kachori/i.test(name))
+    score += 24;
   if (
     w &&
     w.temperature_2m >= 32 &&
-    /lassi|juice|lemonade|shake|ice cream|kulfi|buttermilk|chaas/i.test(name)
+    /quinoa salad|fruit custard|rasmalai|lassi|juice|lemonade|shake|ice cream|kulfi|buttermilk|chaas/i.test(
+      name,
+    )
   )
     score += 24;
   return score;

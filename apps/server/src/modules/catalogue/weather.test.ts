@@ -24,6 +24,10 @@ it("deduplicates city weather, rejects stale data and falls back when offline", 
   ).toBeNull();
   expect(affinity("Vada", "evening", rain)).toBeGreaterThan(affinity("Vada", "evening", null));
   expect(affinity("Lassi", "lunch", { ...rain, temperature_2m: 37 })).toBeGreaterThan(0);
+  expect(affinity("Fruit Custard", "lunch", { ...rain, temperature_2m: 34 })).toBeGreaterThan(
+    affinity("Fruit Custard", "lunch", null),
+  );
+  expect(affinity("Pav Bhaji", "lunch", rain)).toBeGreaterThan(0);
   expect(period(new Date("2026-01-01T03:00:00Z"))).toBe("breakfast");
   expect(period(new Date("2026-01-01T18:00:00Z"))).toBe("late night");
   expect(affinity("Idli", "breakfast", null)).toBeGreaterThan(0);

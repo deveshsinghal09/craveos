@@ -1,7 +1,16 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
-import { dishesPage, searchQuery, menuPage, restaurantsPage } from "@craveos/contracts";
+import { cityContext, suggest } from "./modules/catalogue/context.js";
+import { weather, period } from "./modules/catalogue/weather.js";
+import {
+  city,
+  suggestionPage,
+  dishesPage,
+  searchQuery,
+  menuPage,
+  restaurantsPage,
+} from "@craveos/contracts";
 import type { Settings } from "./modules/policies/commerce.js";
 import { actor, cookieName } from "./modules/authentication/session.js";
 
@@ -102,7 +111,29 @@ export function commerceRoutes(
     const owner = req.cookies[cookieName(secure)] ? await actor(pool, req, secure) : undefined;
     return search(pool, searchQuery.parse(req.query), settings, id, owner, dishes);
   }
+  const weatherQuery = z.strictObject({ city });
   const routes: Route[] = [
+    {
+      method: "GET",
+      path: "/api/weather",
+      summary: "Current city conditions for meal discovery",
+      public: true,
+      query: weatherQuery,
+      response: suggestionPage.shape.context,
+      run: async (req) => {
+        const { city } = weatherQuery.parse(req.query);
+        return cityContext(city, period(settings.now()), await weather(city));
+      },
+    },
+    {
+      method: "GET",
+      path: "/api/suggestions",
+      summary: "Personalized meal picks for current conditions",
+      query: searchQuery,
+      response: suggestionPage,
+      run: async (req) =>
+        suggest(pool, await actor(pool, req, secure), searchQuery.parse(req.query), settings),
+    },
     {
       method: "GET",
       path: "/api/dishes",

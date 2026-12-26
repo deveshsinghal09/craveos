@@ -1,4 +1,5 @@
 "use client";
+import { WeatherPicks } from "./weather-picks";
 import { menuPhotos, restaurantPhotos, menuLink, type MenuPhoto } from "./menu-photos";
 import { foodLabel } from "./kit";
 import { useState, useEffect } from "react";
@@ -102,6 +103,7 @@ export function Explore() {
         : { q }
       : {}),
   });
+  const weatherCity = town || person?.city;
   const { value, error } = useData("restaurants?" + params, restaurantsPage.parse);
   return (
     <main className="stack market">
@@ -239,6 +241,7 @@ export function Explore() {
       </details>
       <div className="row">
         <select
+          id="exploreCity"
           aria-label="City"
           value={town}
           onChange={(e) => {
@@ -289,6 +292,18 @@ export function Explore() {
           Open now
         </button>
       </div>
+      {weatherCity ? (
+        <WeatherPicks
+          key={weatherCity + params.toString()}
+          city={weatherCity}
+          home={person?.city}
+          filters={params.toString()}
+        />
+      ) : (
+        <label htmlFor="exploreCity" className="hint">
+          Select a city to see local weather and meal picks.
+        </label>
+      )}
       <p className="hint">
         <a href="/food/menu/credits.html">Photo credits</a> · {illustration} Delivery estimates are
         for the city centre. {!person && "Sign in to use your preferences."}
