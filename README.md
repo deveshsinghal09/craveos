@@ -1,10 +1,21 @@
 # CraveOS by Twiggy
 
+### Your cravings. Your rules. Any assistant.
+
+Order food through Genie or a compatible MCP assistant. CraveOS checks your diet, allergens and budget every time the cart changes, then asks you to approve the final order.
+
+![Next.js 16](https://img.shields.io/badge/Next.js-16-111713?logo=nextdotjs&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-147895?logo=react&logoColor=white)
+![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
+![Fastify 5](https://img.shields.io/badge/Fastify-5-111713?logo=fastify&logoColor=white)
+![PostgreSQL on Neon](https://img.shields.io/badge/PostgreSQL-Neon-336791?logo=postgresql&logoColor=white)
+![Google Gemini](https://img.shields.io/badge/Google-Gemini-5254B8?logo=googlegemini&logoColor=white)
+[![MCP Streamable HTTP](https://img.shields.io/badge/MCP-Streamable_HTTP-237354)](docs/MCP_SETUP.md)
+[![MIT license](https://img.shields.io/badge/License-MIT-111713)](LICENSE)
+
+**Voice ordering · Hindi and Hinglish · Crave Shield · Shared carts · Live order tracking**
+
 **[Open CraveOS](https://craveos-gray.vercel.app) · [Try Genie](https://craveos-gray.vercel.app/genie) · [Connect an MCP client](#connect-an-mcp-client) · [Review the results](#evaluation-results) · [Technical walkthrough](docs/WALKTHROUGH.md)**
-
-_Your cravings. Your rules. Any assistant._
-
-Ask for a spicy vegetarian dinner under ₹300, exclude peanuts, then change the quantity. CraveOS checks the **whole cart** after each edit. Genie and external Model Context Protocol (MCP) clients use the same ordering tools, so switching assistants keeps your signed-in cart and its limits intact when you use the same account.
 
 The competition catalogue covers **120 restaurants, 3,000 dishes and six cities**. Orders and delivery are simulated. No payment is collected.
 
