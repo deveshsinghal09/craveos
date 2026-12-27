@@ -1,6 +1,14 @@
 # Deployment runbook
 
-**Unreleased.** There is no verified live URL. The planned single [Docker Space](https://huggingface.co/docs/hub/spaces-sdks-docker) exposes Next on 7860. Fastify listens on loopback 4000. Next forwards /api, /mcp, /ready and /health. Open the direct HTTPS app URL in its own tab for cookies and microphone access. The iframe is intentionally blocked.
+## Vercel and Railway
+
+The [frontend](https://craveos-gray.vercel.app) serves the production web build. Railway refused project creation because the trial expired. Until connected, public /ready, /api/restaurants and /mcp return 404. The Singapore Neon database was migrated and seeded. A local API verified readiness, evaluation credentials, SDK discovery, search, cart reads and refusal without a confirmation against Neon.
+
+When an eligible Railway workspace is available, deploy the repository root using railway.toml. Set HOST=0.0.0.0, NODE_ENV=production and WEB_ORIGIN=https://craveos-gray.vercel.app. Let Railway supply PORT. Set the Neon DATABASE_URL with sslmode=verify-full, Gemini and Supabase settings only on Railway. Add https://craveos-gray.vercel.app/login to the Supabase redirect allowlist. Verify /ready over HTTPS, then configure API_ORIGIN on the Vercel production project to that Railway origin without a trailing slash and rebuild apps/web. Check the public proxy, authenticated SSE, cookies, approval and bearer flow before announcing the service.
+
+## Alternative Space packaging
+
+This is a previously tested container build, not the active deployment target. The planned single [Docker Space](https://huggingface.co/docs/hub/spaces-sdks-docker) exposes Next on 7860. Fastify listens on loopback 4000. Next forwards /api, /mcp, /ready and /health. Open the direct HTTPS app URL in its own tab for cookies and microphone access. The iframe is intentionally blocked.
 
 [Space limits](https://huggingface.co/docs/hub/spaces-overview) include ephemeral disk, sleep on free hardware and restricted outbound ports. The target is CPU Basic only. Confirm current quota and disable paid upgrades. Avoid direct TCP 5432. Use persistent Neon via WebSockets on 443. Local PostgreSQL continues using pg. Driver selection is unit tested. Remote TLS, migrations over the socket, proxy buffering, bearer forwarding and long connections still need real verification.
 

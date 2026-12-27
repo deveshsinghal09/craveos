@@ -230,3 +230,5 @@ Restaurant map and nearby discovery in apps/web/app/catalog.tsx, map.tsx, locate
 - Five inventory gaps map to apps/server/src/modules/agent/chat.test.ts and the separate [measured report](docs/results/latest.md).
 - Deployment maps to deploy/space, packages/database/src/index.ts, tests/unit/neon.test.ts and [release gates](docs/DEPLOYMENT.md).
 - Interview and timed demo map to [walkthrough](docs/WALKTHROUGH.md). MCP discovery is captured in docs/MCP_TOOLS.json by apps/server/tools-list.mjs.
+
+Vercel and Railway deployment status and verification steps are recorded in docs/DEPLOYMENT.md. Neon database and local MCP checks passed. The hosted API remains outstanding.

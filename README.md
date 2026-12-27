@@ -10,7 +10,7 @@ See [MCP setup and client verification](docs/MCP_SETUP.md) for the authenticated
 
 ## Submission status
 
-No public deployment is verified. Local web runs at http://localhost:3000 and Streamable HTTP at http://127.0.0.1:4000/mcp. See [hosting](docs/DEPLOYMENT.md), [security](docs/SECURITY.md), [architecture](ARCHITECTURE.md), [score audit](docs/SUBMISSION_AUDIT.md), [walkthrough and interview](docs/WALKTHROUGH.md) and [MIT license](LICENSE). AI assistance was used for implementation, testing and documentation.
+[Vercel frontend](https://craveos-gray.vercel.app) is live. The Railway API is pending. Public ordering and MCP are unavailable. Local web runs at http://localhost:3000 and Streamable HTTP at http://127.0.0.1:4000/mcp. See [hosting](docs/DEPLOYMENT.md), [security](docs/SECURITY.md), [architecture](ARCHITECTURE.md), [score audit](docs/SUBMISSION_AUDIT.md), [walkthrough and interview](docs/WALKTHROUGH.md) and [MIT license](LICENSE). AI assistance was used for implementation, testing and documentation.
 
 ```mermaid
 flowchart LR
