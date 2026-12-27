@@ -27,11 +27,13 @@ export function liveRoutes(app: FastifyInstance, pool: Pool, secure: boolean, se
         beat = 0,
         timer: ReturnType<typeof setTimeout> | undefined,
         closed = false;
+      const lifetime = process.env.VERCEL === "1" ? setTimeout(stop, 240000) : undefined;
       function stop() {
         if (closed) return;
         closed = true;
         streams.delete(stop);
         clearTimeout(timer);
+        clearTimeout(lifetime);
         const remaining = (connections.get(user) ?? 1) - 1;
         if (remaining) connections.set(user, remaining);
         else connections.delete(user);

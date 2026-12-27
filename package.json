@@ -28,15 +28,15 @@
     "db:migrate": "pnpm --filter @craveos/server exec tsx src/cli.ts migrate",
     "mcp:verify": "pnpm --filter @craveos/server exec tsx src/smoke.ts"
   },
-  "dependencies": {},
   "devDependencies": {
-    "typescript": "6.0.3",
-    "@types/node": "22.20.8",
-    "eslint": "10.17.0",
     "@eslint/js": "10.0.1",
-    "typescript-eslint": "8.76.0",
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.20.8",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
     "prettier": "3.10.3",
-    "vitest": "5.1.2",
-    "@playwright/test": "1.66.1"
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
   }
 }

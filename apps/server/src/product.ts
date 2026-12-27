@@ -21,7 +21,10 @@ export function product(app: FastifyInstance, pool: Pool, secure: boolean, setti
       .then((text) => regressionSummary.parse(JSON.parse(text)))
       .catch(() => null);
     try {
-      const file = new URL("../../../evals/reports/dashboard.json", import.meta.url);
+      const file =
+        process.env.VERCEL === "1"
+          ? "dashboard.json"
+          : new URL("../../../evals/reports/dashboard.json", import.meta.url);
       return {
         regression,
         report: evaluationReport.parse(JSON.parse(await readFile(file, "utf8"))),
