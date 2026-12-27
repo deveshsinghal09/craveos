@@ -257,3 +257,4 @@ All seven food animations and seven stills are now tracked. Live Vercel response
 - Email and Google were enabled. Google reached the provider redirect with the Supabase callback and the frontend login return URL. Consent, final session and email delivery remain unverified. No email sent.
 - Two synthetic Indian English voices reached live dictation through Chrome at desktop and mobile widths. Both produced editable drafts. Hindi output mixed scripts. No physical microphone or accent coverage. The spoken-budget fix is local.
 - Local verification passed all 153 tests across 33 files with disposable PostgreSQL, including six language tests. ESLint, TypeScript and Prettier passed.
+- GitHub About website verified. The README PowerShell example issued an isolated identity and listed 19 tools on the public server. The homepage, Genie, Explore, Together, Shield and API readiness returned HTTP 200.
