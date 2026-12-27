@@ -132,25 +132,25 @@ See [the evaluation guide](docs/EVALUATION.md) for the disposable database, loca
 
 Open [CraveOS](http://localhost:3000) and choose Explore to search the restaurant catalogue or Genie for guided ordering. The header cart opens the signed-in basket. Review checkout shows the current total and asks for explicit approval before a simulated order. Group orders have their own host review. Use the menu for order history, Crave Shield, MCP setup, evaluations and settings.
 
-The homepage opens with a looping steaming dosa. The Featured meals carousel below advances when each clip ends. Guests and non-vegetarian profiles see burger, chicken biryani, dosa and chicken tikka on repeat when all four local clips are installed. Other diets skip chicken. Reduced motion keeps the poster visible. The hero falls back to photographs when the local dosa clip is unavailable. For media paths and framing see [the Google Flow brief](docs/FLOW_PROMPTS.md). The typography defaults to the bundled Fraunces family and a system monospace face if the local reference fonts are absent. The supplied reference fonts are excluded from version control. Do not redistribute them without rights.
+The homepage opens with a looping steaming dosa. The Featured meals carousel below advances when each clip ends. Guests and non-vegetarian profiles see burger, chicken biryani, dosa and chicken tikka on repeat. Other diets skip chicken. Reduced motion keeps the poster visible. The hero falls back to photographs when the local dosa clip is unavailable. For media paths and framing see [the Google Flow brief](docs/FLOW_PROMPTS.md). The typography defaults to the bundled Fraunces family and a system monospace face if the local reference fonts are absent. The supplied reference fonts are excluded from version control. Do not redistribute them without rights.
 
 ### Featured paneer animation
 
 Open [Featured meals](http://localhost:3000/#featured) to see the burger assemble. The illustration links to a live search for paneer dishes. Reduced motion starts with the finished burger.
 
-The local build picks up a silent square clip and matching still in `apps/web/public/food/burger.mp4` and `apps/web/public/food/burger-poster.jpg`. These assets stay outside Git. If either is missing at build time, the carousel skips that clip.
+The repository includes a silent square clip and matching still in `apps/web/public/food/burger.mp4` and `apps/web/public/food/burger-poster.jpg`. CI checks the media on desktop and mobile.
 
 ### Rotating dosa plate
 
 In [Featured meals](http://localhost:3000/#featured), use the arrows to reach **The dosa spread**. Select Explore South Indian to browse the catalogue.
 
-The optional local files are `apps/web/public/food/dosa-plate.mp4` and `apps/web/public/food/dosa-plate-poster.jpg`. Add both before building. Without the pair, the original dosa photograph appears.
+The tracked files are `apps/web/public/food/dosa-plate.mp4` and `apps/web/public/food/dosa-plate-poster.jpg`.
 
 ### Crave Together animation
 
 Visit [Crave Together](http://localhost:3000/together). Choose Host a meal or Join friends. A private invitation opens the join form for a signed-in guest. The tiffin is illustrative. Use the stop control to show a still or play to restore animation. Reduced motion starts with the still.
 
-For the local animation, place the cleaned GIF and open-frame still at `apps/web/public/food/tiffin.gif` and `apps/web/public/food/tiffin-open.jpg` before building. Both stay out of version control. Without them, the group page uses the illustrated hamper and retains the same ordering controls.
+The animated tiffin and matching still are tracked at `apps/web/public/food/tiffin.gif` and `apps/web/public/food/tiffin-open.jpg`.
 
 ### Google and email sign-in
 

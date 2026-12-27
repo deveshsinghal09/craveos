@@ -18,6 +18,12 @@ jobs:
     env:
       TEST_DATABASE_URL: postgresql://craveos:ci_only@127.0.0.1:5432/craveos
       NEXT_TELEMETRY_DISABLED: "1"
+      TEST_FOOD_FILM: "1"
+      TEST_CHICKEN_FILMS: "1"
+      TEST_BURGER_FILM: "1"
+      TEST_DOSA_PLATE: "1"
+      TEST_TOGETHER_FILM: "1"
+      TEST_TIFFIN: "1"
     steps:
       - uses: actions/checkout@v7
         with:

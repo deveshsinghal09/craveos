@@ -247,3 +247,5 @@ The replacement workflow at 4e57ff9 passed both isolated browser projects (23 de
 Vercel frontend verified over HTTPS on desktop and mobile for home, login, Explore, Genie and Together. Neon migrated and seeded. Railway trial expired. Public API, readiness and MCP return 404. No paid plan activated.
 
 Both Vercel projects deployed with Neon in Singapore. Public SDK order, isolation, cancellation, four diets, 19 tools, group permissions, SSE reconnect, Gemini Hinglish and Chrome checkout refusal, explicit approval and live PLACED to ACCEPTED transition verified. Local suite 143 passed. External identity consent and real voice input remain manual checks.
+
+All seven food animations and seven stills are now tracked. Live Vercel responses matched their local SHA-256 hashes. CI requires the media browser cases.

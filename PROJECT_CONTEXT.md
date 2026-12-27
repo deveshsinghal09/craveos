@@ -145,3 +145,5 @@ Leaflet uses the current results page and actual restaurant coordinates. Distanc
 ## Submission handoff
 
 Use docs/SUBMISSION_AUDIT.md, docs/results/latest.md and docs/WALKTHROUGH.md. Never substitute synthetic fixtures for official inventory. Keep internal routes local. Both projects are on Vercel with Neon. See docs/DEPLOYMENT.md for staging and proxy settings. Public API and MCP verified. No release tag.
+
+Food videos, the tiffin GIF and matching stills belong in apps/web/public/food and travel with Git. Keep the private reference fonts excluded.

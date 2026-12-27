@@ -234,3 +234,5 @@ Restaurant map and nearby discovery in apps/web/app/catalog.tsx, map.tsx, locate
 Vercel and Railway deployment status and verification steps are recorded in docs/DEPLOYMENT.md. Neon database and local MCP checks passed. The hosted API remains outstanding.
 
 The public deployment supersedes the Railway attempt. See apps/server/src/vercel.ts, deploy/vercel, docs/DEPLOYMENT.md and docs/MCP_SETUP.md. Verified public readiness, all dietary profiles, real Gemini activity, order retry and cross-user rejection.
+
+Deployment media maps to apps/web/public/food, deploy/space/stage.py, tests/unit/media.test.ts, tests/e2e/store.spec.ts and tests/e2e/together.spec.ts.
