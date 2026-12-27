@@ -244,3 +244,7 @@ Deployment media maps to apps/web/public/food, deploy/space/stage.py, tests/unit
 - Submission entry point — README.md links the deployed storefront, measured reports and walkthrough. Run its PowerShell example to verify authenticated discovery without placing an order.
 - Public MCP scoring rehearsal — apps/server/review.mjs and docs/SUBMISSION_AUDIT.md. Run manually during fixture opening hours.
 - External MCP client rehearsal — examples/cursor/start.ps1 and examples/cursor/README.md describe the read-only Cursor Agent check. See docs/MCP_SETUP.md for verified results.
+
+## Customer interface reliability
+
+See [audit](docs/FINAL_UI_AUDIT.md). Search and reload, focus, failure recovery, short screens and media fallbacks map to apps/web/app/catalog.tsx, kit.tsx, genie/, scene.tsx and tests/e2e/resilience.spec.ts. Quantity clarification maps to apps/server/src/modules/agent/engine.ts and chat.test.ts. Explicit approval remains covered by tests/e2e/approval.spec.ts.

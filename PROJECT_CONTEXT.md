@@ -155,3 +155,7 @@ The public GitHub About website points to https://craveos-gray.vercel.app. Keep 
 Keep the public 15-scenario SDK review distinct from the organizer hidden tests and the 40-case model benchmark.
 
 Use examples/cursor as the isolated Cursor workspace. Keep tokens out of settings files and distinguish verified Cursor read-only calls from SDK checkout tests.
+
+## 27 December 2026 audit
+
+See [frontend audit](docs/FINAL_UI_AUDIT.md) for browser coverage and unresolved live checks. Preserve native draft input during Explore hydration. Never retry checkout writes automatically. Run browser engines and the local model sequentially on memory-limited machines.
