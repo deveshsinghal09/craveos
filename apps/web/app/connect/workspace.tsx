@@ -284,7 +284,14 @@ export default function Connect() {
           Set CRAVEOS_TOKEN in your client’s secret store. Adapt the template to its environment
           syntax. Send the bearer on every request, initialize, then run tools/list.
         </p>
-        <pre className="overflow-auto text-sm">{config}</pre>
+        <pre
+          tabIndex={0}
+          role="region"
+          aria-label="Client configuration"
+          className="overflow-auto text-sm"
+        >
+          {config}
+        </pre>
         <p className="hint">
           Local verification used MCP Inspector and MCPorter. Hosted HTTPS and named consumer
           assistants are unverified.
@@ -323,7 +330,12 @@ export default function Connect() {
             <p>{chosen?.description}</p>
             <details>
               <summary>Input and output schemas</summary>
-              <pre className="overflow-auto max-h-64 text-xs">
+              <pre
+                tabIndex={0}
+                role="region"
+                aria-label="Tool schema"
+                className="overflow-auto max-h-64 text-xs"
+              >
                 {JSON.stringify([chosen?.inputSchema, chosen?.outputSchema], null, 2)}
               </pre>
             </details>
@@ -345,7 +357,7 @@ export default function Connect() {
             )}
             {result && duration != null && <p className="hint">Tool round trip · {duration} ms</p>}
             {result && (
-              <pre role="status" className="overflow-auto max-h-96 text-sm">
+              <pre tabIndex={0} role="status" className="overflow-auto max-h-96 text-sm">
                 {result}
               </pre>
             )}

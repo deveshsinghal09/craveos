@@ -11,6 +11,7 @@ const amount = (paise: number) => "₹" + (paise / 100).toFixed(2);
 async function send(path: string, body?: object) {
   const res = await fetch("/api/" + path, {
     cache: "no-store",
+    signal: AbortSignal.timeout(30000),
     ...(body
       ? {
           method: "POST",
@@ -37,7 +38,7 @@ export default function Checkout() {
       setMessage(
         error instanceof Error && error.message === "401"
           ? "Sign in to continue."
-          : "Could not load your cart. Check your connection and reload.",
+          : "Could not load your cart. Check your connection and try again.",
       );
     }
   }
@@ -45,6 +46,7 @@ export default function Checkout() {
     void load();
   }, []);
   async function review(addressId: string) {
+    if (busy || !cart || preview) return;
     setBusy(true);
     setExtra(false);
     setMessage("");
@@ -118,7 +120,22 @@ export default function Checkout() {
           </Link>
         </div>
       ) : !current ? (
-        !message && <p>Loading cart…</p>
+        !message ? (
+          <p role="status">Loading cart…</p>
+        ) : (
+          message !== "Sign in to continue." && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setMessage("");
+                void load();
+              }}
+            >
+              Retry loading cart
+            </button>
+          )
+        )
       ) : !current.items.length ? (
         <Link className="btn primary" href="/explore">
           Cart empty · Explore restaurants
@@ -127,11 +144,11 @@ export default function Checkout() {
         <>
           <section className="my-6 rounded-2xl bg-mint p-6 tabular-nums">
             {current.items.map((i) => (
-              <div className="mb-3 flex justify-between gap-4" key={i.dishId}>
+              <div className="mb-3 flex flex-wrap justify-between gap-2 sm:gap-4" key={i.dishId}>
                 <div className="size-12 shrink-0">
                   <Food name={i.name} />
                 </div>
-                <span className="wrap-anywhere flex-1">
+                <span className="wrap-anywhere flex-1 min-w-20">
                   {i.quantity} × {i.name}
                 </span>
                 <span>{amount(i.totalPaise)}</span>

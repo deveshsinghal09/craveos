@@ -44,7 +44,7 @@ function Personal({ user }: { user: Profile | null }) {
         Display name
         <input required maxLength={80} name="displayName" defaultValue={user?.displayName} />
       </label>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-3">
         <City value={user?.city} />
         <label>
           Diet

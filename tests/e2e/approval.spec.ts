@@ -13,7 +13,7 @@ test("Genie requires a separate high-value check and explicit browser placement"
   const dishId = await fixtureDishId(db, "approval", info.project.name === "mobile");
   const post = (url: string, data: object) =>
     page.request.post("/api/" + url, {
-      headers: { origin: "http://localhost:3000", "x-craveos": "1" },
+      headers: { origin: info.project.use.baseURL!, "x-craveos": "1" },
       data,
     });
   try {
@@ -86,11 +86,11 @@ test("Genie requires a separate high-value check and explicit browser placement"
     await page.getByRole("link", { name: /← Order history/ }).click();
     await expect(page.locator('main a[href^="/orders/"]').first()).toBeVisible();
     if (info.project.name === "desktop") {
-      const guest = await page.context().browser()!.newPage({ baseURL: "http://localhost:3000" });
+      const guest = await page.context().browser()!.newPage({ baseURL: info.project.use.baseURL! });
       const other = randomUUID() + "@example.org";
       try {
         const signup = await guest.request.post("/api/auth/signup", {
-          headers: { origin: "http://localhost:3000", "x-craveos": "1" },
+          headers: { origin: info.project.use.baseURL!, "x-craveos": "1" },
           data: {
             email: other,
             password: randomUUID(),

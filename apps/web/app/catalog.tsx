@@ -5,7 +5,7 @@ import { savedAddress } from "@craveos/contracts";
 import { WeatherPicks } from "./weather-picks";
 import { menuPhotos, restaurantPhotos, menuLink, type MenuPhoto } from "./menu-photos";
 import { foodLabel } from "./kit";
-import { useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import { useProfile, useFoodDiscovery } from "./live";
 import Link from "next/link";
 import {
@@ -62,14 +62,16 @@ export function Venue({
     </Link>
   );
 }
-export function Explore() {
+export function Explore({ initialQuery }: { initialQuery: string }) {
   const person = useProfile();
   const { meat, seafood } = useFoodDiscovery();
   const [map, showMap] = useState(false);
   const [position, locate] = useState<Point>();
   const [addressId, choose] = useState("");
   const [radius, within] = useState("");
-  const addresses = useData("addresses", (v) => savedAddress.array().parse(v)).value;
+  const addresses = useData(person ? "addresses" : null, (v) =>
+    savedAddress.array().parse(v),
+  ).value;
   const selected = addresses?.find((a) => a.id === addressId);
   const origin = selected ?? position;
   function useOrigin(point?: Point, address = "") {
@@ -79,24 +81,25 @@ export function Explore() {
     go(1);
     order(point || address ? "distance" : "rating");
   }
-  const memory = useData("memory", tasteMemory.parse).value;
-  const [search, setSearch] = useState(""),
-    [filters, setFilters] = useState<Record<string, string>>({});
+  const memory = useData(person ? "memory" : null, tasteMemory.parse).value;
+  const input = useRef<HTMLInputElement>(null);
+  const [filters, setFilters] = useState<Record<string, string>>({});
   function filter(key: string, v: string) {
     setFilters((prev) => ({ ...prev, [key]: v }));
     go(1);
   }
   function find(term: string) {
-    setSearch(term);
+    if (input.current) input.current.value = term;
     query(term);
+    const url = new URL(window.location.href);
+    if (term) url.searchParams.set("q", term);
+    else url.searchParams.delete("q");
+    window.history.replaceState(null, "", url);
     go(1);
   }
-  useEffect(() => {
-    find(new URLSearchParams(window.location.search).get("q")?.slice(0, 100) ?? "");
-  }, []);
   const [town, setTown] = useState(""),
     [food, setFood] = useState(""),
-    [q, query] = useState(""),
+    [q, query] = useState(initialQuery),
     [sort, order] = useState("rating"),
     [page, go] = useState(1),
     [open, toggle] = useState(false);
@@ -131,7 +134,7 @@ export function Explore() {
       : {}),
   });
   const weatherCity = town || person?.city;
-  const { value, error } = useData("restaurants?" + params, restaurantsPage.parse);
+  const { value, error, reload } = useData("restaurants?" + params, restaurantsPage.parse);
   return (
     <main className="stack market">
       <Title title="Explore restaurants" tag={person?.city}>
@@ -145,23 +148,21 @@ export function Explore() {
           className="row"
           onSubmit={(e) => {
             e.preventDefault();
-            query(String(new FormData(e.currentTarget).get("q")).trim());
-            go(1);
+            find(String(new FormData(e.currentTarget).get("q")).trim());
           }}
         >
           <input
-            className="field flex-1 min-w-48!"
+            className="field flex-1 min-w-0"
             type="search"
             name="q"
-            value={search}
+            ref={input}
+            defaultValue={initialQuery}
             maxLength={100}
-            placeholder="Search dishes or restaurants"
+            placeholder="Dish or restaurant"
             aria-label="Search menu"
             onChange={(e) => {
-              setSearch(e.target.value);
               if (!e.target.value) {
-                query("");
-                go(1);
+                find("");
               }
             }}
           />
@@ -396,7 +397,7 @@ export function Explore() {
         {!person && "Sign in to use your preferences."}
       </p>
       {!value ? (
-        <Wait error={error} />
+        <Wait error={error} retry={reload} />
       ) : (
         <>
           <p role="status" className="resultHeading">
@@ -475,7 +476,7 @@ export function Menu({ id, town, dish }: { id: string; town: string; dish?: stri
     limit: "50",
     ...(town ? { city: town } : {}),
   });
-  const { value, error } = useData(
+  const { value, error, reload } = useData(
     "restaurants/" + encodeURIComponent(id) + "/menu?" + params,
     menuPage.parse,
   );
@@ -589,7 +590,7 @@ export function Menu({ id, town, dish }: { id: string; town: string; dish?: stri
         <span className="hint">{illustration}</span>
       </p>
       {!value ? (
-        <Wait error={error} />
+        <Wait error={error} retry={reload} />
       ) : dishes?.length ? (
         <div className="tiles menuList">
           {dishes.map((d) => (

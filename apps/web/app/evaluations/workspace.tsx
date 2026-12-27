@@ -83,12 +83,16 @@ export default function Evaluations() {
               {fmt(s.estimatedUsd, " USD")} · Local hardware excluded
             </p>
           </article>
-          <article className="panel stack">
+          <article className="panel stack min-w-0">
             <h2>Case details</h2>
             <div className="row">
-              <label>
+              <label className="min-w-0 max-w-full">
                 Filter cases
-                <select value={filter} onChange={(e) => set(e.target.value)}>
+                <select
+                  className="w-full min-w-0"
+                  value={filter}
+                  onChange={(e) => set(e.target.value)}
+                >
                   <option value="all">All outcomes</option>
                   <option value="passed">Passed</option>
                   <option value="failed">Failed</option>

@@ -224,3 +224,64 @@
     padding: 6px;
   }
 }
+
+.genie .dialog {
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+.genie .dialog > :not(.scroll) {
+  flex-shrink: 0;
+}
+body .genie .desk .dialog .scroll {
+  min-height: min(32dvh, 168px);
+}
+.genie .voiceControls select {
+  max-width: 100%;
+}
+@media (max-width: 479px) {
+  .genie .voiceControls {
+    gap: 6px;
+  }
+  .genie .voiceControls select {
+    flex: 1 1 150px;
+    min-width: 0;
+    padding: 6px;
+    min-height: 38px;
+    font-size: 13px;
+  }
+  .genie .voiceControls .voiceSuffix {
+    display: none;
+  }
+  .genie .voiceControls .chip {
+    min-height: 38px;
+    padding: 6px 10px;
+  }
+  .genie .voiceControls small {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+  .genie .threadTools .chip {
+    font-size: 11px;
+    padding-inline: 6px;
+    gap: 4px;
+  }
+}
+@media (max-height: 680px) {
+  body .genie .dialog {
+    gap: 4px;
+    padding-top: 6px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  body .genie .welcome {
+    margin: 4px auto;
+  }
+  body .genie .welcome .welcomeBowl {
+    width: 60px;
+    height: 42px;
+  }
+  .genie .dialog form {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+  }
+}

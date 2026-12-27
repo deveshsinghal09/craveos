@@ -308,7 +308,7 @@ export default function Voice({
     }
   }
   return (
-    <div className="row hint" aria-label="Voice controls">
+    <div className="row hint voiceControls" role="group" aria-label="Voice controls">
       {supported || cloud ? (
         <>
           <select
@@ -332,9 +332,13 @@ export default function Voice({
               className="chip row"
               disabled={disabled}
               onClick={listen}
+              aria-label="Dictate message"
               aria-describedby="speech-info"
             >
-              <Mic size={15} /> Dictate message
+              <Mic size={15} />{" "}
+              <span>
+                Dictate<span className="voiceSuffix"> message</span>
+              </span>
             </button>
           ) : (
             <>

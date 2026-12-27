@@ -1566,3 +1566,27 @@ html[data-theme="dark"] .g-top:has(.g-browse button[aria-expanded="true"]) {
 .storefront {
   --rule: 1px solid var(--edge);
 }
+
+@media (max-width: 479px) {
+  body .canvas .menuBar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  body .canvas .menuBar .field {
+    min-width: 0;
+    width: 100%;
+  }
+  body .canvas .menuBar select {
+    max-width: 42vw;
+  }
+}
+@media (max-width: 389px) {
+  body .canvas .searchBar form,
+  body .canvas .menuBar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body .canvas .menuBar select {
+    width: 100%;
+    max-width: none;
+  }
+}

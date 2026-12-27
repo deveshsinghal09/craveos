@@ -285,11 +285,16 @@ function Ready() {
   useEffect(() => {
     const node = gl.domElement.closest(".visual");
     const clear = () => node?.classList.remove("rendered");
-    node?.classList.add("rendered");
+    const ready = () => {
+      if (!gl.getContext().isContextLost()) node?.classList.add("rendered");
+    };
+    ready();
+    gl.domElement.addEventListener("webglcontextrestored", ready);
     gl.domElement.addEventListener("webglcontextlost", clear);
     return () => {
       clear();
       gl.domElement.removeEventListener("webglcontextlost", clear);
+      gl.domElement.removeEventListener("webglcontextrestored", ready);
     };
   }, [gl]);
   return null;
@@ -298,7 +303,13 @@ export default function Scene(props: SceneProps) {
   const box = useRef<HTMLDivElement>(null),
     [on, set] = useState(false);
   useEffect(() => {
-    const observe = new IntersectionObserver(([e]) => set(!!e?.isIntersecting));
+    let visible = false;
+    const sync = () => set(visible && !document.hidden);
+    const observe = new IntersectionObserver(([e]) => {
+      visible = !!e?.isIntersecting;
+      sync();
+    });
+    document.addEventListener("visibilitychange", sync);
     observe.observe(box.current!);
     function move(e: PointerEvent) {
       cursor.x = e.clientX / innerWidth - 0.5;
@@ -307,6 +318,7 @@ export default function Scene(props: SceneProps) {
     if (props.story) window.addEventListener("pointermove", move);
     return () => {
       observe.disconnect();
+      document.removeEventListener("visibilitychange", sync);
       window.removeEventListener("pointermove", move);
     };
   }, [props.story]);

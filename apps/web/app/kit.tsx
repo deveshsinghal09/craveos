@@ -85,7 +85,7 @@ export async function api(path: string, method = "GET", payload?: object, signal
   if (!r.ok) throw new CustomerError(responseError(r.status, data?.error?.code));
   return data;
 }
-export function useData<T>(path: string, parse: (data: unknown) => T, interval = 0) {
+export function useData<T>(path: string | null, parse: (data: unknown) => T, interval = 0) {
   const [value, set] = useState<T>(),
     [error, setError] = useState(""),
     [key, refresh] = useState(0);
@@ -96,17 +96,27 @@ export function useData<T>(path: string, parse: (data: unknown) => T, interval =
     let running = false;
     set(undefined);
     setError("");
+    if (path === null) return;
+    const resource = path;
     async function load() {
       if (running) return;
       running = true;
       try {
-        const result = parser.current(await api(path, "GET", undefined, c.signal));
+        const timeout = AbortSignal.timeout(20000);
+        const result = parser.current(
+          await api(resource, "GET", undefined, AbortSignal.any([c.signal, timeout])),
+        );
         if (!c.signal.aborted) {
           set(result);
           setError("");
         }
       } catch (e) {
-        if (!c.signal.aborted) setError(problem(e));
+        if (!c.signal.aborted)
+          setError(
+            e instanceof DOMException && e.name === "TimeoutError"
+              ? "This is taking longer than expected. Please try again."
+              : problem(e),
+          );
       } finally {
         running = false;
       }
@@ -123,8 +133,10 @@ export function useData<T>(path: string, parse: (data: unknown) => T, interval =
 export function Wait({
   error,
   area,
+  retry,
 }: {
   error: string;
+  retry?: () => void;
   area?: "cart" | "orders" | "memory" | undefined;
 }) {
   if (area && error === "Sign in to continue.") {
@@ -156,6 +168,11 @@ export function Wait({
   return error ? (
     <p role="alert">
       {error}{" "}
+      {retry && !error.startsWith("Sign") && (
+        <button type="button" className="chip" onClick={retry}>
+          Try again
+        </button>
+      )}
       {error.startsWith("Sign") && (
         <Link className="underline" href="/login">
           Sign in
@@ -179,13 +196,35 @@ export function Modal({
   close: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const outside = useRef(false);
+  function onBackdrop(target: EventTarget, x: number, y: number) {
+    if (!ref.current || target !== ref.current) return false;
+    const box = ref.current.getBoundingClientRect();
+    return x < box.left || x >= box.right || y < box.top || y >= box.bottom;
+  }
   useEffect(() => {
     const d = ref.current!;
+    const opener = document.activeElement;
     d.showModal();
-    return () => d.close();
+    return () => {
+      d.close();
+      if (opener instanceof HTMLElement && opener.isConnected)
+        opener.focus({ preventScroll: true });
+    };
   }, []);
   return (
-    <dialog ref={ref} aria-label={title} onCancel={close}>
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onCancel={close}
+      onPointerDown={(e) => {
+        outside.current = onBackdrop(e.target, e.clientX, e.clientY);
+      }}
+      onClick={(e) => {
+        if (outside.current && onBackdrop(e.target, e.clientX, e.clientY)) close();
+        outside.current = false;
+      }}
+    >
       <div className="between mb-5">
         <h2>{title}</h2>
         <button className="icon" aria-label="Close" onClick={close}>
@@ -221,7 +260,13 @@ export function RestaurantPhoto({
   photo: MenuPhoto | undefined;
   cuisine: string;
 }) {
-  if (!photo) return <div className="food grid place-items-center">{cuisine}</div>;
+  const [failed, setFailed] = useState<string>();
+  if (!photo || failed === photo.slug)
+    return (
+      <div className="food grid place-items-center" role="img" aria-label={cuisine + " menu"}>
+        <Hamper />
+      </div>
+    );
   return (
     <Image
       className="food"
@@ -229,6 +274,10 @@ export function RestaurantPhoto({
       width={960}
       height={600}
       alt={photo.name}
+      onErrorCapture={() => setFailed(photo.slug)}
+      ref={(image) => {
+        if (image?.complete && !image.naturalWidth) setFailed(photo.slug);
+      }}
       unoptimized
     />
   );

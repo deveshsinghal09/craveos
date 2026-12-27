@@ -100,6 +100,7 @@ export default function Genie({ inspect }: { inspect: boolean }) {
   const [request, setRequest] = useState("");
   const cancel = useRef<AbortController | null>(null);
   const log = useRef<HTMLDivElement>(null);
+  const follow = useRef(true);
   const state = chat?.state,
     quote = state?.pending,
     cart = state?.cart;
@@ -108,8 +109,8 @@ export default function Genie({ inspect }: { inspect: boolean }) {
   const cap = cart?.effectiveBudgetPaise ?? state?.limits.budgetPaise;
   async function reload() {
     const [r, a] = await Promise.all([
-      fetch(endpoint, { cache: "no-store" }),
-      fetch("/api/addresses", { cache: "no-store" }),
+      fetch(endpoint, { cache: "no-store", signal: AbortSignal.timeout(20000) }),
+      fetch("/api/addresses", { cache: "no-store", signal: AbortSignal.timeout(20000) }),
     ]);
     if (!r.ok || !a.ok) {
       setChat(undefined);
@@ -131,13 +132,14 @@ export default function Genie({ inspect }: { inspect: boolean }) {
     return () => cancel.current?.abort();
   }, []);
   useEffect(() => {
-    if (log.current)
+    if (log.current && follow.current)
       log.current.scrollTop = log.current.querySelector(".welcome") ? 0 : log.current.scrollHeight;
   }, [chat, answer, request, activity]);
   async function send(text: string, voice = false) {
     if (!chat || busy || cancel.current || !text.trim()) return;
     const c = new AbortController();
     cancel.current = c;
+    follow.current = true;
     setBusy(true);
     setRequest(text);
     setNotice("");
@@ -150,7 +152,7 @@ export default function Genie({ inspect }: { inspect: boolean }) {
       const r = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-CraveOS": "1" },
-        signal: c.signal,
+        signal: AbortSignal.any([c.signal, AbortSignal.timeout(90000)]),
         body: JSON.stringify({
           revision: chat.revision,
           text,
@@ -405,7 +407,15 @@ export default function Genie({ inspect }: { inspect: boolean }) {
               </button>
             </div>
           )}
-          <div className="scroll" ref={log} role="log" aria-label="Conversation">
+          <div
+            className="scroll"
+            ref={log}
+            onScroll={({ currentTarget: el }) => {
+              follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+            }}
+            role="log"
+            aria-label="Conversation"
+          >
             {chat && !recent.length && !request && (
               <div className="welcome">
                 <div className="welcomeBowl">

@@ -36,7 +36,14 @@ export function LiveProvider({ children }: { children: ReactNode }) {
     const channel = new EventSource("/api/live" + (match ? "?orderId=" + match[1] : ""));
     channel.onmessage = (e) => {
       if (closed) return;
-      const data = liveSnapshot.parse(JSON.parse(e.data));
+      let data: LiveSnapshot;
+      try {
+        data = liveSnapshot.parse(JSON.parse(e.data));
+      } catch {
+        // Drop malformed events without closing the stream. A later snapshot resynchronizes it.
+        set(undefined);
+        return;
+      }
       if (last)
         for (const order of data.orders) {
           const before = last.orders.find((o) => o.orderId === order.orderId);

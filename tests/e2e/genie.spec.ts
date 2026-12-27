@@ -14,7 +14,7 @@ test("Genie streams recommendations, persists edits and requires preview consent
   const name = "Test Kitchen " + id;
   const post = (path: string, data: object) =>
     page.request.post("/api/" + path, {
-      headers: { origin: "http://localhost:3000", "x-craveos": "1" },
+      headers: { origin: info.project.use.baseURL!, "x-craveos": "1" },
       data,
     });
   try {
