@@ -1,23 +1,38 @@
-# CraveOS by Twiggy
+<h1 align="center">CraveOS by Twiggy</h1>
 
-### Your cravings. Your rules. Any assistant.
+<h3 align="center">Your cravings. Your rules. Any assistant.</h3>
 
-Order food through Genie or a compatible MCP assistant. CraveOS checks your diet, allergens and budget every time the cart changes, then asks you to approve the final order.
+<p align="center">
+  Order food through Genie or a compatible MCP assistant. CraveOS checks your diet, allergens and budget as you build your cart and asks for approval before placing an order.
+</p>
 
-![Next.js 16](https://img.shields.io/badge/Next.js-16-111713?logo=nextdotjs&logoColor=white)
-![React 19](https://img.shields.io/badge/React-19-147895?logo=react&logoColor=white)
-![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
-![Fastify 5](https://img.shields.io/badge/Fastify-5-111713?logo=fastify&logoColor=white)
-![PostgreSQL on Neon](https://img.shields.io/badge/PostgreSQL-Neon-336791?logo=postgresql&logoColor=white)
-![Google Gemini](https://img.shields.io/badge/Google-Gemini-5254B8?logo=googlegemini&logoColor=white)
-[![MCP Streamable HTTP](https://img.shields.io/badge/MCP-Streamable_HTTP-237354)](docs/MCP_SETUP.md)
-[![MIT license](https://img.shields.io/badge/License-MIT-111713)](LICENSE)
+<p align="center">
+  <img height="18" alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-111713?logo=nextdotjs&amp;logoColor=white">
+  <img height="18" alt="React 19" src="https://img.shields.io/badge/React-19-147895?logo=react&amp;logoColor=white">
+  <img height="18" alt="TypeScript 6" src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&amp;logoColor=white">
+  <img height="18" alt="Fastify 5" src="https://img.shields.io/badge/Fastify-5-111713?logo=fastify&amp;logoColor=white">
+  <img height="18" alt="PostgreSQL on Neon" src="https://img.shields.io/badge/Postgres-Neon-336791?logo=postgresql&amp;logoColor=white">
+  <img height="18" alt="Google Gemini" src="https://img.shields.io/badge/Google-Gemini-5254B8?logo=googlegemini&amp;logoColor=white">
+  <a href="docs/MCP_SETUP.md"><img height="18" alt="MCP Streamable HTTP" src="https://img.shields.io/badge/MCP-HTTP-237354"></a>
+  <a href="LICENSE"><img height="18" alt="MIT license" src="https://img.shields.io/badge/License-MIT-111713"></a>
+</p>
 
-**Voice ordering · Hindi and Hinglish · Crave Shield · Shared carts · Live order tracking**
+<p align="center">
+  <strong>Voice ordering · Hindi and Hinglish · Crave Shield · Shared carts · Live tracking</strong>
+</p>
 
-**[Open CraveOS](https://craveos-gray.vercel.app) · [Try Genie](https://craveos-gray.vercel.app/genie) · [Connect an MCP client](#connect-an-mcp-client) · [Review the results](#evaluation-results) · [Technical walkthrough](docs/WALKTHROUGH.md)**
+<p align="center">
+  <a href="https://craveos-gray.vercel.app">Open CraveOS</a> ·
+  <a href="https://craveos-gray.vercel.app/genie">Try Genie</a> ·
+  <a href="#run-locally">Getting started</a> ·
+  <a href="ARCHITECTURE.md">Architecture</a> ·
+  <a href="#connect-an-mcp-client">MCP setup</a> ·
+  <a href="#evaluation-results">Results</a> ·
+  <a href="docs/WALKTHROUGH.md">Walkthrough</a>
+</p>
 
-The competition catalogue covers **120 restaurants, 3,000 dishes and six cities**. Orders and delivery are simulated. No payment is collected.
+> [!IMPORTANT]
+> The competition catalogue covers **120 restaurants and 3,000 dishes across six cities**. Orders and deliveries are simulated. No payment is collected.
 
 ## Try it in three minutes
 
