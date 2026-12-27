@@ -1,6 +1,6 @@
 # CraveOS MCP setup
 
-The backend serves the official TypeScript SDK over Streamable HTTP at `http://127.0.0.1:4000/mcp`. Production uses https://craveos-api.vercel.app/mcp and POST https://craveos-api.vercel.app/api/eval/token. Replace the loopback base below with https://craveos-api.vercel.app. The official SDK verified HTTPS discovery, a simulated order, an idempotent retry, isolation, tracking and cancellation. Claude, ChatGPT, Gemini as an external client and Cursor remain unverified. Orders and delivery are simulated.
+The backend serves the official TypeScript SDK over Streamable HTTP at `http://127.0.0.1:4000/mcp`. Production uses https://craveos-api.vercel.app/mcp and POST https://craveos-api.vercel.app/api/eval/token. Replace the loopback base below with https://craveos-api.vercel.app. The official SDK verified HTTPS discovery, a simulated order, an idempotent retry, isolation, tracking and cancellation. Cursor 3.36.4 connected over Streamable HTTP and discovered 19 tools. Claude, ChatGPT and Gemini as external clients remain unverified. Orders and delivery are simulated.
 
 ## Connect to the running service
 

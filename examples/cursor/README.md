@@ -16,7 +16,7 @@ The launcher requests a fresh vegetarian evaluation account in Bengaluru with a 
 
 ## Read-only connection test
 
-Send this in Agent chat.
+Open chat in the Cursor workspace, choose Agent from the mode selector and send the following message. Approve only the three named read-only calls if prompted.
 
 > Use only the CraveOS MCP tools. Call get_profile, search_restaurants and view_cart. Report my diet, budget, one open restaurant if available and cart total. Do not edit files, run commands or change my cart. Stop if the tools are unavailable.
 
