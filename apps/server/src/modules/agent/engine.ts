@@ -327,7 +327,11 @@ export async function run(
     return edit("update_cart_item", { dishId: target.dishId, quantity: plan.quantity });
   }
   const replacement = plan.action === "replace";
-  if (replacement && !target) return ask("Which cart item should I replace?");
+  if (replacement && !target) {
+    if (!cart.items.length)
+      return ask("Your cart is empty. Which dish should I find an alternative to?");
+    return ask("Which cart item should I replace?");
+  }
   const keep = cart.items.filter((i) => !replacement || i !== target);
   await verify(keep.map((i) => i.dishId));
   const spent = keep.reduce((sum, i) => sum + i.totalPaise, 0);
@@ -445,6 +449,19 @@ export async function run(
   const best = ranked[0];
   if (!best) {
     delete s.choice;
+    if (useChoice && selected && qty > 1 && selected.pricePaise > maxPricePaise) {
+      return ask(
+        "At the last quoted price, " +
+          qty +
+          " portions would cost " +
+          money(qty * selected.pricePaise) +
+          ". You have " +
+          money(budget - spent) +
+          " left. Nothing was added. Would you like a different dish for " +
+          money(maxPricePaise) +
+          " or less per portion?",
+      );
+    }
     if (plan.action === "search" && (q || limits.cuisine)) {
       const count = qty > 1 ? " for " + qty + " portions" : "";
       const cap = Number.isFinite(budget) ? " within " + money(budget) + " total" : "";

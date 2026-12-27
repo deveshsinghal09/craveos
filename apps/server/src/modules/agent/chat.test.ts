@@ -457,3 +457,23 @@ for (const [id, city, dish, price] of [
     30000,
   );
 }
+
+test("explains why doubling a recommendation exceeds the cap without inventing a cart item", async () => {
+  const { send, close, request } = await chat();
+  try {
+    const first = await send("Order Mysore Masala Dosa from Chaat Hub 1 under ₹400");
+    expect(first.state.choice).toBeTruthy();
+    const doubled = await send("Make it two.");
+    expect(doubled.answer).toContain("₹200 or less per portion");
+    expect(doubled.state.cart?.items).toHaveLength(0);
+    expect(doubled.state.choice).toBeUndefined();
+    expect((await send("Replace it with something less spicy.")).answer).toContain(
+      "Your cart is empty",
+    );
+    await send("Show my final cart.");
+    await send("Yes, confirm this order.");
+    expect((await request("GET", "/api/orders")).json().total).toBe(0);
+  } finally {
+    await close();
+  }
+});
