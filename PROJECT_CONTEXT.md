@@ -153,3 +153,5 @@ Food videos, the tiffin GIF and matching stills belong in apps/web/public/food a
 Keep Gemini and Qwen artifacts separate. Both scored 35/40. See docs/EVALUATION.md and PROJECT_STATUS.md for scope and proxy checks. Next verify Google consent and return, physical device dictation and the local spoken-budget correction after deployment. Skip email sends unless explicitly requested.
 The public GitHub About website points to https://craveos-gray.vercel.app. Keep the README quick start aligned with production discovery and benchmark artifacts.
 Keep the public 15-scenario SDK review distinct from the organizer hidden tests and the 40-case model benchmark.
+
+Use examples/cursor as the isolated Cursor workspace. Keep tokens out of settings files and distinguish SDK verification from editor execution.

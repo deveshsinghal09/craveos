@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "craveos": {
+      "url": "https://craveos-api.vercel.app/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:CRAVEOS_MCP_TOKEN}"
+      }
+    }
+  }
+}

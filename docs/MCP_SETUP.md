@@ -91,3 +91,7 @@ POST /api/mcp/token requires an authenticated cookie, trusted Origin, X-CraveOS 
 ## Schema snapshot
 
 [All public tools](MCP_TOOLS.json) contains the descriptions, annotations and input and output JSON schemas returned by the local SDK server. Regenerate with `node apps/server/tools-list.mjs` followed by `pnpm exec prettier --write docs/MCP_TOOLS.json` against a seeded local API. This creates an isolated evaluation user and writes no credentials. The internal Genie registry includes additional session-scoped capabilities.
+
+## Cursor workspace
+
+Use the [dedicated Cursor workspace](../examples/cursor/README.md) for a fresh evaluation session. The official SDK verified configuration substitution, 19 tools, get_profile, search_restaurants and view_cart against the deployed endpoint. Check for the three tool cards in Cursor separately.

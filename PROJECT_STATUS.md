@@ -259,3 +259,4 @@ All seven food animations and seven stills are now tracked. Live Vercel response
 - Local verification passed all 153 tests across 33 files with disposable PostgreSQL, including six language tests. ESLint, TypeScript and Prettier passed.
 - GitHub About website verified. The README PowerShell example issued an isolated identity and listed 19 tools on the public server. The homepage, Genie, Explore, Together, Shield and API readiness returned HTTP 200.
 - Independent review on 326edcf passed 153 local tests and 15 public SDK scenarios. Live suggestions returned five options with weather data. See docs/SUBMISSION_AUDIT.md.
+- Cursor workspace configured. SDK discovery returned 19 tools and three read-only calls passed. Agent chat verification pending.
