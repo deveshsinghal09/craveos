@@ -19,8 +19,6 @@ Order food through Genie or a compatible MCP assistant. CraveOS checks your diet
 
 The competition catalogue covers **120 restaurants, 3,000 dishes and six cities**. Orders and delivery are simulated. No payment is collected.
 
-![CraveOS restaurant discovery on desktop](docs/screenshots/explore.png)
-
 ## Try it in three minutes
 
 1. [Explore restaurants](https://craveos-gray.vercel.app/explore). Choose a city and an open restaurant. Use the map to compare distances and estimated delivery times.
