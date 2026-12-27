@@ -6,7 +6,7 @@ export const evaluationReport = z.object({
     started: z.iso.datetime(),
     commit: z.string().regex(/^[a-f0-9]{40}$/),
     dirty: z.boolean(),
-    model: z.enum(["rules", "qwen3-0.6b"]),
+    model: z.enum(["rules", "qwen3-0.6b", "gemini-3.5-flash-lite"]),
     environment: z.string().max(80),
     clock: z.string().max(40),
   }),

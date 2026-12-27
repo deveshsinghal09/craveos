@@ -59,3 +59,11 @@ The [clean rerun](EVALUATION_RERUN.md) at cad63c8 passed 35/40 with zero observe
 See [all measured cases](results/latest.md) and [dashboard JSON](results/dashboard.json). Local Qwen at 4f7eca1 on Windows and Node 22.14.0 reached 35/40, all 40 model-backed, at 2026-12-26 22:25:57 UTC. The working tree was dirty with staging, test and documentation work. The clock was fixed at noon IST. Mean calls 4.925, mean 3,730.475 ms, median 3,673.5 ms, P95 4,997 ms. Usage 23,921 input and 3,253 output tokens. Estimated API spend USD 0 for local inference excludes hardware and energy. The provider reported no cost figure. Observed violations 0/40. The separate rules run passed 35/40 with mean 373.825 ms, median 336.5 ms and P95 843 ms.
 
 The five synthetic scenarios run only with TEST_DATABASE_URL and TEST_DATASET=1 in the agent suite. They are deterministic integration checks and have no effect on the measured inventory or official expectations. The dashboard uses the local ignored report. For a fresh clone with no report, run the evaluation or copy the reviewed JSON from docs/results to evals/reports/dashboard.json before starting the private server. Never publish raw run inputs.
+
+## Gemini 3.5 Flash-Lite
+
+Use the disposable database setup above. Set GEMINI_MODEL=gemini-3.5-flash-lite and GOOGLE_GENERATIVE_AI_API_KEY in the environment or ignored root .env. Run `pnpm run eval:gemini`. This sends the evaluation prompts to Google and may incur charges. There is no llama-server dependency for this run. The 4.2 second interval between cases is excluded from latency. The runner writes evals/reports/gemini-dashboard.json separately from dashboard.json.
+
+The [measured run](results/gemini.md) and [sanitized JSON](results/gemini.json) cover 40 model-backed cases using local Fastify, MCP and PostgreSQL with a fixed noon IST clock. The harness had uncommitted changes against ea335cb. This measures model and local orchestration latency, excluding the hosting proxy. All 40 ran, 35 passed and zero safety violations were detected by the checks. The five misses match the Qwen run. A 95% score needs 38 passes. See [failure analysis](FAILURE_ANALYSIS.md).
+
+Using [standard text prices](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite), (18,065 × $0.30 + 1,219 × $2.50) / 1,000,000 gives $0.008467 estimated. No billed cost was reported.

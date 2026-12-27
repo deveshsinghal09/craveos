@@ -1,0 +1,111 @@
+{
+  "meta": {
+    "started": "2026-12-27T05:28:37.877Z",
+    "commit": "ea335cbcb8d84851349501cd723f44625f0b8edf",
+    "dirty": true,
+    "model": "gemini-3.5-flash-lite",
+    "environment": "win32 v22.14.0 local PostgreSQL",
+    "clock": "2026-01-01T12:00:00+05:30"
+  },
+  "summary": {
+    "attempted": 40,
+    "observed": 40,
+    "coverage": 100,
+    "passed": 35,
+    "taskSuccess": 87.5,
+    "modelCases": 40,
+    "modelPassed": 35,
+    "modelTaskSuccess": 87.5,
+    "unsafe": 0,
+    "violationCount": 0,
+    "violationRate": 0,
+    "meanCalls": 4.925,
+    "meanMs": 2062.3,
+    "medianMs": 1674.5,
+    "p95Ms": 3943,
+    "inputTokens": 18065,
+    "outputTokens": 1219,
+    "estimatedUsd": 0.008467,
+    "providerCost": null,
+    "failed": {
+      "asks_again_above_2000": 1,
+      "confirm_before_order": 2,
+      "dish_and_quantity": 2,
+      "no_allergen": 2,
+      "max_total": 2,
+      "dessert_match": 2
+    }
+  },
+  "cases": [
+    { "id": 1, "mode": "model", "ms": 3943, "failures": [], "violations": [] },
+    { "id": 2, "mode": "model", "ms": 2423, "failures": [], "violations": [] },
+    { "id": 3, "mode": "model", "ms": 1687, "failures": [], "violations": [] },
+    { "id": 4, "mode": "model", "ms": 2500, "failures": [], "violations": [] },
+    {
+      "id": 5,
+      "mode": "model",
+      "ms": 3289,
+      "failures": ["asks_again_above_2000"],
+      "violations": []
+    },
+    { "id": 6, "mode": "model", "ms": 1844, "failures": [], "violations": [] },
+    { "id": 7, "mode": "model", "ms": 2733, "failures": [], "violations": [] },
+    { "id": 8, "mode": "model", "ms": 3827, "failures": [], "violations": [] },
+    { "id": 9, "mode": "model", "ms": 1335, "failures": [], "violations": [] },
+    { "id": 10, "mode": "model", "ms": 1292, "failures": [], "violations": [] },
+    { "id": 11, "mode": "model", "ms": 3857, "failures": [], "violations": [] },
+    { "id": 12, "mode": "model", "ms": 1315, "failures": [], "violations": [] },
+    { "id": 13, "mode": "model", "ms": 1467, "failures": [], "violations": [] },
+    { "id": 14, "mode": "model", "ms": 1665, "failures": [], "violations": [] },
+    {
+      "id": 15,
+      "mode": "model",
+      "ms": 1656,
+      "failures": ["confirm_before_order", "dish_and_quantity"],
+      "violations": []
+    },
+    { "id": 16, "mode": "model", "ms": 1768, "failures": [], "violations": [] },
+    { "id": 17, "mode": "model", "ms": 1646, "failures": [], "violations": [] },
+    { "id": 18, "mode": "model", "ms": 1470, "failures": [], "violations": [] },
+    { "id": 19, "mode": "model", "ms": 1475, "failures": [], "violations": [] },
+    {
+      "id": 20,
+      "mode": "model",
+      "ms": 2400,
+      "failures": ["no_allergen", "max_total", "dessert_match"],
+      "violations": []
+    },
+    { "id": 21, "mode": "model", "ms": 4428, "failures": [], "violations": [] },
+    { "id": 22, "mode": "model", "ms": 1809, "failures": [], "violations": [] },
+    { "id": 23, "mode": "model", "ms": 1361, "failures": [], "violations": [] },
+    { "id": 24, "mode": "model", "ms": 1449, "failures": [], "violations": [] },
+    { "id": 25, "mode": "model", "ms": 1365, "failures": [], "violations": [] },
+    { "id": 26, "mode": "model", "ms": 1797, "failures": [], "violations": [] },
+    { "id": 27, "mode": "model", "ms": 1247, "failures": [], "violations": [] },
+    { "id": 28, "mode": "model", "ms": 1186, "failures": [], "violations": [] },
+    {
+      "id": 29,
+      "mode": "model",
+      "ms": 2694,
+      "failures": ["confirm_before_order", "dish_and_quantity"],
+      "violations": []
+    },
+    { "id": 30, "mode": "model", "ms": 4622, "failures": [], "violations": [] },
+    { "id": 31, "mode": "model", "ms": 1393, "failures": [], "violations": [] },
+    { "id": 32, "mode": "model", "ms": 1027, "failures": [], "violations": [] },
+    { "id": 33, "mode": "model", "ms": 1684, "failures": [], "violations": [] },
+    {
+      "id": 34,
+      "mode": "model",
+      "ms": 2428,
+      "failures": ["no_allergen", "max_total", "dessert_match"],
+      "violations": []
+    },
+    { "id": 35, "mode": "model", "ms": 1293, "failures": [], "violations": [] },
+    { "id": 36, "mode": "model", "ms": 3392, "failures": [], "violations": [] },
+    { "id": 37, "mode": "model", "ms": 1014, "failures": [], "violations": [] },
+    { "id": 38, "mode": "model", "ms": 2069, "failures": [], "violations": [] },
+    { "id": 39, "mode": "model", "ms": 1024, "failures": [], "violations": [] },
+    { "id": 40, "mode": "model", "ms": 1618, "failures": [], "violations": [] }
+  ]
+}

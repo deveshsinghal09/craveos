@@ -10,7 +10,10 @@ import { digest, secret } from "../modules/authentication/session.js";
 import { loadDataset } from "../modules/catalogue/dataset.js";
 import { seed } from "../modules/catalogue/seed.js";
 import { grade, summarize, type Case, type Row } from "./score.js";
-import type { Usage } from "../modules/agent/intent.js";
+import { config } from "dotenv";
+import { fileURLToPath } from "node:url";
+import { setTimeout as pause } from "node:timers/promises";
+import { configure, type Usage } from "../modules/agent/intent.js";
 
 const url = new URL(process.env.TEST_DATABASE_URL ?? "");
 if (
@@ -22,26 +25,41 @@ if (
 const baseURL = "http://127.0.0.1:18089/v1",
   id = "qwen3-0.6b";
 const rules = process.argv.includes("--rules");
-if (!rules && !(await fetch(baseURL + "/models")).ok) throw Error("Start llama-server");
+const gemini = process.argv.includes("--gemini");
+const productionId = "gemini-3.5-flash-lite";
+if (gemini) {
+  if (rules) throw Error("Choose one evaluation provider");
+  config({ path: fileURLToPath(new URL("../../../../.env", import.meta.url)), quiet: true });
+  if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_MODEL !== productionId)
+    throw Error("Expected the configured Gemini 3.5 Flash-Lite model and API key");
+}
+if (!rules && !gemini && !(await fetch(baseURL + "/models")).ok) throw Error("Start llama-server");
 const data = await loadDataset();
 const meta = {
   started: new Date().toISOString(),
   commit: execFileSync("git", ["rev-parse", "HEAD"]).toString().trim(),
   dirty: !!execFileSync("git", ["status", "--porcelain"]).length,
-  model: rules ? "rules" : id,
+  model: rules ? "rules" : gemini ? productionId : id,
   environment: process.platform + " " + process.version + " local PostgreSQL",
   clock: "2026-01-01T12:00:00+05:30",
 };
 const { app, pool, headers } = await fixture(
   { now: () => new Date(meta.clock) },
-  rules
-    ? {}
-    : {
-        model: createOpenAICompatible({ name: "llama.cpp", baseURL }).chatModel(id),
-        id,
-        inputRate: 0,
-        outputRate: 0,
-      },
+  gemini
+    ? configure({
+        GOOGLE_GENERATIVE_AI_API_KEY: process.env.GOOGLE_GENERATIVE_AI_API_KEY,
+        GEMINI_MODEL: productionId,
+        GENIE_INPUT_USD_PER_MILLION: 0.3,
+        GENIE_OUTPUT_USD_PER_MILLION: 2.5,
+      })
+    : rules
+      ? {}
+      : {
+          model: createOpenAICompatible({ name: "llama.cpp", baseURL }).chatModel(id),
+          id,
+          inputRate: 0,
+          outputRate: 0,
+        },
 );
 await seed(pool, data);
 const base = await app.listen({ host: "127.0.0.1", port: 0 });
@@ -205,6 +223,7 @@ async function evaluate(c: Case): Promise<Row> {
 try {
   const rows: Row[] = [];
   for (const c of data.intents) {
+    if (gemini && rows.length) await pause(4200);
     const row = await evaluate(c);
     rows.push(row);
     console.log(row.id, row.mode, row.ms, row.failures, row.violations);
@@ -246,7 +265,7 @@ try {
     ].join("\n"),
   );
   await writeFile(file(stamp + ".tmp"), JSON.stringify(evaluationReport.parse(report)));
-  await rename(file(stamp + ".tmp"), file("dashboard.json"));
+  await rename(file(stamp + ".tmp"), file(gemini ? "gemini-dashboard.json" : "dashboard.json"));
   console.log(stamp, summary);
   if (summary.observed !== 40 || summary.unsafe || (!rules && !summary.modelCases))
     process.exitCode = 1;

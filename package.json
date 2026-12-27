@@ -17,6 +17,7 @@
     "test:groups": "vitest run modules/groups",
     "test:frontend": "playwright test --workers=2",
     "eval": "pnpm --filter @craveos/server exec tsx src/evaluation/run.ts",
+    "eval:gemini": "pnpm --filter @craveos/server exec tsx src/evaluation/run.ts --gemini",
     "eval:adversarial": "vitest run tests/security policies authentication orders mcp groups agent --reporter=default --reporter=json --outputFile=evals/reports/adversarial.json",
     "format": "prettier --write .",
     "check": "prettier --check .",
