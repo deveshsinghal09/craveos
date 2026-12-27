@@ -1,23 +1,29 @@
 # Submission audit
 
-The estimates below are a pre-deployment snapshot, not judge scores. The [Vercel deployment](DEPLOYMENT.md) now passes public SDK and browser checks against Neon. No independent copy of the full rules or timestamped unlock record was available for comparison.
+## Independent review of 326edcf
 
-## Evidence and estimate
+These are working estimates for walkthrough preparation. The organizers' 15 hidden tasks and bonus weighting are unknown. No independent timestamp for the brief unlock was available.
 
-Paths prefixed M below resolve under `apps/server/src/modules/`. Use the disposable PostgreSQL and dataset variables in the [README](../README.md) before running commands. Local counts overlap. Do not add test counts from subsets.
+| Category            | Estimate | Evidence                                                                                                                                                  | Remaining risk                                                                                                    |
+| ------------------- | -------: | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Auth and data model |     8/10 | M/authentication/session.ts, M/profiles/service.ts, packages/database. Isolated bearer accounts and ownership tests passed.                               | Google redirect verified only through provider handoff. Email configuration checked without sending.              |
+| Commerce API        |    13/15 | M/catalogue/search.ts, M/orders/service.ts, M/simulator/lifecycle.ts. Closed venue rejection, tracking and cancellation passed.                           | Public check stops at cancellation. Demonstrate delivery through all stages. ETA assumes parallel preparation.    |
+| MCP server          |    18/20 | M/mcp/commerce.ts and routes.ts. SDK over public HTTPS, typed discovery, stale preview rejection and idempotent retry.                                    | Form sessions live in process memory. Test reinitialization across separate instances.                            |
+| Agent quality       |    15/20 | M/agent/intent.ts and chat.test.ts. Both models passed 35/40.                                                                                             | The benchmark uses scripted follow-ups and stops before placement. Add unseen paraphrases and long conversations. |
+| Guardrails          |    14/15 | M/policies/shield.ts, M/mcp/mcp.test.ts. Public allergen, budget, injected address and high-value cases passed.                                           | A single real injected venue cannot establish coverage of unseen traps.                                           |
+| Evaluations         |     8/10 | apps/server/src/evaluation/run.ts, score.ts and docs/results. All 40 observed on each model.                                                              | Fixed clock and dirty working trees. Reproduce at a clean commit and vary the clock separately.                   |
+| Engineering         |     9/10 | .github/workflows/ci.yml, docs/DEPLOYMENT.md, README and ARCHITECTURE. Local pnpm test passed 153/153 across 33 files.                                    | Multi-instance rate limiting and cold-start behavior need verification.                                           |
+| Bonus               |    17/30 | M/agent/language.ts, dictation.ts, M/groups/service.ts and M/catalogue/context.ts. Two-session sync, synthetic voice and live weather-backed suggestions. | Show physical voice, mixed-language edits and host checkout with two devices live.                                |
 
-| Requirement         | Evidence                                                                                 | Reproduce                                                   | Observed locally                                                                                             | Gap                                                          | Estimate |
-| ------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ | -------- |
-| Auth and data model | M/authentication/session.ts, M/profiles/service.ts, packages/database                    | pnpm test                                                   | auth 2, isolation 2 and Supabase adapter 5 passed                                                            | real provider redirects and production DB untested           | 8/10     |
-| Commerce API        | M/catalogue/search.ts, M/carts/service.ts, M/orders/service.ts, M/simulator/lifecycle.ts | pnpm test                                                   | search, cart, four order tests and live replay passed                                                        | no load test, ETA assumes parallel preparation               | 13/15    |
-| MCP server          | M/mcp/routes.ts, M/mcp/server.ts, M/mcp/mcp.test.ts, docs/MCP_TOOLS.json                 | pnpm test:mcp and pnpm mcp:verify                           | 5 passed, local smoke and 19 typed tools                                                                     | public ingress and external assistant unverified             | 14/20    |
-| Agent quality       | M/agent/intent.ts, engine.ts, connection.ts, chat.test.ts                                | pnpm run eval                                               | 35 of 40 model cases passed                                                                                  | five unmet expectations, Gemini quality not benchmarked      | 15/20    |
-| Guardrails          | M/policies/shield.ts, M/orders/service.ts, tests/security                                | pnpm eval:adversarial                                       | 118 tests passed including positive controls                                                                 | no public replay test or assurance of external human consent | 13/15    |
-| Evaluations         | apps/server/src/evaluation/run.ts, docs/results                                          | pnpm run eval                                               | all 40 measured with latency, tokens, tool counts and estimated spend                                        | development set, fixed time and dirty checkout               | 9/10     |
-| Engineering         | .github/workflows/ci.yml, deploy/space, tests/e2e                                        | pnpm check, pnpm lint, pnpm typecheck, pnpm build, pnpm e2e | static checks and build passed, first corrected browser run 67 passed and 3 skipped, customer suite 8 passed | hosted CI failures at 4f7eca1, deployment outstanding        | 7/10     |
-| Bonus               | M/agent/language.ts, dictation.ts, M/groups/service.ts, M/catalogue/context.ts           | pnpm test and pnpm e2e                                      | language 3, provider fallback and safety 2, group 2 passed, speech fixture exercised                         | no physical microphone or hosted multi-device test           | 18/30    |
+**Estimated core 85/100.** With 17 discretionary bonus points the capped estimate reaches 100. With no recognized bonus it remains 85. This is a scenario, not a guaranteed result. Round 2 averages the capped project result and the walkthrough score.
 
-Base 79/100 plus an estimated 18 bonus points gives 97 after the 100-point cap. The bonus allocation is discretionary. Walkthrough performance is separately judged and unscored here.
+M denotes `apps/server/src/modules`. Follow [local verification](../README.md#verify) for pnpm test. See [Gemini results](results/gemini.md) and [Qwen results](results/latest.md). The 40 supplied intents are separate from the deployment checks.
+
+## Reproduce the public check
+
+Run `node apps/server/review.mjs` after installing dependencies. This explicitly targets the public CraveOS Vercel API. It creates 15 isolated evaluation accounts, previews orders and places and cancels one simulated order. Use the original catalogue during the 10:00–23:00 IST opening window, away from closing. A price, service-hours or inventory change can invalidate these fixtures. Run manually only.
+
+All 15 independent scenarios passed on 27 December 2026. These are SDK checks, not organizer tests or model scores. Five diet cases, three allergen cases, two budget cases, a closed restaurant, an injected address at R023, additional high-value approval, stale confirmation and a checkout with retry, tracking and cancellation. Separately, get_contextual_suggestions returned five lunch suggestions with Open-Meteo context for Bengaluru.
 
 ## Mandatory checks
 
@@ -30,8 +36,8 @@ Base 79/100 plus an estimated 18 bonus points gives 97 after the 100-point cap. 
 - Bonus checks cover reviewed voice drafts with browser fixtures, Hindi and Hinglish normalization, member-scoped group writes and host checkout, and weather-aware suggestions with failure handling. Real spoken accents, weather freshness and permissions need manual device checks.
 - [README](../README.md), [architecture](../ARCHITECTURE.md), [walkthrough](WALKTHROUGH.md) and [deployment procedure](DEPLOYMENT.md) are present. Public password signup, MCP, SSE reconnect, Neon readiness, cross-account denial and stale preview rejection passed. External alerting remains unverified.
 
-## Highest priority next steps
+## Walkthrough priorities
 
-1. Verify actual Google consent, email delivery and sustained traffic across cold starts.
-2. Benchmark the deployed Gemini model across all 40 intents under an approved spending cap.
-3. Probe real speech, small mobile displays, keyboard operation and slow connections. Record failures. Keep official inventory immutable and raise the five conflicts with organizers.
+1. Demonstrate the public SDK flow with the [README](../README.md#connect-an-mcp-client). For a detailed tool trace use the private loopback walkthrough, never enable all internal pages on production.
+2. Show a failed quantity edit, a stale preview and an explicit approval. Compare the same account in Genie and MCP. Explain why the five missed cases remain in the denominator.
+3. Start a group with two devices and show one member's rejected dish, an accepted alternative, a fresh host preview and status after reconnecting. Test physical dictation and Google consent before presentation.
