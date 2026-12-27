@@ -249,3 +249,11 @@ Vercel frontend verified over HTTPS on desktop and mobile for home, login, Explo
 Both Vercel projects deployed with Neon in Singapore. Public SDK order, isolation, cancellation, four diets, 19 tools, group permissions, SSE reconnect, Gemini Hinglish and Chrome checkout refusal, explicit approval and live PLACED to ACCEPTED transition verified. Local suite 143 passed. External identity consent and real voice input remain manual checks.
 
 All seven food animations and seven stills are now tracked. Live Vercel responses matched their local SHA-256 hashes. CI requires the media browser cases.
+
+## Production checks on 27 December 2026
+
+- Gemini 3.5 Flash-Lite ran locally against all official cases with 35 passes, no observed violations and five unresolved expectations. See docs/results/gemini.md.
+- Through the live Vercel frontend, two authenticated Chrome sessions saw group edits in both directions. The host saw an addition in 1.34 s and caught up after an offline removal in 1.34 s in one trial. Genie returned six chunks including two text events and completion. Tracking recovered from PLACED to ACCEPTED after an offline interval. The test order was cancelled and temporary accounts removed.
+- Email and Google were enabled. Google reached the provider redirect with the Supabase callback and the frontend login return URL. Consent, final session and email delivery remain unverified. No email sent.
+- Two synthetic Indian English voices reached live dictation through Chrome at desktop and mobile widths. Both produced editable drafts. Hindi output mixed scripts. No physical microphone or accent coverage. The spoken-budget fix is local.
+- Local verification passed all 153 tests across 33 files with disposable PostgreSQL, including six language tests. ESLint, TypeScript and Prettier passed.

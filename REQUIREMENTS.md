@@ -236,3 +236,8 @@ Vercel and Railway deployment status and verification steps are recorded in docs
 The public deployment supersedes the Railway attempt. See apps/server/src/vercel.ts, deploy/vercel, docs/DEPLOYMENT.md and docs/MCP_SETUP.md. Verified public readiness, all dietary profiles, real Gemini activity, order retry and cross-user rejection.
 
 Deployment media maps to apps/web/public/food, deploy/space/stage.py, tests/unit/media.test.ts, tests/e2e/store.spec.ts and tests/e2e/together.spec.ts.
+
+## Production checks
+
+- Production model benchmark — apps/server/src/evaluation/run.ts, packages/contracts/src/evaluation.ts, `pnpm run eval:gemini`, docs/results/gemini.md.
+- Spoken budgets — apps/server/src/modules/agent/language.ts and language.test.ts. Hosted voice, authentication redirects, group sync, chat and tracking observations are recorded in PROJECT_STATUS.md.

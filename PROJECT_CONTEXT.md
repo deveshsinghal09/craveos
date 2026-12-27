@@ -58,7 +58,7 @@ Voice transcripts require manual submission. Keep approval IDs out of voice requ
 
 ## Phase 10
 
-Read docs/EVALUATION.md and docs/FAILURE_ANALYSIS.md before interpreting the new metrics. The official runner uses a local loopback model and disposable test PostgreSQL. It writes private per-case evidence and a projected dashboard file under ignored evals/reports. Do not publish raw inputs. The latest measured result was 35/40 with Qwen3-0.6B. Preserve unmet cases and distinguish deterministic fallback from live model participation. The dashboard requires the report file on the API filesystem. The development server does not need a running model to display saved results. Live Gemini and hosted performance remain unverified. Keep commits local.
+Read docs/EVALUATION.md and docs/FAILURE_ANALYSIS.md before interpreting the new metrics. The official runner uses a local loopback model and disposable test PostgreSQL. It writes private per-case evidence and a projected dashboard file under ignored evals/reports. Do not publish raw inputs. The latest measured result was 35/40 with Qwen3-0.6B. Preserve unmet cases and distinguish deterministic fallback from live model participation. The dashboard requires the report file on the API filesystem. The development server does not need a running model to display saved results. See the December production checks for later Gemini and proxy results. Keep commits local.
 
 The clean cad63c8 rerun reproduced 35/40. Preserve the five unresolved cases and original scoring criteria. Read docs/EVALUATION_RERUN.md for the latest run.
 
@@ -147,3 +147,7 @@ Leaflet uses the current results page and actual restaurant coordinates. Distanc
 Use docs/SUBMISSION_AUDIT.md, docs/results/latest.md and docs/WALKTHROUGH.md. Never substitute synthetic fixtures for official inventory. Keep internal routes local. Both projects are on Vercel with Neon. See docs/DEPLOYMENT.md for staging and proxy settings. Public API and MCP verified. No release tag.
 
 Food videos, the tiffin GIF and matching stills belong in apps/web/public/food and travel with Git. Keep the private reference fonts excluded.
+
+## December production checks
+
+Keep Gemini and Qwen artifacts separate. Both scored 35/40. See docs/EVALUATION.md and PROJECT_STATUS.md for scope and proxy checks. Next verify Google consent and return, physical device dictation and the local spoken-budget correction after deployment. Skip email sends unless explicitly requested.

@@ -119,6 +119,34 @@ export function normalize(raw: string) {
       /\b(egg|dairy|peanut|gluten|soy|nuts|shellfish) (?:bilkul )?mat (?:daalna|dalna|daalo|dalo)/g,
       "without $1",
     )
+    .replace(
+      /(?<!thousand|hazaar|hazar|हजार|हज़ार|point|decimal|[\d. ])(?:^| )([\p{L}\p{M}]+) (?:hundred|sau|sou|सौ) (?:rupees?|rupies|rupaye|rs) (?=(?:ke|se) (?:andar|kam)\b)/gu,
+      (phrase: string, word: string) => {
+        const hundreds: Record<string, number> = {
+          one: 1,
+          ek: 1,
+          two: 2,
+          do: 2,
+          three: 3,
+          teen: 3,
+          four: 4,
+          char: 4,
+          chaar: 4,
+          five: 5,
+          paanch: 5,
+          panch: 5,
+          six: 6,
+          chhe: 6,
+          seven: 7,
+          saat: 7,
+          eight: 8,
+          aath: 8,
+          nine: 9,
+          nau: 9,
+        };
+        return Object.hasOwn(hundreds, word) ? " " + hundreds[word] + "00 rupees " : phrase;
+      },
+    )
     .replace(/(\d+)\s*(?:rupees? |rs )?(?:ke|se) (andar|kam)\b/g, "under $1")
     .replace(
       /(?:isko|ise) (do|one|two|three|four|\d+) kar (do|karo)/g,

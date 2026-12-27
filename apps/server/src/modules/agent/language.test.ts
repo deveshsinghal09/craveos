@@ -44,3 +44,15 @@ it("retains budgets and peanuts in Hindi and Romanized speech drafts", () => {
     parseLocal(normalize("Bhai, mujhe spicy chicken biryani chahiye, budget 500, peanuts nahi.")),
   ).toMatchObject({ dish: "chicken biryani", spice: "spicy", budget: 500, allergens: ["peanut"] });
 });
+
+it.each([
+  "Bhai, spicy veg dosa ₹300 ke andar, peanuts nahi chahiye.",
+  "भाई, spicy veg dosa teen sou rupies ke andar. Peanuts nahi chahiye.",
+  "वेज डोसा तीन सौ रुपये के अंदर मूंगफली नहीं",
+])("keeps the budget and allergy in reviewed dictation: %s", (text) => {
+  expect(parseLocal(normalize(text))).toMatchObject({
+    budget: 300,
+    diet: "veg",
+    allergens: ["peanut"],
+  });
+});
