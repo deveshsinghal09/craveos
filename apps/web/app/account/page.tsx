@@ -1,4 +1,5 @@
 "use client";
+import { FoodMap, type Point } from "../map";
 import { foodLabel } from "../kit";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import "./account.css";
@@ -7,6 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   city,
+  centers,
   diet,
   allergen,
   profile,
@@ -496,35 +498,7 @@ export default function Account() {
                   defaultValue={editing?.addressLine}
                 />
               </label>
-              <City value={editing?.city ?? user.city} />
-              <p className="hint">Set the delivery location for a more accurate time estimate.</p>
-              <LocationButton />
-              <div className="grid grid-cols-2 gap-3">
-                <label>
-                  Latitude
-                  <input
-                    required
-                    name="lat"
-                    type="number"
-                    min="-90"
-                    max="90"
-                    step="any"
-                    defaultValue={editing?.lat}
-                  />
-                </label>
-                <label>
-                  Longitude
-                  <input
-                    required
-                    name="lng"
-                    type="number"
-                    min="-180"
-                    max="180"
-                    step="any"
-                    defaultValue={editing?.lng}
-                  />
-                </label>
-              </div>
+              <AddressPin initial={editing} home={user.city} />
               <Button disabled={busy}>{editing ? "Update address" : "Add address"}</Button>
               {editing && (
                 <Button variant="choice" type="button" onClick={() => setEditing(undefined)}>
@@ -539,38 +513,80 @@ export default function Account() {
   );
 }
 
-function LocationButton() {
-  const [status, setStatus] = useState("");
-  const [locating, setLocating] = useState(false);
+function AddressPin({ initial, home }: { initial: Address | undefined; home: Profile["city"] }) {
+  const [town, setTown] = useState(initial?.city ?? home);
   return (
     <>
+      <label>
+        City
+        <select name="city" value={town} onChange={(e) => setTown(city.parse(e.target.value))}>
+          {city.options.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </select>
+      </label>
+      <LocationButton
+        key={town}
+        town={town}
+        initial={town === initial?.city ? initial : undefined}
+      />
+    </>
+  );
+}
+function LocationButton({
+  town,
+  initial,
+}: {
+  town: Profile["city"];
+  initial: Address | undefined;
+}) {
+  const [open, show] = useState(false);
+  const [lat, setLat] = useState(initial?.lat.toString() ?? "");
+  const [lng, setLng] = useState(initial?.lng.toString() ?? "");
+  const revision = useRef(0);
+  const [status, setStatus] = useState("");
+  const [locating, setLocating] = useState(false);
+  function pin(p: Point) {
+    revision.current++;
+    setLat(p.lat.toFixed(6));
+    setLng(p.lng.toFixed(6));
+    setStatus("Delivery pin selected. Check the street address before saving.");
+  }
+  const valid =
+    lat !== "" && lng !== "" && Math.abs(Number(lat)) <= 90 && Math.abs(Number(lng)) <= 180;
+  return (
+    <>
+      <button type="button" className="btn" aria-expanded={open} onClick={() => show(!open)}>
+        {open ? "Hide map" : "Choose on map"}
+      </button>
+      {open && (
+        <div className="min-w-0">
+          <p>Tap the map to set your delivery pin in {town}.</p>
+          <FoodMap
+            center={centers[town]}
+            pick={pin}
+            location={valid ? { lat: Number(lat), lng: Number(lng) } : undefined}
+          />
+        </div>
+      )}
       <button
         type="button"
         className="btn"
         disabled={locating}
-        onClick={(e) => {
-          const form = e.currentTarget.form;
-          if (!form) return;
-          const fail = () => {
+        onClick={() => {
+          const request = revision.current;
+          function fail() {
             setLocating(false);
-            setStatus(
-              "We couldn’t get your location. Enter the coordinates from your map instead.",
-            );
-          };
+            if (request === revision.current)
+              setStatus("Location unavailable. Choose on the map or enter coordinates below.");
+          }
           if (!navigator.geolocation) return fail();
           setLocating(true);
           navigator.geolocation.getCurrentPosition(
             ({ coords }) => {
-              if (!form.isConnected) return;
-              for (const [name, value] of [
-                ["lat", coords.latitude],
-                ["lng", coords.longitude],
-              ] as const) {
-                const field = form.elements.namedItem(name);
-                if (field instanceof HTMLInputElement) field.value = value.toFixed(6);
-              }
               setLocating(false);
-              setStatus("Check that this location matches the address before saving.");
+              if (request === revision.current)
+                pin({ lat: coords.latitude, lng: coords.longitude });
             },
             fail,
             { timeout: 10000 },
@@ -580,6 +596,42 @@ function LocationButton() {
         {locating ? "Finding your location…" : "Use my current location"}
       </button>
       {status && <p role="status">{status}</p>}
+      <div className="grid grid-cols-2 gap-3">
+        <label>
+          Latitude
+          <input
+            required
+            name="lat"
+            type="number"
+            min="-90"
+            max="90"
+            step="any"
+            value={lat}
+            onChange={(e) => {
+              revision.current++;
+              setStatus("");
+              setLat(e.target.value);
+            }}
+          />
+        </label>
+        <label>
+          Longitude
+          <input
+            required
+            name="lng"
+            type="number"
+            min="-180"
+            max="180"
+            step="any"
+            value={lng}
+            onChange={(e) => {
+              revision.current++;
+              setStatus("");
+              setLng(e.target.value);
+            }}
+          />
+        </label>
+      </div>
     </>
   );
 }

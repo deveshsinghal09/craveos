@@ -264,3 +264,5 @@ All seven food animations and seven stills are now tracked. Live Vercel response
 ## Frontend verification, 27 December 2026
 
 [Audit evidence](docs/FINAL_UI_AUDIT.md) covers 17 page templates plus the missing page. Local tests passed 154/154, MCP 5/5, Chromium 81 with three skips and focused browser regressions 36/36. Local Qwen remains at 35/40. Live provider callbacks, device voice and authenticated streaming still need verification.
+
+Account map picker added. Build, lint, typecheck and six desktop/mobile account checks passed after restarting the isolated test database on port 55671. Production rollout pending.

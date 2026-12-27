@@ -47,10 +47,38 @@ test("registers, saves preferences and signs out", async ({ page }) => {
   await page.getByRole("button", { name: "Use my current location" }).click();
   await expect(page.getByLabel("Latitude")).toHaveValue("12.971600");
   await expect(page.getByLabel("Longitude")).toHaveValue("77.594600");
+  await page.getByRole("button", { name: "Choose on map" }).click();
+  const map = page.getByRole("region", { name: "Choose delivery pin" });
+  await expect(map.locator(".leaflet-map-pane")).toHaveCount(1);
+  await map.click({ position: { x: 85, y: 105 } });
+  const lat = page.getByLabel("Latitude"),
+    lng = page.getByLabel("Longitude");
+  await expect(lat).not.toHaveValue("12.971600");
+  const selected = [await lat.inputValue(), await lng.inputValue()];
   await page.getByLabel("Address label").fill("Home");
   await page.getByLabel("Street address").fill("Sample lane");
   await page.getByRole("button", { name: "Add address" }).click();
   await expect(page.getByText("Address saved.")).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(lat).toHaveValue(selected[0]!);
+  await expect(lng).toHaveValue(selected[1]!);
+  await page.getByRole("button", { name: "Choose on map" }).click();
+  await expect(map.locator(".leaflet-map-pane")).toHaveCount(1);
+  await map.click({ position: { x: 108, y: 140 } });
+  await expect(lat).not.toHaveValue(selected[0]!);
+  const updated = await lat.inputValue();
+  await page.getByRole("button", { name: "Update address" }).click();
+  await expect(page.getByText("Address saved.")).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(lat).toHaveValue(updated);
+  const town = page.locator('form:has(input[name="lat"]) select[name="city"]');
+  await town.selectOption({
+    index: (await town.evaluate((e: HTMLSelectElement) => e.selectedIndex)) === 0 ? 1 : 0,
+  });
+  await expect(lat).toHaveValue("");
+  await expect(lng).toHaveValue("");
   await page.getByText("Sign out").click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 });

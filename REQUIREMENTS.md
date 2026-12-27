@@ -248,3 +248,5 @@ Deployment media maps to apps/web/public/food, deploy/space/stage.py, tests/unit
 ## Customer interface reliability
 
 See [audit](docs/FINAL_UI_AUDIT.md). Search and reload, focus, failure recovery, short screens and media fallbacks map to apps/web/app/catalog.tsx, kit.tsx, genie/, scene.tsx and tests/e2e/resilience.spec.ts. Quantity clarification maps to apps/server/src/modules/agent/engine.ts and chat.test.ts. Explicit approval remains covered by tests/e2e/approval.spec.ts.
+
+Delivery address pin selection and persistence on create and edit — apps/web/app/account/page.tsx, apps/web/app/map.tsx and tests/e2e/account.spec.ts.

@@ -159,3 +159,5 @@ Use examples/cursor as the isolated Cursor workspace. Keep tokens out of setting
 ## 27 December 2026 audit
 
 See [frontend audit](docs/FINAL_UI_AUDIT.md) for browser coverage and unresolved live checks. Preserve native draft input during Explore hydration. Never retry checkout writes automatically. Run browser engines and the local model sequentially on memory-limited machines.
+
+Account address creation and editing reuse the checkout FoodMap. The selected pin is part of the address form and changing city resets stale coordinates.
