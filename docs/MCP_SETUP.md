@@ -94,4 +94,6 @@ POST /api/mcp/token requires an authenticated cookie, trusted Origin, X-CraveOS 
 
 ## Cursor workspace
 
-Use the [dedicated Cursor workspace](../examples/cursor/README.md) for a fresh evaluation session. The official SDK verified configuration substitution, 19 tools, get_profile, search_restaurants and view_cart against the deployed endpoint. Check for the three tool cards in Cursor separately.
+Use the [dedicated Cursor workspace](../examples/cursor/README.md) for a fresh evaluation session. The official SDK verified configuration substitution, 19 tools, get_profile, search_restaurants and view_cart against the deployed endpoint.
+
+On 27 December 2026 Cursor 3.36.4 connected over Streamable HTTP. Its logs recorded 19 tools and successful Agent calls to `get_user_preferences`, `view_cart` and `search_restaurants`. The response reported 18 open Bengaluru restaurants for a vegetarian profile excluding peanuts with a ₹500 budget. An independent request reproduced the same 18 restaurant IDs in order. Eligible counts and sample prices matched the catalogue. Availability varies by time. No Cursor write, approval or checkout was tested.

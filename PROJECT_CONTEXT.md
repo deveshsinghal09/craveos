@@ -154,4 +154,4 @@ Keep Gemini and Qwen artifacts separate. Both scored 35/40. See docs/EVALUATION.
 The public GitHub About website points to https://craveos-gray.vercel.app. Keep the README quick start aligned with production discovery and benchmark artifacts.
 Keep the public 15-scenario SDK review distinct from the organizer hidden tests and the 40-case model benchmark.
 
-Use examples/cursor as the isolated Cursor workspace. Keep tokens out of settings files and distinguish SDK verification from editor execution.
+Use examples/cursor as the isolated Cursor workspace. Keep tokens out of settings files and distinguish verified Cursor read-only calls from SDK checkout tests.

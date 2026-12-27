@@ -45,6 +45,8 @@ Separately, **153 automated tests passed across 33 files** in the recorded local
 
 ## Connect an MCP client
 
+**[Try the verified Cursor workspace](examples/cursor/README.md).** Cursor 3.36.4 discovered 19 tools and used CraveOS to read preferences, search restaurants and inspect the cart on the live server. This check stopped before any cart changes or checkout.
+
 | Public interface    | Address                                              |
 | ------------------- | ---------------------------------------------------- |
 | Evaluation identity | `POST https://craveos-api.vercel.app/api/eval/token` |
