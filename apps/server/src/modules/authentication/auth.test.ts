@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { it, expect } from "vitest";
-import { fixture } from "../../test-db.js";
+import { fixture, verifiedSignup } from "../../test-db.js";
 it.runIf(process.env.TEST_DATABASE_URL)(
   "protects credentials, rotates sessions and revokes logout",
   async () => {
@@ -10,7 +10,12 @@ it.runIf(process.env.TEST_DATABASE_URL)(
     try {
       const url = "/api/auth/signup";
       expect((await app.inject({ method: "POST", url, payload: signup })).statusCode).toBe(403);
-      const result = await app.inject({ method: "POST", url, headers, payload: signup });
+      const result = await app.inject({
+        method: "POST",
+        url,
+        headers: { ...headers, cookie: await verifiedSignup(pool, credentials.email) },
+        payload: signup,
+      });
       expect(result.statusCode).toBe(201);
       const cookie = result.cookies[0]!;
       expect(cookie).toMatchObject({ secure: true, httpOnly: true, sameSite: "Strict" });

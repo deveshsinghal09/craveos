@@ -1,3 +1,4 @@
+import { verifiedEmail } from "./verified-email";
 import { fixtureDishId } from "./fixture-id";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
@@ -11,6 +12,7 @@ test("Genie requires a separate high-value check and explicit browser placement"
   const email = randomUUID() + "@example.org";
   const rid = "test-" + randomUUID();
   const dishId = await fixtureDishId(db, "approval", info.project.name === "mobile");
+  await verifiedEmail(page, info.project.use.baseURL!, email);
   const post = (url: string, data: object) =>
     page.request.post("/api/" + url, {
       headers: { origin: info.project.use.baseURL!, "x-craveos": "1" },
@@ -89,6 +91,7 @@ test("Genie requires a separate high-value check and explicit browser placement"
       const guest = await page.context().browser()!.newPage({ baseURL: info.project.use.baseURL! });
       const other = randomUUID() + "@example.org";
       try {
+        await verifiedEmail(guest, info.project.use.baseURL!, other);
         const signup = await guest.request.post("/api/auth/signup", {
           headers: { origin: info.project.use.baseURL!, "x-craveos": "1" },
           data: {

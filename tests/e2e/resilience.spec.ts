@@ -1,3 +1,4 @@
+import { verifiedEmail } from "./verified-email";
 import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
@@ -66,10 +67,12 @@ test("short screens retain a readable Genie log and accessible composer", async 
   baseURL,
 }) => {
   test.skip(!process.env.TEST_DATABASE_URL);
+  const email = randomUUID() + "@example.org";
+  await verifiedEmail(page, baseURL!, email);
   const res = await page.request.post("/api/auth/signup", {
     headers: { origin: baseURL!, "x-craveos": "1" },
     data: {
-      email: randomUUID() + "@example.org",
+      email,
       password: randomUUID(),
       displayName: "Test diner",
       city: "Bengaluru",

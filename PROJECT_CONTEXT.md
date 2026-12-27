@@ -163,3 +163,5 @@ See [frontend audit](docs/FINAL_UI_AUDIT.md) for browser coverage and unresolved
 Account address creation and editing reuse the checkout FoodMap. The selected pin is part of the address form and changing city resets stale coordinates.
 
 ARCHITECTURE.md keeps the 15 diagrams inline as Mermaid so GitHub and local reviewers can read the same source. Update the diagrams when permissions, order transitions or deployment paths change.
+
+Password signup requires a one-use email proof. Recovery uses the provider-confirmed email and resets only the matching credential account. See docs/SUPABASE.md and migration 013.

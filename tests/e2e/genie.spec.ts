@@ -1,3 +1,4 @@
+import { verifiedEmail } from "./verified-email";
 import { fixtureDishId } from "./fixture-id";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
@@ -12,6 +13,7 @@ test("Genie streams recommendations, persists edits and requires preview consent
     rid = "test-" + randomUUID(),
     id = await fixtureDishId(db, "genie", info.project.name === "mobile");
   const name = "Test Kitchen " + id;
+  await verifiedEmail(page, info.project.use.baseURL!, email);
   const post = (path: string, data: object) =>
     page.request.post("/api/" + path, {
       headers: { origin: info.project.use.baseURL!, "x-craveos": "1" },

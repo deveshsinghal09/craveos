@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import { randomUUID } from "node:crypto";
-import { fixture } from "../../test-db.js";
+import { fixture, verifiedSignup } from "../../test-db.js";
 it.runIf(process.env.TEST_DATABASE_URL)(
   "updates only validated fields and manages an address",
   async () => {
@@ -10,7 +10,7 @@ it.runIf(process.env.TEST_DATABASE_URL)(
       const result = await app.inject({
         method: "POST",
         url: "/api/auth/signup",
-        headers,
+        headers: { ...headers, cookie: await verifiedSignup(pool, email) },
         payload: {
           email,
           password: randomUUID(),

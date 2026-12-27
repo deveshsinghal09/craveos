@@ -252,3 +252,5 @@ See [audit](docs/FINAL_UI_AUDIT.md). Search and reload, focus, failure recovery,
 Delivery address pin selection and persistence on create and edit — apps/web/app/account/page.tsx, apps/web/app/map.tsx and tests/e2e/account.spec.ts.
 
 Architecture walkthrough diagrams — ARCHITECTURE.md maps use cases, trust boundaries, data relationships, deployment, policy decisions, MCP, Genie, checkout, tracking and group concurrency. Validate by rendering each Mermaid block and comparing with packages/database/migrations and apps/server/src/modules.
+
+Verified password registration and recovery — packages/database/migrations/013_password_reset.sql, apps/server/src/modules/authentication/{routes,supabase}.ts, apps/web/app/account/page.tsx. Regression coverage in supabase.test.ts and tests/e2e/account.spec.ts.

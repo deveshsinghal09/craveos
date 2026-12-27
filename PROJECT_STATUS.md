@@ -268,3 +268,5 @@ All seven food animations and seven stills are now tracked. Live Vercel response
 Account map picker added. Build, lint, typecheck and six desktop/mobile account checks passed after restarting the isolated test database on port 55671. Production rollout pending.
 
 Architecture walkthrough expanded to 15 Mermaid diagrams. Local Chromium rendered all 15 to SVG using Mermaid 11. GitHub rendering was not independently checked.
+
+Local authentication update — verified signup and Forgot password implemented. Ten authentication tests and 26 focused desktop/mobile browser checks passed with test email responses. Live inbox delivery, provider callbacks and production migration remain unverified.

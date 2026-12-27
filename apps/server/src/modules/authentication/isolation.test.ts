@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import { randomUUID } from "node:crypto";
-import { fixture } from "../../test-db.js";
+import { fixture, verifiedSignup } from "../../test-db.js";
 import { digest } from "./session.js";
 import { authenticateBearer } from "../mcp/tokens.js";
 import { readProfile } from "../profiles/service.js";
@@ -69,7 +69,7 @@ dbTest(
       const res = await app.inject({
         url: "/api/auth/signup",
         method: "POST",
-        headers,
+        headers: { ...headers, cookie: await verifiedSignup(pool, email) },
         payload: {
           email,
           password: randomUUID(),

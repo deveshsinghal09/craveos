@@ -140,3 +140,74 @@ it("detects enabled providers once per window and hides them if settings fail", 
     vi.useRealTimers();
   }
 });
+
+it.runIf(process.env.TEST_DATABASE_URL)(
+  "requires verified email before password registration and consumes recovery proof only once",
+  async () => {
+    configure();
+    const { app, pool, headers } = await fixture();
+    const email = randomUUID() + "@example.org",
+      password = randomUUID(),
+      replacement = randomUUID();
+    const signup = { email, password, city: "Pune", diet: "veg", displayName: "Diner" };
+    const post = (path: string, payload: object, cookie = "") =>
+      app.inject({
+        method: "POST",
+        url: "/api/auth/" + path,
+        headers: { ...headers, cookie },
+        payload,
+      });
+    const cookieOf = (result: Awaited<ReturnType<typeof post>>, suffix: string) => {
+      const c = result.cookies.find((c) => c.name.endsWith(suffix) && c.value)!;
+      expect(c.httpOnly).toBe(true);
+      return c.name + "=" + c.value;
+    };
+    const api = vi.fn(async (url: string, init: RequestInit) => {
+      if (url.includes("/otp?")) return Response.json({});
+      const data = JSON.parse(String(init.body));
+      if (data.token === "000000") return Response.json({}, { status: 400 });
+      return Response.json({
+        access_token: "fixture",
+        user: { id: randomUUID(), email, email_confirmed_at: "verified" },
+      });
+    });
+    vi.stubGlobal("fetch", api);
+    try {
+      const started = await post("signup", signup);
+      expect(started.statusCode).toBe(202);
+      expect(started.json()).toEqual({ verificationRequired: true });
+      expect((await pool.query("SELECT id FROM users WHERE email=$1", [email])).rowCount).toBe(0);
+      expect((await post("login", { email, password })).statusCode).toBe(401);
+      const challenge = cookieOf(started, "-pkce");
+      const attempt = { destination: { email }, token: "123456" };
+      expect((await post("verify", { ...attempt, token: "000000" }, challenge)).statusCode).toBe(
+        401,
+      );
+      const proof = await post("verify", attempt, challenge);
+      expect(proof.json()).toEqual({ verifiedEmail: email });
+      const grant = cookieOf(proof, "-registration");
+      expect(
+        (await post("signup", { ...signup, email: "unrelated@example.org" }, grant)).statusCode,
+      ).toBe(202);
+      const created = await post("signup", signup, grant);
+      expect(created.statusCode).toBe(201);
+      const session = cookieOf(created, "-craveos");
+      expect((await post("signup", signup, grant)).statusCode).toBe(202);
+      const recovery = await post("forgot-password", { email });
+      const verified = await post("verify", { code: "fixture-link" }, cookieOf(recovery, "-pkce"));
+      expect(verified.json()).toEqual({ reset: true });
+      const reset = cookieOf(verified, "-reset");
+      expect((await post("reset-password", { password: replacement })).statusCode).toBe(401);
+      expect((await post("reset-password", { password: replacement }, reset)).statusCode).toBe(204);
+      expect((await post("reset-password", { password }, reset)).statusCode).toBe(401);
+      expect(
+        (await app.inject({ url: "/api/profile", headers: { cookie: session } })).statusCode,
+      ).toBe(401);
+      expect((await post("login", { email, password })).statusCode).toBe(401);
+      expect((await post("login", { email, password: replacement })).statusCode).toBe(200);
+    } finally {
+      await pool.query("DELETE FROM users WHERE email=$1", [email]);
+      await app.close();
+    }
+  },
+);

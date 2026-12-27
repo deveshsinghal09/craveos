@@ -11,3 +11,12 @@ With auto enabled, reloading the account form checks Supabase Auth settings at m
 The API sends codes and exchanges proofs with Supabase Auth over HTTPS. Google and email links use PKCE with a ten-minute HTTP-only verifier cookie. Provider tokens are discarded after verification. The project URL and Supabase user UUID identify the account. No client-supplied user ID is trusted. The single-use onboarding ticket expires after ten minutes. CraveOS issues its own 12-hour session. Signing out revokes that local session. A provider-side revocation does not invalidate an already issued local session immediately.
 
 Password accounts remain separate even when their email matches a provider login. No automatic profile or cart migration occurs. Automated provider tests use stubbed HTTP responses and PostgreSQL. Live email delivery and OAuth consent require separate validation.
+
+## Password registration and recovery
+
+Apply migration 013 before starting this version of the API. Password registration now requires Supabase email. Existing passwords continue to work. No existing profile is automatically linked to a provider identity.
+
+- Create account requests an email proof. A 202 response leaves the visitor signed out and creates no password account. Entering a code continues the form in memory. Opening a link in a new tab of the same browser requires entering the profile and password again. The verified email is fixed for that step.
+- Forgot password uses the same email delivery channel. After verification, a password holder has ten minutes to set a new password. This revokes browser sessions and personal MCP tokens for that password account. Sign in again with the new password.
+- For the local preview on port 3100, allow http://localhost:3100/login in Supabase redirects. Keep the production login URL on the allowlist. Check both confirmation and magic-link email templates for the desired code or link. Avoid sending repeated requests while a delivery is pending.
+- The database stores only digests of the one-use signup and reset tickets. The application validates the verified provider email and binds registration to that email. Do not record credentials or verification links in logs.

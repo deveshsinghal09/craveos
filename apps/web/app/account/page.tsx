@@ -77,12 +77,55 @@ export default function Account() {
   const [initializing, setInitializing] = useState(true);
   const [busy, setBusy] = useState(true);
   const [methods, setMethods] = useState({ google: false, email: false });
-  const [mode, choose] = useState<"password" | "email" | "setup">("password");
+  const [verifiedEmail, setVerifiedEmail] = useState("");
+  const pending = useRef<Record<string, FormDataEntryValue> | null>(null);
+  const [mode, choose] = useState<"password" | "email" | "setup" | "forgot" | "reset" | "register">(
+    "password",
+  );
   const [target, setTarget] = useState<{ email: string }>();
   const [show, toggle] = useState(false);
   const external = methods.google || methods.email;
+  async function register(details: Record<string, FormDataEntryValue>) {
+    const response = (await request("auth/signup", "POST", details)) as {
+      verificationRequired?: boolean;
+    };
+    if (response.verificationRequired) {
+      pending.current = details;
+      setTarget({ email: String(details.email) });
+      choose("register");
+      return;
+    }
+    pending.current = null;
+    setVerifiedEmail("");
+    setTarget(undefined);
+    choose("password");
+    await load();
+  }
   async function verify(data: object) {
-    const result = (await request("auth/verify", "POST", data)) as { setup: boolean };
+    const result = (await request("auth/verify", "POST", data)) as {
+      setup?: boolean;
+      reset?: boolean;
+      verifiedEmail?: string;
+      passwordUnavailable?: boolean;
+    };
+    if (result.verifiedEmail) {
+      const details = pending.current;
+      pending.current = null;
+      setTarget(undefined);
+      setSignup(true);
+      setVerifiedEmail(result.verifiedEmail);
+      choose("password");
+      if (details && String(details.email).toLowerCase() === result.verifiedEmail)
+        await register(details);
+      return;
+    }
+    if (result.reset || result.passwordUnavailable) {
+      setTarget(undefined);
+      setSignup(false);
+      choose(result.reset ? "reset" : "password");
+      if (result.passwordUnavailable) throw Error("no-password");
+      return;
+    }
     if (result.setup) {
       choose("setup");
       setTarget(undefined);
@@ -113,21 +156,23 @@ export default function Account() {
         setEditing(undefined);
       }
       setMessage(
-        code === "cancelled"
-          ? "Sign-in was interrupted. Please try again."
-          : code === "401" && (mode !== "password" || (path === "/login" && initializing))
-            ? "Verification failed or expired. Start again or request another code."
-            : code === "503"
-              ? "Sign-in service unavailable. Please try again later."
-              : code === "401"
-                ? user
-                  ? "Your session expired. Sign in again."
-                  : "Email or password is incorrect. Try again."
-                : code === "429"
-                  ? "Too many attempts. Try again in a minute."
-                  : code === "409"
-                    ? "This account already exists. Try signing in."
-                    : "Check your details and connection, then try again.",
+        code === "no-password"
+          ? "No password account found. Try Google or email sign-in."
+          : code === "cancelled"
+            ? "Sign-in was interrupted. Please try again."
+            : code === "401" && (mode !== "password" || (path === "/login" && initializing))
+              ? "Verification failed or expired. Start again or request another code."
+              : code === "503"
+                ? "Sign-in service unavailable. Please try again later."
+                : code === "401"
+                  ? user
+                    ? "Your session expired. Sign in again."
+                    : "Email or password is incorrect. Try again."
+                  : code === "429"
+                    ? "Too many attempts. Try again in a minute."
+                    : code === "409"
+                      ? "This account already exists. Try signing in."
+                      : "Check your details and connection, then try again.",
       );
     } finally {
       setBusy(false);
@@ -193,6 +238,7 @@ export default function Account() {
                   setEditing(undefined);
                   setAddresses([]);
                   toggle(false);
+                  setVerifiedEmail("");
                   setSignup(false);
                 })
               }
@@ -204,13 +250,17 @@ export default function Account() {
         <h1 className="my-7 font-display text-5xl">
           {user
             ? "Your preferences"
-            : mode === "setup"
-              ? "Finish your profile"
-              : target
-                ? "Check your inbox"
-                : signup
-                  ? "Create account"
-                  : "Sign in"}
+            : mode === "reset"
+              ? "Choose a new password"
+              : mode === "forgot" && !target
+                ? "Reset password"
+                : mode === "setup"
+                  ? "Finish your profile"
+                  : target
+                    ? "Check your inbox"
+                    : signup
+                      ? "Create account"
+                      : "Sign in"}
         </h1>
         {user ? (
           <div className="row">
@@ -221,6 +271,15 @@ export default function Account() {
               Delivery addresses
             </a>
           </div>
+        ) : mode === "forgot" && !target ? (
+          <p>Enter the email you used to create your password account.</p>
+        ) : mode === "reset" ? (
+          <p>
+            Changing your password signs you out on all devices and revokes your personal assistant
+            tokens.
+          </p>
+        ) : verifiedEmail && signup && !target ? (
+          <p>Email verified. Finish creating your account.</p>
         ) : mode === "setup" ? (
           <p>Choose your delivery city and diet.</p>
         ) : target ? (
@@ -228,51 +287,105 @@ export default function Account() {
             Within 10 minutes, open the link in this browser or enter the code we emailed you.
           </p>
         ) : null}
-        {!user && external && !target && mode !== "setup" && (
-          <div className="login-options">
-            {methods.google && (
-              <button
-                disabled={busy}
-                onClick={() =>
-                  run(async () => {
-                    const res = (await request("auth/google", "POST")) as { redirect: string };
-                    location.assign(res.redirect);
-                  })
-                }
-              >
-                <strong aria-hidden="true">G</strong> Continue with Google
-              </button>
-            )}
-            {methods.email && (
-              <button
-                aria-pressed={mode === "email"}
-                disabled={busy}
-                onClick={() => {
-                  choose(mode === "email" ? "password" : "email");
-                  setMessage("");
-                }}
-              >
-                <Mail size={18} />
-                Email sign-in
-              </button>
-            )}
-            {mode !== "password" && (
-              <button
-                disabled={busy}
-                onClick={() => {
-                  choose("password");
-                  setMessage("");
-                }}
-              >
-                Use a password
-              </button>
-            )}
-          </div>
-        )}
+        {!user &&
+          external &&
+          !target &&
+          (mode === "password" || mode === "email") &&
+          !verifiedEmail && (
+            <div className="login-options">
+              {methods.google && (
+                <button
+                  disabled={busy}
+                  onClick={() =>
+                    run(async () => {
+                      const res = (await request("auth/google", "POST")) as { redirect: string };
+                      location.assign(res.redirect);
+                    })
+                  }
+                >
+                  <strong aria-hidden="true">G</strong> Continue with Google
+                </button>
+              )}
+              {methods.email && (
+                <button
+                  aria-pressed={mode === "email"}
+                  disabled={busy}
+                  onClick={() => {
+                    choose(mode === "email" ? "password" : "email");
+                    setMessage("");
+                  }}
+                >
+                  <Mail size={18} />
+                  Email sign-in
+                </button>
+              )}
+              {mode !== "password" && (
+                <button
+                  disabled={busy}
+                  onClick={() => {
+                    choose("password");
+                    setMessage("");
+                  }}
+                >
+                  Use a password
+                </button>
+              )}
+            </div>
+          )}
         <p role="status" className="bg-transparent py-2 font-bold">
           {busy ? "Working…" : message}
         </p>
-        {!user && mode !== "password" ? (
+        {!user && mode === "reset" ? (
+          <form
+            onSubmit={(e) => {
+              const data = form(e);
+              if (data.get("password") !== data.get("repeat")) {
+                setMessage("Passwords don’t match. Try again.");
+                return;
+              }
+              void run(async () => {
+                await request("auth/reset-password", "POST", { password: data.get("password") });
+                choose("password");
+                toggle(false);
+                window.dispatchEvent(new Event("crave-session"));
+              }, "Password changed. Sign in with your new password.");
+            }}
+          >
+            <label>
+              New password (12–128 characters)
+              <input
+                required
+                name="password"
+                type="password"
+                minLength={12}
+                maxLength={128}
+                autoComplete="new-password"
+              />
+            </label>
+            <label>
+              Confirm new password
+              <input
+                required
+                name="repeat"
+                type="password"
+                minLength={12}
+                maxLength={128}
+                autoComplete="new-password"
+              />
+            </label>
+            <Button disabled={busy}>Save new password</Button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                choose("password");
+                setMessage("");
+              }}
+            >
+              Back to sign in
+            </button>
+          </form>
+        ) : !user && mode !== "password" ? (
           <form
             key={mode + String(!!target)}
             onSubmit={(e) => {
@@ -286,7 +399,11 @@ export default function Account() {
                 }
                 if (target) return verify({ destination: target, token: data.get("token") });
                 const address = { email: String(data.get("email")).trim() };
-                await request("auth/code", "POST", address);
+                await request(
+                  mode === "forgot" ? "auth/forgot-password" : "auth/code",
+                  "POST",
+                  address,
+                );
                 setTarget(address);
               });
             }}
@@ -311,12 +428,20 @@ export default function Account() {
               </label>
             )}
             <Button disabled={busy}>
-              {mode === "setup" ? "Save profile" : target ? "Verify code" : "Send sign-in email"}
+              {mode === "setup"
+                ? "Save profile"
+                : target
+                  ? "Verify code"
+                  : mode === "forgot"
+                    ? "Send reset email"
+                    : "Send sign-in email"}
             </Button>
             <button
               type="button"
               disabled={busy}
               onClick={() => {
+                pending.current = null;
+                setSignup(false);
                 choose("password");
                 setTarget(undefined);
                 setMessage("");
@@ -327,26 +452,27 @@ export default function Account() {
           </form>
         ) : !user ? (
           <form
-            key={String(signup)}
+            key={String(signup) + verifiedEmail}
             onSubmit={(e) => {
               const data = form(e);
-              void run(
-                async () => {
-                  await request(
-                    signup ? "auth/signup" : "auth/login",
-                    "POST",
-                    Object.fromEntries(data),
-                  );
-                  await load();
-                  if (!signup && path === "/login") router.replace("/genie");
-                },
-                signup ? "Add your allergies, budget and address." : "",
-              );
+              void run(async () => {
+                if (signup) return register(Object.fromEntries(data));
+                await request("auth/login", "POST", Object.fromEntries(data));
+                await load();
+                if (!signup && path === "/login") router.replace("/genie");
+              }, "");
             }}
           >
             <label>
               Email
-              <input name="email" required type="email" autoComplete="email" />
+              <input
+                name="email"
+                required
+                type="email"
+                autoComplete="email"
+                defaultValue={signup ? verifiedEmail : ""}
+                readOnly={signup && !!verifiedEmail}
+              />
             </label>
             <label>
               Password (12–128 characters)
@@ -370,6 +496,20 @@ export default function Account() {
               {show ? <EyeOff size={18} /> : <Eye size={18} />}{" "}
               {show ? "Hide password" : "Show password"}
             </button>
+            {!signup && (
+              <button
+                className="cursor-pointer underline"
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  choose("forgot");
+                  toggle(false);
+                  setMessage("");
+                }}
+              >
+                Forgot password?
+              </button>
+            )}
             {signup && <Personal user={null} />}
             <Button disabled={busy}>{signup ? "Create account" : "Sign in"}</Button>
             <button
@@ -377,6 +517,7 @@ export default function Account() {
               className="cursor-pointer underline"
               onClick={() => {
                 toggle(false);
+                setVerifiedEmail("");
                 setSignup(!signup);
                 setMessage("");
               }}

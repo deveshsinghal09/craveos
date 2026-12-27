@@ -1,10 +1,13 @@
+import { verifiedEmail } from "./verified-email";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 test("registers, saves preferences and signs out", async ({ page }) => {
   test.skip(!process.env.TEST_DATABASE_URL);
   await page.goto("/account");
   await page.getByText("Create an account").click();
-  await page.getByLabel("Email").fill(randomUUID() + "@example.org");
+  const email = randomUUID() + "@example.org";
+  await verifiedEmail(page, page.url(), email);
+  await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(randomUUID());
   await page.getByLabel("Display name").fill("Test diner");
   await page.locator('select[name="diet"]').selectOption("veg");
@@ -91,6 +94,7 @@ test("homepage login rejects wrong passwords, restores a session and signs out",
   const email = randomUUID() + "@example.org",
     password = randomUUID();
   await page.goto("/signup");
+  await verifiedEmail(page, page.url(), email);
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByLabel("Display name").fill("Test diner");
@@ -170,3 +174,44 @@ async function checkCuisinePhotos(page: import("@playwright/test").Page) {
       .toBeGreaterThan(0);
   }
 }
+
+test("email confirmation gates signup and password recovery requires matching passwords (provider fixture)", async ({
+  page,
+}) => {
+  const email = randomUUID() + "@example.org";
+  const password = randomUUID();
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await page.route("**/api/auth/signup", (r) =>
+    r.fulfill({ status: 202, json: { verificationRequired: true } }),
+  );
+  await page.goto("/signup");
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByLabel("Display name").fill("Test diner");
+  await page.locator('select[name="diet"]').selectOption("veg");
+  await button("Create account").click();
+  await expect(page.getByLabel("Verification code")).toBeVisible();
+  await expect(button("Sign out")).toHaveCount(0);
+  await page.route("**/api/auth/forgot-password", (r) => r.fulfill({ status: 204 }));
+  await page.route("**/api/auth/verify", (r) => r.fulfill({ json: { reset: true } }));
+  let writes = 0;
+  await page.route("**/api/auth/reset-password", (r) => {
+    writes++;
+    return r.fulfill({ status: 204 });
+  });
+  await page.goto("/login");
+  await button("Forgot password?").click();
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await button("Send reset email").click();
+  await page.getByLabel("Verification code").fill("123456");
+  await button("Verify code").click();
+  await page.getByLabel(/^New password/).fill(password);
+  await page.getByLabel("Confirm new password").fill(randomUUID());
+  await button("Save new password").click();
+  await expect(page.getByText(/Passwords don’t match/)).toBeVisible();
+  expect(writes).toBe(0);
+  await page.getByLabel("Confirm new password").fill(password);
+  await button("Save new password").click();
+  await expect(page.getByText(/Password changed/)).toBeVisible();
+  expect(writes).toBe(1);
+});

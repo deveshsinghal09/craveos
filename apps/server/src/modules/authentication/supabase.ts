@@ -99,7 +99,7 @@ export function provider(origin: string) {
       });
       return verifier;
     },
-    async verify(input: unknown, verifier?: string) {
+    async verify(input: unknown, verifier?: string, purpose: "login" | "email" = "login") {
       const data = proof.parse(input);
       let response: Response;
       if ("code" in data) {
@@ -122,6 +122,7 @@ export function provider(origin: string) {
           user: z.object({
             id: z.uuid(),
             is_anonymous: z.literal(false).optional(),
+            email: z.string().nullish(),
             email_confirmed_at: z.string().nullish(),
           }),
         })
@@ -129,6 +130,16 @@ export function provider(origin: string) {
       if (!result.success) throw failure(401);
       const u = result.data.user;
       if (!u.email_confirmed_at) throw failure(401);
+      if (purpose === "email") {
+        const email = z.email().max(254).toLowerCase().safeParse(u.email);
+        if (
+          !methods.email ||
+          !email.success ||
+          ("destination" in data && data.destination.email.toLowerCase() !== email.data)
+        )
+          throw failure(401);
+        return email.data;
+      }
       return url + "/" + u.id;
     },
   };

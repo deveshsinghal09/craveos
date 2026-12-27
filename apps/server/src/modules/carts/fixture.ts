@@ -1,7 +1,7 @@
 import type { ModelConfig } from "../agent/intent.js";
 import { defaults } from "../policies/commerce.js";
 import { randomUUID } from "node:crypto";
-import { fixture } from "../../test-db.js";
+import { fixture, verifiedSignup } from "../../test-db.js";
 import { seed } from "../catalogue/seed.js";
 import { loadDataset } from "../catalogue/dataset.js";
 import type { FastifyInstance } from "fastify";
@@ -17,7 +17,7 @@ export async function shopper(model: ModelConfig = {}) {
     const res = await app.inject({
       url: "/api/auth/signup",
       method: "POST",
-      headers,
+      headers: { ...headers, cookie: await verifiedSignup(pool, email) },
       payload: {
         email,
         password: randomUUID(),
