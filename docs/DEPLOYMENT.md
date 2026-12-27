@@ -1,10 +1,17 @@
 # Deployment runbook
 
-## Vercel and Railway
+## Production on Vercel and Neon
 
-The [frontend](https://craveos-gray.vercel.app) serves the production web build. Railway refused project creation because the trial expired. Until connected, public /ready, /api/restaurants and /mcp return 404. The Singapore Neon database was migrated and seeded. A local API verified readiness, evaluation credentials, SDK discovery, search, cart reads and refusal without a confirmation against Neon.
+[Storefront](https://craveos-gray.vercel.app) · [Health](https://craveos-api.vercel.app/health) · [PostgreSQL readiness](https://craveos-api.vercel.app/ready) · [MCP setup](MCP_SETUP.md)
 
-When an eligible Railway workspace is available, deploy the repository root using railway.toml. Set HOST=0.0.0.0, NODE_ENV=production and WEB_ORIGIN=https://craveos-gray.vercel.app. Let Railway supply PORT. Set the Neon DATABASE_URL with sslmode=verify-full, Gemini and Supabase settings only on Railway. Add https://craveos-gray.vercel.app/login to the Supabase redirect allowlist. Verify /ready over HTTPS, then configure API_ORIGIN on the Vercel production project to that Railway origin without a trailing slash and rebuild apps/web. Check the public proxy, authenticated SSE, cookies, approval and bearer flow before announcing the service.
+The Vercel Hobby projects are craveos for Next.js and craveos-api for Fastify. The Node 22 function runs in Singapore near the Neon database. No Railway or Space service is required.
+
+1. Use the deployment environment only for an intended migration. Retrieve the direct Neon URL privately with sslmode=verify-full and set DATABASE_URL in the process. Run pnpm db:seed --download once to migrate and seed. Never run destructive test fixtures on this database.
+2. Run pnpm install --frozen-lockfile then node deploy/vercel/stage.mjs from the repository root. This prints a temporary directory containing the bundled handler, manifests and reviewed evaluation summary. From there run vercel link --project craveos-api. Store DATABASE_URL, GOOGLE_GENERATIVE_AI_API_KEY, GEMINI_MODEL and the Supabase settings as sensitive production variables on that project. Set WEB_ORIGIN=https://craveos-gray.vercel.app. Run vercel deploy --prod and check /ready.
+3. Link the workspace root to the craveos frontend project with root directory apps/web. Set API_ORIGIN=https://craveos-api.vercel.app on that project and rebuild with vercel deploy --prod. Include permitted optional local films when staging. Never upload local environment files or database archives. Keep CRAVEOS_INTERNAL_TOOLS unset. Allow https://craveos-gray.vercel.app/login in Supabase redirects.
+4. Verify token issuance, tool discovery, same-origin cookies, preview approval, stale rejection and tracking through both projects. Roll back by promoting the prior compatible deployment in the affected project. Review schema compatibility before rollback.
+
+The [function duration](https://vercel.com/docs/functions/configuring-functions/duration) is configured to 300 seconds. Tracking streams close after 240 seconds so EventSource can reconnect and fetch current snapshots. Timers can pause while functions are idle. Order reads catch up from PostgreSQL. Stateful form sessions and rate counters are process-local. Reinitialize a lost MCP session. The ordinary SDK flow uses stateless HTTP. The free tiers have usage limits and there is no always-on worker guarantee.
 
 ## Alternative Space packaging
 

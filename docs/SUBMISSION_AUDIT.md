@@ -1,6 +1,6 @@
 # Submission audit
 
-**Hold the release.** This is an engineering estimate against the supplied checklist, not a judge score. No working public endpoint has been established. A judge requiring remote access could award substantially less or reject the submission. No independent copy of the full rules or timestamped unlock record was available for comparison.
+The estimates below are a pre-deployment snapshot, not judge scores. The [Vercel deployment](DEPLOYMENT.md) now passes public SDK and browser checks against Neon. No independent copy of the full rules or timestamped unlock record was available for comparison.
 
 ## Evidence and estimate
 
@@ -28,10 +28,10 @@ Base 79/100 plus an estimated 18 bonus points gives 97 after the 100-point cap. 
 - [Measured evaluation](results/latest.md) exceeds the 25-case minimum. Target 95% missed. [Failure analysis](FAILURE_ANALYSIS.md) separates synthetic controls from the official score.
 - G1 uses streamed events and the private `/genie?activity=1` trace with CRAVEOS_INTERNAL_TOOLS=1. G2 uses M/profiles/memory.ts with editable preferences and revalidation. G3 uses M/simulator/live.ts to resynchronize owned timelines. tests/e2e/genie.spec.ts exercises same-account cart edits via Connect and Genie.
 - Bonus checks cover reviewed voice drafts with browser fixtures, Hindi and Hinglish normalization, member-scoped group writes and host checkout, and weather-aware suggestions with failure handling. Real spoken accents, weather freshness and permissions need manual device checks.
-- [README](../README.md), [architecture](../ARCHITECTURE.md), [walkthrough](WALKTHROUGH.md) and [deployment procedure](DEPLOYMENT.md) are present. No public signup, MCP, SSE, hosted database, alerting, or public adversarial verification. Do not tag before these pass.
+- [README](../README.md), [architecture](../ARCHITECTURE.md), [walkthrough](WALKTHROUGH.md) and [deployment procedure](DEPLOYMENT.md) are present. Public password signup, MCP, SSE reconnect, Neon readiness, cross-account denial and stale preview rejection passed. External alerting remains unverified.
 
 ## Highest priority next steps
 
-1. Configure scoped Space write access and persistent Neon storage, verify proxy forwarding, secure login callbacks and SSE reconnects.
-2. Demonstrate a full remote SDK order followed by an independent user's failed access. Run the actual target model under an approved spending cap.
+1. Verify actual Google consent, email delivery and sustained traffic across cold starts.
+2. Benchmark the deployed Gemini model across all 40 intents under an approved spending cap.
 3. Probe real speech, small mobile displays, keyboard operation and slow connections. Record failures. Keep official inventory immutable and raise the five conflicts with organizers.

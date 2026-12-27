@@ -245,3 +245,5 @@ The local full suite passed 143 tests including five temporary inventory control
 The replacement workflow at 4e57ff9 passed both isolated browser projects (23 desktop and 22 mobile, 25 conditional skips). Local Chrome passed 67 with three skips plus 8 customer checks. All four fresh dietary tokens reached 19 tools through Next and failed missing-confirmation placement. Docker repeatedly lost its connection and the original image could not resolve its named user. Space packaging now uses slim Node, an explicit non-root UID and lower concurrency. Public deployment remains blocked.
 
 Vercel frontend verified over HTTPS on desktop and mobile for home, login, Explore, Genie and Together. Neon migrated and seeded. Railway trial expired. Public API, readiness and MCP return 404. No paid plan activated.
+
+Both Vercel projects deployed with Neon in Singapore. Public SDK order, isolation, cancellation, four diets, 19 tools, group permissions, SSE reconnect, Gemini Hinglish and Chrome checkout refusal, explicit approval and live PLACED to ACCEPTED transition verified. Local suite 143 passed. External identity consent and real voice input remain manual checks.

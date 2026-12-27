@@ -144,4 +144,4 @@ Leaflet uses the current results page and actual restaurant coordinates. Distanc
 
 ## Submission handoff
 
-Use docs/SUBMISSION_AUDIT.md, docs/results/latest.md and docs/WALKTHROUGH.md. Never substitute synthetic fixtures for official inventory. Keep internal routes local. Vercel frontend deployed. Neon seeded. Railway project creation blocked by expired trial. No verified public API or release tag.
+Use docs/SUBMISSION_AUDIT.md, docs/results/latest.md and docs/WALKTHROUGH.md. Never substitute synthetic fixtures for official inventory. Keep internal routes local. Both projects are on Vercel with Neon. See docs/DEPLOYMENT.md for staging and proxy settings. Public API and MCP verified. No release tag.

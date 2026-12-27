@@ -27,7 +27,7 @@ Users own accounts, sessions, profiles, addresses, preferences, tokens, conversa
 
 ## Runtime
 
-GET /health checks liveness. GET /ready probes PostgreSQL via Drizzle with a five-connection pool. A failed probe returns 503. The [Space decision](docs/adr/003-space.md) keeps the web and API under one origin. The trade-off is shared resource and failure limits. The [runbook](docs/DEPLOYMENT.md) lists release gates. Redis is optional infrastructure. Limits currently live in the process.
+GET /health checks liveness. GET /ready probes PostgreSQL via Drizzle with a five-connection pool. A failed probe returns 503. Production uses separate Vercel projects with a same-origin Next.js proxy and Fastify in a Singapore function. The [Space decision](docs/adr/003-space.md) describes the alternative container build. The [runbook](docs/DEPLOYMENT.md) lists release gates. Redis is optional infrastructure. Limits currently live in the process.
 
 Genie goes from understanding to clarification, search or editing. Preview enters AWAITING_CONFIRMATION. Large quotes require AWAITING_HIGH_VALUE_APPROVAL before PLACING_ORDER. Tracking reads persistent events. Failures require recovery or a fresh preview. A leased conversation revision protects state saves. The simulator derives due times from placement, snapshot and rate, advances on reads and background sweeps, and persists each reached transition. Cancellation is allowed only before PREPARING. Group checkout locks the group, member profiles in user order and the cart, then revalidates before committing. HTTP writes trigger changes visible through SSE.
 

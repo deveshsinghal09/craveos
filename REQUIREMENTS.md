@@ -232,3 +232,5 @@ Restaurant map and nearby discovery in apps/web/app/catalog.tsx, map.tsx, locate
 - Interview and timed demo map to [walkthrough](docs/WALKTHROUGH.md). MCP discovery is captured in docs/MCP_TOOLS.json by apps/server/tools-list.mjs.
 
 Vercel and Railway deployment status and verification steps are recorded in docs/DEPLOYMENT.md. Neon database and local MCP checks passed. The hosted API remains outstanding.
+
+The public deployment supersedes the Railway attempt. See apps/server/src/vercel.ts, deploy/vercel, docs/DEPLOYMENT.md and docs/MCP_SETUP.md. Verified public readiness, all dietary profiles, real Gemini activity, order retry and cross-user rejection.
